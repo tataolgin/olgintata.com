@@ -1,0 +1,213 @@
+/* olgas.dad — Породица Зракић
+   Боје: ноћ (текст), небо (позадина), лампа (позив на акцију) + боје деце. */
+
+@font-face{font-family:"Shantell Sans";font-style:normal;font-weight:300 800;font-display:swap;
+  src:url("../fonts/shantell-cyr.woff2") format("woff2");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Shantell Sans";font-style:normal;font-weight:300 800;font-display:swap;
+  src:url("../fonts/shantell-lat.woff2") format("woff2");
+  unicode-range:U+0020-007E,U+00A0,U+00AB,U+00BB,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400 900;font-display:swap;
+  src:url("../fonts/golos-cyr.woff2") format("woff2");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400 900;font-display:swap;
+  src:url("../fonts/golos-lat.woff2") format("woff2");
+  unicode-range:U+0020-007E,U+00A0,U+00AB,U+00BB,U+2013-2014,U+2018-201E,U+2026}
+
+:root{
+  --noc:#171c44;        /* ноћно плава: текст и тамне површине */
+  --noc-meka:#4a5078;   /* споредни текст */
+  --nebo:#e4f2fb;       /* небо са корица */
+  --nebo-jako:#bfe1f6;
+  --papir:#ffffff;
+  --lampa:#ffcc33;      /* светло лампе: главно дугме */
+  --lampa-tamna:#f0a800;
+  --sjaj:#fff4c7;
+
+  --ruzica:#c8283c; --zarko:#e8681a; --zlatko:#f2b400; --travka:#2f9644;
+  --plavka:#2d63c8; --ljubica:#7a3db8; --mracko:#141833; --suncica:#dba42a;
+
+  --naslovi:"Shantell Sans","Golos Text",system-ui,sans-serif;
+  --tekst:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+
+  --sirina:1180px;
+  --senka-knjige:0 1px 0 rgba(23,28,68,.25),0 14px 26px -10px rgba(23,28,68,.55);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papir);color:var(--noc);font-family:var(--tekst);font-size:1.0625rem;line-height:1.6}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--naslovi);font-weight:800;line-height:1.12;margin:0;font-variation-settings:"BNCE" 12}
+p{margin:0}
+:focus-visible{outline:3px solid var(--plavka);outline-offset:3px;border-radius:4px}
+[id]{scroll-margin-top:5rem}
+
+.okvir{width:min(100% - 2.5rem,var(--sirina));margin-inline:auto}
+.preskoci{position:absolute;left:-999px;top:0;background:var(--noc);color:#fff;padding:.6rem 1rem;z-index:100}
+.preskoci:focus{left:.5rem;top:.5rem}
+
+/* ---------- Дугмад ---------- */
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.25rem;padding:.7rem 1.6rem;
+  border-radius:999px;border:2px solid var(--noc);font-family:var(--naslovi);font-weight:800;font-size:1.125rem;
+  text-decoration:none;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,background-color .15s ease}
+.dugme-glavno{background:var(--lampa);color:var(--noc);box-shadow:0 4px 0 var(--noc)}
+.dugme-glavno:hover{background:#ffd957;transform:translateY(-2px);box-shadow:0 6px 0 var(--noc)}
+.dugme-glavno:active{transform:translateY(3px);box-shadow:0 1px 0 var(--noc)}
+.dugme-drugo{background:transparent;color:var(--noc)}
+.dugme-drugo:hover{background:rgba(23,28,68,.07)}
+.dugme-malo{min-height:2.6rem;padding:.35rem 1.15rem;font-size:1rem;box-shadow:0 3px 0 var(--noc)}
+.dugme-malo:hover{box-shadow:0 5px 0 var(--noc)}
+
+/* ---------- Заглавље ---------- */
+.vrh{position:sticky;top:0;z-index:50;background:rgba(228,242,251,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vrh .okvir{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4rem}
+.znak{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--naslovi);font-weight:800;font-size:1.25rem;text-decoration:none;white-space:nowrap}
+.znak svg{width:2rem;height:2rem;flex:none}
+.vrh nav{display:flex;align-items:center;gap:1.6rem}
+.vrh nav a:not(.dugme){text-decoration:none;font-weight:600;font-size:1rem;padding:.4rem 0;border-bottom:2px solid transparent}
+.vrh nav a:not(.dugme):hover{border-bottom-color:var(--noc)}
+@media (max-width:860px){.vrh nav a:not(.dugme){display:none}}
+
+/* ---------- Почетак: дуга од књига ---------- */
+.pocetak{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--nebo) 0%,#f1f8fd 62%,var(--papir) 100%);padding:1.5rem 0 4rem}
+.pocetak{
+  --w:min(21vw,100px);
+  --h:calc(var(--w)*1.418);
+  --R:calc(var(--w)*.9);
+  --korak:13.5deg;
+}
+.lepeza{
+  position:relative;height:calc(var(--R) + var(--h) + .75rem);margin-inline:auto;
+}
+.lepeza::before{ /* светло лампе испод дуге */
+  content:"";position:absolute;left:50%;bottom:calc(var(--R)*-1);width:calc(var(--R)*2.6 + var(--h)*2);aspect-ratio:1;
+  transform:translateX(-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,var(--sjaj) 0%,rgba(255,244,199,.55) 38%,rgba(255,244,199,0) 70%)}
+.lepeza a{
+  --ugao:calc((var(--i) - 4.5)*var(--korak));
+  position:absolute;left:calc(50% - var(--w)/2);bottom:var(--R);width:var(--w);aspect-ratio:876/1242;
+  transform-origin:50% calc(100% + var(--R));transform:rotate(var(--ugao));
+  border-radius:3px;overflow:hidden;box-shadow:var(--senka-knjige);background:var(--nebo-jako);
+  transition:transform .2s ease;
+  animation:otvori 1s cubic-bezier(.2,.85,.25,1) backwards;animation-delay:calc(var(--i)*45ms + 150ms)}
+.lepeza a img{width:100%;height:100%;object-fit:cover}
+.lepeza a:hover,.lepeza a:focus-visible{transform:rotate(var(--ugao)) translateY(-7%);z-index:5}
+@keyframes otvori{from{transform:rotate(0deg)}}
+
+.poruka{position:relative;text-align:center;max-width:36rem;margin:1.75rem auto 0}
+.poruka h1{font-size:clamp(2rem,7.2vw,3.1rem);letter-spacing:-.01em;text-wrap:balance}
+.poruka p{margin-top:1rem;font-size:1.125rem;color:var(--noc);text-wrap:pretty}
+.poruka .dugmad{display:flex;flex-wrap:wrap;gap:.9rem;justify-content:center;margin-top:1.6rem}
+
+@media (min-width:700px){
+  .pocetak{--w:min(13.4vw,120px);--R:calc(var(--w)*1.7);--korak:14deg}
+}
+@media (min-width:1080px){
+  /* Широк екран: порука стоји под дугом, као на корицама */
+  .pocetak{padding-top:1.75rem;--w:150px;--R:calc(var(--w)*2.5);--korak:15.2deg}
+  .poruka{max-width:33rem;margin-top:calc(var(--R)*-.8)}
+  .poruka h1{font-size:2.8rem}
+}
+@media (min-width:1080px) and (max-height:740px){
+  .pocetak{--w:130px}
+  .poruka{max-width:29rem}
+  .poruka h1{font-size:2.4rem}
+  .poruka p{font-size:1.02rem;margin-top:.7rem}
+  .poruka .dugmad{margin-top:1.1rem}
+}
+
+/* ---------- Одељци ---------- */
+.odeljak{padding:4.5rem 0}
+.odeljak-nebo{background:var(--nebo)}
+.glava{max-width:44rem;margin-bottom:2.5rem}
+.glava h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+.glava p{margin-top:.8rem;font-size:1.125rem;color:var(--noc-meka)}
+
+/* ---------- Десет књига ---------- */
+.police{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4rem 1.25rem}
+@media (min-width:640px){.police{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.75rem 1.75rem}}
+@media (min-width:1000px){.police{grid-template-columns:repeat(5,minmax(0,1fr));gap:3rem 1.75rem}}
+.knjiga .korica{display:block;aspect-ratio:876/1242;border-radius:3px;overflow:hidden;box-shadow:var(--senka-knjige);background:var(--nebo);
+  transition:transform .2s ease}
+.knjiga:hover .korica{transform:translateY(-4px) rotate(-1deg)}
+.knjiga h3{display:flex;gap:.5rem;align-items:baseline;margin-top:1.1rem;font-size:1.125rem;line-height:1.25}
+.knjiga h3::before{content:"";flex:none;width:.7rem;height:.7rem;border-radius:50%;background:var(--boja);transform:translateY(-.05em)}
+.knjiga p{margin-top:.45rem;font-size:.95rem;line-height:1.5;color:var(--noc-meka)}
+.knjiga[data-boja="belka"] h3::before{background:#fff;box-shadow:inset 0 0 0 2px var(--plavka)}
+.knjiga[data-boja="svetoslav"] h3::before{background:conic-gradient(var(--ruzica),var(--zarko),var(--zlatko),var(--travka),var(--plavka),var(--ljubica),var(--ruzica))}
+
+/* ---------- Завирите у књигу ---------- */
+.listanje{display:flex;gap:1.5rem;overflow-x:auto;scroll-snap-type:x mandatory;padding:.5rem 1.25rem 2rem;
+  scroll-padding-inline:1.25rem;-webkit-overflow-scrolling:touch}
+@media (min-width:1230px){.listanje{padding-inline:calc((100vw - var(--sirina))/2);scroll-padding-inline:calc((100vw - var(--sirina))/2)}}
+.listanje figure{flex:none;width:min(86vw,760px);margin:0;scroll-snap-align:start}
+.listanje .list{position:relative;border-radius:4px;overflow:hidden;box-shadow:var(--senka-knjige);aspect-ratio:1402/994;background:var(--nebo-jako)}
+.listanje .list::after{ /* превој између страна */
+  content:"";position:absolute;inset:0 calc(50% - 14px);background:linear-gradient(90deg,rgba(23,28,68,0),rgba(23,28,68,.22) 48%,rgba(255,255,255,.18) 52%,rgba(23,28,68,0));pointer-events:none}
+.listanje figcaption{margin-top:.8rem;font-size:.95rem;color:var(--noc-meka)}
+
+.uz-strelice{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 2rem;margin-bottom:2rem}
+.uz-strelice .glava{margin-bottom:0}
+.strelice{display:flex;gap:.6rem}
+.strelice button{width:3rem;height:3rem;border-radius:50%;border:2px solid var(--noc);background:var(--papir);color:var(--noc);cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 0 var(--noc);transition:transform .15s ease,box-shadow .15s ease}
+.strelice button:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--noc)}
+.strelice button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--noc)}
+.strelice svg{width:1.4rem;height:1.4rem}
+
+/* ---------- Породица ---------- */
+.porodica{display:grid;gap:2.5rem;align-items:center}
+@media (min-width:860px){.porodica{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4rem}}
+.porodica .slika{border-radius:6px;overflow:hidden;box-shadow:var(--senka-knjige);max-width:30rem;transform:rotate(-1.5deg)}
+.porodica h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+.porodica .uvod{margin-top:1rem;font-size:1.125rem}
+.podaci{margin:1.8rem 0 0;padding:0;display:grid;grid-template-columns:auto 1fr;gap:.6rem 1.25rem;font-size:1rem}
+.podaci dt{font-weight:700}
+.podaci dd{margin:0;color:var(--noc-meka)}
+
+/* ---------- Наручивање ---------- */
+.naruci{background:var(--lampa);padding:4.5rem 0}
+.naruci .okvir{display:grid;gap:2.5rem;align-items:center}
+@media (min-width:860px){.naruci .okvir{grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:4rem}}
+.naruci h2{font-size:clamp(1.9rem,5.4vw,2.8rem)}
+.naruci .uvod{margin-top:1rem;font-size:1.125rem;max-width:34rem}
+.naruci .dugme{margin-top:1.6rem;white-space:nowrap;font-size:clamp(.92rem,4.1vw,1.125rem);padding-inline:clamp(1rem,4vw,1.6rem);background:var(--noc);color:#fff;border-color:var(--noc);box-shadow:0 4px 0 rgba(23,28,68,.35)}
+.naruci .dugme:hover{background:#232a63;transform:translateY(-2px)}
+.naruci .sitno{margin-top:1rem;font-size:.95rem}
+.cene{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.cene li{background:var(--papir);border:2px solid var(--noc);border-radius:14px;padding:1.2rem 1.4rem;display:flex;align-items:baseline;justify-content:space-between;gap:1rem;box-shadow:0 4px 0 var(--noc)}
+.cene .sta{font-weight:600}
+.cene .koliko{font-family:var(--naslovi);font-weight:800;font-size:1.6rem;white-space:nowrap}
+.cene small{display:block;font-weight:400;font-size:.9rem;color:var(--noc-meka)}
+
+/* ---------- Телоград ---------- */
+.telograd{background:var(--noc);color:#f3f1ea;padding:5rem 0;overflow:hidden}
+.telograd .okvir{display:grid;gap:3rem;align-items:center}
+@media (min-width:860px){.telograd .okvir{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:4rem}}
+.telograd .korice{position:relative;height:clamp(260px,62vw,340px);margin-inline:auto;width:100%}
+.telograd .korice img{position:absolute;bottom:0;left:50%;height:92%;width:auto;border-radius:3px;box-shadow:0 18px 30px -12px rgba(0,0,0,.8)}
+.telograd .korice img:nth-child(1){transform:translateX(-112%) rotate(-9deg);transform-origin:bottom center}
+.telograd .korice img:nth-child(2){transform:translateX(12%) rotate(9deg);transform-origin:bottom center}
+.telograd .korice img:nth-child(3){transform:translateX(-50%);height:100%}
+.telograd .uskoro{display:inline-block;font-family:var(--naslovi);font-weight:800;font-size:1rem;background:var(--lampa);color:var(--noc);padding:.2rem .9rem;border-radius:999px;margin-bottom:1rem}
+.telograd h2{font-size:clamp(1.8rem,5vw,2.6rem)}
+.telograd p{margin-top:1rem;font-size:1.125rem;color:#d8d9ea;max-width:34rem}
+.telograd .dugme{margin-top:1.7rem;border-color:var(--lampa);box-shadow:0 4px 0 rgba(255,204,51,.35)}
+
+/* ---------- Цртаћи ---------- */
+.crtaci{text-align:center}
+.crtaci h2{font-size:clamp(1.6rem,4.4vw,2.2rem)}
+.crtaci p{margin:.9rem auto 0;max-width:36rem;font-size:1.125rem;color:var(--noc-meka)}
+
+/* ---------- Подножје ---------- */
+.dno{background:var(--nebo);padding:2.5rem 0;font-size:.95rem}
+.dno .okvir{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;justify-content:space-between;align-items:center}
+.dno a{text-underline-offset:3px}
+.dno ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.5rem}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .lepeza a{animation:none}
+  *,*::before,*::after{transition:none !important}
+}
