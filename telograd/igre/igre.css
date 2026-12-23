@@ -152,11 +152,12 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 /* Мени сме да пређе и преко команди, јер се док он стоји не игра. */
 .u-ploca.u-meni{position:fixed;top:calc(50% + 1.4rem);width:min(92vw,21.5rem);max-height:calc(100% - 3.6rem)}
 @media (orientation:landscape) and (max-height:480px){
-  .u-ploca.u-meni{width:min(70vw,33rem);display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:center;padding:.6rem 1rem .85rem}
+  .u-ploca.u-meni{width:min(78vw,35rem);display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:center;padding:.6rem 1rem .85rem}
   .u-ploca.u-meni h2{grid-column:1/-1;font-size:1.25rem}
   .u-ploca.u-meni .u-komande{display:none}
   .u-ploca.u-meni .u-likovi{grid-row:2/4}
-  .u-ploca.u-meni .u-nivoi{margin-top:.4rem}
+  .u-ploca.u-meni .u-nivoi{margin-top:.4rem;gap:.3rem;max-width:15.4rem!important}
+  .u-ploca.u-meni .u-nivoi button{width:2.2rem;height:2.2rem;font-size:1rem}
   .u-ploca.u-meni #u-odakle{margin-top:.25rem}
   .u-ploca.u-meni .t-dugmad{grid-column:1/-1;margin-top:.55rem}
 }
