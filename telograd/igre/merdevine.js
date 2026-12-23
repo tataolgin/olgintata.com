@@ -73,6 +73,13 @@
      start:[30,452],cilj:[44,96],
      zvezde:[[120,438],[200,408],[340,366],[180,336],[24,294],[228,264],[340,222],[140,192],[24,150],[180,120],[180,52]],
      izvori:[],roj:{prvi:1.6,svakih:[2.3,3.3],brz:215,sine:[452,380,308,236,164]}}
+    ,{id:'peron',ime:'Капија и Перон',telo:'око',zitelj:'Светломери',mrak:[5.6,.5,1.7], // мрак, отварање Капије, светло
+     uvod:'На Перону је полумрак, па видиш само оно што ти је близу. Звездице светле и показују пут. Кад се Капија рашири, на трен се види све. Пази на труње!',
+     podovi:[[0,360,452],[0,290,380],[70,360,308],[0,290,236],[70,360,164],[0,220,96]],
+     merdevine:[[250,380,452],[110,308,380],[250,236,308],[110,164,236],[190,96,164]],
+     start:[40,452],cilj:[44,96],
+     zvezde:[[110,438],[180,438],[250,410],[180,366],[110,338],[180,294],[250,266],[180,222],[110,194],[150,150],[190,124],[120,82],[330,150],[20,366]],
+     izvori:[{x:206,y:96,smer:1,vrsta:['trun'],prvi:2.6,svakih:[4.2,5.6],brz:[44,56]}]}
     ,{id:'stanica',ime:'Главна станица',telo:'хипоталамус, у мозгу',zitelj:'Мајстор Такт',
      uvod:'Мајстор Такт мења дан и ноћ. Жути мостови постоје дању, а плави ноћу. У свитање и у сумрак ту су и једни и други. Пази и на сигнале на Брзој прузи!',
      // четврти број код пода: мост који постоји само дању ('dan') или само ноћу ('noc')
@@ -91,7 +98,7 @@
   var nivo=0,krug=1,poeni=0,poeniNaPocetku=0,srca=SRCA,skupljeno=0;
   var odNivoa=Math.min(P.dokle||0,NIVOI.length-1); // ниво од ког се креће: први који још није пређен
   var N=null,I=null;          // текући ниво и играч
-  var raz=1,pozadina=null,slike={};
+  var raz=1,pozadina=null,slike={},mrak=null;
   var T={levo:false,desno:false,gore:false,dole:false},skokTrazen=0;
   var dodir=!!(window.matchMedia&&matchMedia('(any-pointer: coarse)').matches);
 
@@ -270,8 +277,17 @@
     if(t<2*d[0]+d[1])return{dan:false,noc:true,k:1,sat:t/ceo};
     return{dan:true,noc:true,k:1-(t-2*d[0]-d[1])/d[1],prelaz:'noc',sat:t/ceo};
   }
+  // Перон: колико је Капија раширена (0 мрак, 1 светло). Ниво почиње светлом, да се види куда се иде.
+  function svetlo(){
+    var d=N.d.mrak,ceo=d[0]+2*d[1]+d[2],t=(N.t+d[0]+d[1])%ceo;
+    if(t<d[0])return 0;
+    if(t<d[0]+d[1])return (t-d[0])/d[1];
+    if(t<d[0]+d[1]+d[2])return 1;
+    return 1-(t-d[0]-d[1]-d[2])/d[1];
+  }
   function korak(dt){
     N.t+=dt;
+    if(N.d.mrak){var sv=svetlo();if(sv>0&&!N.sv)Igre.zvuk('okret');N.sv=sv;}
     if(N.d.doba){var D=doba(),pre=N.D;N.D=D;
       if(pre&&(pre.dan!==D.dan||pre.noc!==D.noc))Igre.zvuk('okret');
       N.podovi.forEach(function(f){if(f.kad)f.ima=f.kad==='dan'?D.dan:D.noc;});
@@ -568,6 +584,24 @@
       g.strokeStyle='rgba(255,236,214,.9)';g.lineWidth=1.6;g.beginPath();g.moveTo(Math.max(a,0)+5,f.y+3);g.lineTo(Math.min(b,W)-5,f.y+3);g.stroke();
     });
   };
+  POZADINE.peron=function(g){
+    var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#f1e9ff');gr.addColorStop(1,'#d8c9f4');
+    g.fillStyle=gr;g.fillRect(0,0,W,H);
+    // зраци светла који улазе кроз Капију
+    g.fillStyle='rgba(255,246,200,.35)';
+    [[322,40,-30,500,90,500],[322,40,120,500,220,500],[322,40,250,500,330,500]].forEach(function(k){g.beginPath();g.moveTo(k[0],k[1]);g.lineTo(k[2],k[3]);g.lineTo(k[4],k[5]);g.closePath();g.fill();});
+    g.fillStyle='#9a82cf';g.fillRect(0,0,4,H);g.fillRect(W-4,0,4,H);
+    N.podovi.forEach(function(f){
+      var a=f.x1<=0?-8:f.x1,b=f.x2>=W?W+8:f.x2,x,i=0;
+      if(f.y>=N.dno){g.fillStyle='#b9a2e6';g.fillRect(0,f.y,W,H-f.y);g.strokeStyle='#3b2a6b';g.lineWidth=2;g.beginPath();g.moveTo(0,f.y+1);g.lineTo(W,f.y+1);g.stroke();return;}
+      // испод пода висе Чепићи (три боје) и Штапићи (сиви)
+      for(x=Math.max(a,0)+9;x<Math.min(b,W)-6;x+=9,i++){
+        if(i%4===3){g.fillStyle='#8d8aa3';g.strokeStyle='#3b2a6b';g.lineWidth=.9;zaobljen(g,x-1.6,f.y+8,3.2,11,1.4);g.fill();g.stroke();}
+        else{g.fillStyle=['#e8576a','#58b56a','#4f86de'][i%4];g.strokeStyle='#3b2a6b';g.lineWidth=.9;g.beginPath();g.moveTo(x-3,f.y+8);g.lineTo(x+3,f.y+8);g.lineTo(x,f.y+17);g.closePath();g.fill();g.stroke();}}
+      g.fillStyle='#c9b6ee';g.strokeStyle='#3b2a6b';g.lineWidth=1.6;zaobljen(g,a,f.y,b-a,10,4.5);g.fill();g.stroke();
+      g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=1.5;g.beginPath();g.moveTo(Math.max(a,0)+5,f.y+3);g.lineTo(Math.min(b,W)-5,f.y+3);g.stroke();
+    });
+  };
   function crtajPozadinu(){
     pozadina=document.createElement('canvas');pozadina.width=platno.width;pozadina.height=platno.height;
     var g=pozadina.getContext('2d');g.setTransform(raz,0,0,raz,0,0);
@@ -795,12 +829,32 @@
       else if(h.skace){ // сенка на поду изнад ког лети, да се види где ће пасти
         var ps=null;N.podovi.forEach(function(f){if(f.y>=h.y+h.r-1&&h.x>=f.x1&&h.x<=f.x2&&(!ps||f.y<ps.y))ps=f;});
         if(ps){var vis=Math.min(1,(ps.y-h.y)/60);g.fillStyle='rgba(60,25,35,'+(.24-vis*.14)+')';g.beginPath();g.ellipse(h.x,ps.y+.6,h.r*(1.05-vis*.4),2,0,0,7);g.fill();}}
-      if(h.vrsta==='kamen'||h.vrsta==='mrva')kamen(g,h);else if(h.vrsta==='zrnce')zrnce(g,h);else if(h.vrsta==='iskra')iskra(g,h);else if(h.vrsta==='prasina')prah(g,h);else perla(g,h);}
+      if(h.vrsta==='kamen'||h.vrsta==='mrva')kamen(g,h);else if(h.vrsta==='zrnce')zrnce(g,h);else if(h.vrsta==='iskra')iskra(g,h);else if(h.vrsta==='prasina'||h.vrsta==='trun')prah(g,h);else perla(g,h);}
     // лик
     if(!(I.neranjiv>0&&I.osam<=0&&Math.floor(t*14)%2)){
       var poza=I.slavi?'slavi':I.osam>0?'osam':I.stanje==='merd'?'penje':I.stanje==='vazduh'?'skok':I.ide?'hoda':'stoji';
       if(I.stanje!=='merd'){g.fillStyle='rgba(60,35,15,.2)';var sp=I.pod||I.saPoda;if(sp){g.beginPath();g.ellipse(I.x,sp.y+.8,7.5,2.2,0,0,7);g.fill();}}
       crtajLika(g,P.lik,I.x,I.y-(I.slavi?Math.abs(Math.sin(I.slavi*9))*7:0),{smer:I.smer,poza:poza,hod:I.slavi?I.slavi*2.2:I.hod,nagib:I.osam>0?Math.sin(I.osam*16)*.22:0});
+    }
+    if(N.d.mrak){ // мрак преко свега, са светлим круговима око лика, звездица, труња и циља
+      if(!mrak||mrak.width!==platno.width||mrak.height!==platno.height){mrak=document.createElement('canvas');mrak.width=platno.width;mrak.height=platno.height;}
+      var m=mrak.getContext('2d'),sv=svetlo();
+      m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.clearRect(0,0,mrak.width,mrak.height);
+      m.fillStyle='rgba(14,14,48,'+(.95-.8*sv)+')';m.fillRect(0,0,mrak.width,mrak.height);
+      m.setTransform(raz,0,0,raz,0,0);m.globalCompositeOperation='destination-out';
+      var rupa=function(x,y,r,a){var gr=m.createRadialGradient(x,y,r*.3,x,y,r);gr.addColorStop(0,'rgba(0,0,0,'+a+')');gr.addColorStop(1,'rgba(0,0,0,0)');m.fillStyle=gr;krug2(m,x,y,r);m.fill();};
+      rupa(I.x,I.y-18,94,1);rupa(I.x,I.y-18,56,1);
+      for(i=0;i<N.zvezde.length;i++)if(N.zvezde[i].ima)rupa(N.zvezde[i].x,N.zvezde[i].y,14,.95);
+      for(i=0;i<N.prepreke.length;i++)rupa(N.prepreke[i].x,N.prepreke[i].y,12,.6);
+      rupa(N.d.cilj[0]-4,N.d.cilj[1]-26,34,.95);
+      g.setTransform(1,0,0,1,0,0);g.drawImage(mrak,0,0);g.setTransform(raz,0,0,raz,0,0);
+      // Капија: зеница која се шири кад уђе светло
+      var kx=322,ky=40,zr=7+sv*8;
+      krug2(g,kx,ky,24);g.fillStyle='#171c44';g.fill();
+      krug2(g,kx,ky,21);g.fillStyle='#4d8fd6';g.fill();
+      g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1.2;for(i=0;i<12;i++){var ua=i*Math.PI/6;g.beginPath();g.moveTo(kx+Math.cos(ua)*(zr+2),ky+Math.sin(ua)*(zr+2));g.lineTo(kx+Math.cos(ua)*19,ky+Math.sin(ua)*19);g.stroke();}
+      krug2(g,kx,ky,zr);g.fillStyle='#0b0d26';g.fill();
+      krug2(g,kx-zr*.35,ky-zr*.35,2.2);g.fillStyle='rgba(255,255,255,.9)';g.fill();
     }
     // честице и натписи
     for(i=0;i<N.cestice.length;i++){var q=N.cestice[i],o=1-q.t/q.zivi;
