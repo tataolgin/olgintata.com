@@ -65,6 +65,8 @@ p{margin:0}
 .vrh .okvir{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4rem}
 .znak{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--naslovi);font-weight:800;font-size:1.25rem;text-decoration:none;white-space:nowrap}
 .znak svg{width:2.4rem;height:2.4rem;flex:none;margin:-.2rem 0}
+.znak .zraci{transform-origin:100px 100px;animation:zraci-krug 60s linear infinite}
+@keyframes zraci-krug{to{transform:rotate(360deg)}}
 .vrh nav{display:flex;align-items:center;gap:1.6rem}
 .vrh nav a:not(.dugme){text-decoration:none;font-weight:600;font-size:1rem;padding:.4rem 0;border-bottom:2px solid transparent}
 .vrh nav a:not(.dugme):hover{border-bottom-color:var(--noc)}
@@ -210,6 +212,6 @@ p{margin:0}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .lepeza a{animation:none}
+  .lepeza a,.znak .zraci{animation:none}
   *,*::before,*::after{transition:none !important}
 }
