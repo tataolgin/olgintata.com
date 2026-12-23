@@ -1478,7 +1478,7 @@
   function crtajStanje(){
     if(faza==='meni'){stanjeEl.innerHTML='<h1>Уз мердевине</h1>';return;}
     var s='';for(var i=0;i<SRCA;i++)s+='<i'+(i<srca?'':' class="nema"')+'></i>';
-    stanjeEl.innerHTML='<button type="button" class="u-pauza" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button><span>Ниво <b>'+(nivo+1)+'</b></span><span class="u-srca" role="img" aria-label="Срца: '+srca+'">'+s+'</span><span>Поени: <b>'+poeni+'</b></span>';
+    stanjeEl.innerHTML='<button type="button" class="u-stani" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button><span>Ниво <b>'+(nivo+1)+'</b></span><span class="u-srca" role="img" aria-label="Срца: '+srca+'">'+s+'</span><span>Поени: <b>'+poeni+'</b></span>';
   }
   // Имена класа табле иду са предметком u-, јер .vrh и слична имена на сајту већ значе нешто друго.
   function tabla(h,klasa){
@@ -1554,8 +1554,8 @@
     else if(sta==='opet'){poeni=poeniNaPocetku;uvod();}
   });
 
-  stanjeEl.addEventListener('pointerdown',function(e){if(e.target.closest('.u-pauza')){e.preventDefault();pauza();}});
-  stanjeEl.addEventListener('click',function(e){if(e.target.closest('.u-pauza'))pauza();});
+  stanjeEl.addEventListener('pointerdown',function(e){if(e.target.closest('.u-stani')){e.preventDefault();pauza();}});
+  stanjeEl.addEventListener('click',function(e){if(e.target.closest('.u-stani'))pauza();});
 
   /* ---------- команде: тастатура и прсти ---------- */
   var TASTERI={ArrowLeft:'levo',ArrowRight:'desno',ArrowUp:'gore',ArrowDown:'dole',a:'levo',d:'desno',w:'gore',s:'dole',A:'levo',D:'desno',W:'gore',S:'dole'};
