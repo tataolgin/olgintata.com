@@ -130,10 +130,11 @@ section{padding:56px 0}
 .tabla .opis{font-family:var(--tekst);font-weight:400;font-size:17px;margin-bottom:16px}
 .tabla h4{margin:0 0 8px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--tiho)}
 .zitelji{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.zitelji li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;border-top:1px dashed var(--rub);padding-top:10px}
-.zitelji .knj{font-family:var(--naslov);grid-row:span 2;align-self:start;font-size:12.5px;font-weight:800;color:#fff;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.zitelji li{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center;border-top:1px dashed var(--rub);padding-top:10px}
+.zitelji img,.zitelji .bezslike{width:72px;height:72px;border-radius:14px;object-fit:cover;background:#fdf6e4;box-shadow:0 0 0 2px var(--rub)}
+.zitelji .knj{font-family:var(--naslov);display:inline-block;vertical-align:2px;margin-left:4px;font-size:11.5px;font-weight:800;color:#fff;border-radius:8px;padding:2px 7px;white-space:nowrap}
 .zitelji b{font-family:var(--naslov);font-weight:800;font-size:17px}
-.zitelji span.sta{font-family:var(--tekst);font-weight:400;font-size:15.5px;line-height:1.45}
+.zitelji span.sta{display:block;font-family:var(--tekst);font-weight:400;font-size:15.5px;line-height:1.45}
 .tabla .napomena{margin-top:16px;font-size:13.5px;color:var(--tiho)}
 
 /* полица */
@@ -442,6 +443,7 @@ footer b{color:#fff}
 var BOJE_KNJIGA=['','#2d63c8','#e8681a','#2f9644','#c8283c','#7a3db8','#e47a9a','#2d63c8','#c98a00','#55608a','#2f9644','#c8283c','#7a3db8'];
 
 // Места и житељи, по атласу из књиге 11. Број уз житеља је књига у којој га први пут срећеш.
+var SLIKE={"Чувари полица":15,"Деда Допамин":12,"Сакупљачи":13,"Сликари":14,"Светломери":1,"Чепићи":2,"Штапићи":3,"Мајстор Такт":4,"Сомато":8,"Рампаџија":9,"Стари поштар":10,"Окситоцин":6,"Вазопресин":7,"Пробачи":5,"Мелатонин":11,"Ложач Тиро":18,"Чувар Калцитонин":19,"Благајник Паратхормон":20,"Јуришници":24,"Гутачи":25,"Извиђачи":26,"Трубачи":27,"Обележивачи и Ипсилонке":28,"Смиривачи":31,"Памтиша":32,"Мехови":17,"Метлари":16,"Црвена зрнца":22,"Звонари":23,"Велика пумпа":21,"Инсулин":42,"Достављачица Глукагон":43,"Чувар оставе":44,"Грелин":39,"Холе":40,"Сити гласници":41,"Ига":45,"Капетан Кортизол":33,"Адреналин":35,"Норадреналин":36,"Алдостерон":34,"Бубрићи":37,"Наручилац Еритропоетин":38,"Чувар залиха Лептин":46,"Становници Доњег града":47,"Радници на зиду":50,"Серотонин":49,"Градитељи":51,"Рудари":52,"Зидари":53,"Мала зрнца у сржи":54,"Витамин Д":55,"Сенкари":56};
 var MESTA=[
  {id:'gornji',x:320,y:80,ime:['Горњи град'],telo:'мозак',opis:'Ту се мисли и памти и ту се слаже слика коју видимо.',z:[
   ['Чувари полица',4,'Слажу слике свега што се десило на полице Горњег града.'],
@@ -557,7 +559,7 @@ MESTA.forEach(function(m,i){
 gM.innerHTML=h;
 function pokazi(i){
   var m=MESTA[i],z='';
-  m.z.forEach(function(r){z+='<li><span class="knj" style="background:'+BOJE_KNJIGA[r[1]]+'">Књига '+r[1]+'</span><b>'+esc(r[0])+'</b><span class="sta">'+esc(r[2])+'</span></li>';});
+  m.z.forEach(function(r){var b=SLIKE[r[0]];z+='<li>'+(b?'<img src="../assets/img/telograd/z'+(b<10?'0':'')+b+'.webp" alt="" width="192" height="192" loading="lazy">':'<span class="bezslike"></span>')+'<div><b>'+esc(r[0])+'</b> <span class="knj" style="background:'+BOJE_KNJIGA[r[1]]+'">Књига '+r[1]+'</span><span class="sta">'+esc(r[2])+'</span></div></li>';});
   tabla.innerHTML='<div class="br">'+(i+1)+'</div><h3>'+esc(m.ime.join(' '))+'</h3><div class="telo">У телу: '+esc(m.telo)+'</div><p class="opis">'+esc(m.opis)+'</p><h4>Ко ту живи</h4><ul class="zitelji">'+z+'</ul><p class="napomena">Број књиге каже где житеља први пут срећеш.</p>';
   gM.querySelectorAll('.mesto').forEach(function(g){g.setAttribute('aria-pressed',g.dataset.i==i?'true':'false');});
 }
