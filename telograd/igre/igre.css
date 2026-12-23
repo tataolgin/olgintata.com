@@ -156,13 +156,13 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-meni h2{grid-column:1/-1;font-size:1.25rem}
   .u-ploca.u-meni .u-komande{display:none}
   .u-ploca.u-meni .u-likovi{grid-row:2/4}
-  .u-ploca.u-meni .u-nivoi{margin-top:.4rem;gap:.3rem;max-width:15.4rem!important}
+  .u-ploca.u-meni .u-nivoi{margin-top:.4rem;gap:.3rem;max-width:calc(var(--kol,6)*2.5rem)}
   .u-ploca.u-meni .u-nivoi button{width:2.2rem;height:2.2rem;font-size:1rem}
   .u-ploca.u-meni #u-odakle{margin-top:.25rem}
   .u-ploca.u-meni .t-dugmad{grid-column:1/-1;margin-top:.55rem}
 }
 @media (max-height:600px){.u-ploca.u-meni .u-opis{display:none}.u-ploca.u-meni .u-likovi{margin-top:.5rem}.u-ploca.u-meni .u-likovi img{width:3.2rem;height:3.2rem}}
-.u-nivoi{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0}
+.u-nivoi{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0;max-width:calc(var(--kol,6)*2.9rem)}
 .u-nivoi button{position:relative;width:2.5rem;height:2.5rem;border:2px solid var(--nebo-jako);border-radius:50%;background:var(--papir);color:var(--noc);font:800 1.1rem var(--naslovi);cursor:pointer}
 .u-nivoi button.presao::after{content:"";position:absolute;right:-.3rem;top:-.35rem;width:1.05rem;height:1.05rem;background:var(--lampa-tamna,#f0a800);clip-path:polygon(50% 0,63% 34%,100% 38%,72% 62%,80% 100%,50% 79%,20% 100%,28% 62%,0 38%,37% 34%)}
 .u-nivoi button.sve{background:#ffe9a8;border-color:var(--lampa-tamna)}
