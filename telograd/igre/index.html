@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Играј се у Телограду</title>
-<meta name="description" content="Две игрице са житељима Телограда: Меморија и Ко где живи? Играју се у прегледачу, на телефону и рачунару, без пријаве.">
+<meta name="description" content="Три игрице из Телограда: Меморија, Ко где живи? и Уз мердевине. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
 <link rel="canonical" href="https://olgintata.com/telograd/igre/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="Играј се у Телограду">
-<meta property="og:description" content="Меморија и Ко где живи? Две игрице са житељима Телограда.">
+<meta property="og:description" content="Меморија, Ко где живи? и Уз мердевине. Три игрице из Телограда.">
 <meta property="og:url" content="https://olgintata.com/telograd/igre/">
 <meta property="og:image" content="https://olgintata.com/assets/img/og.jpg">
 <meta name="theme-color" content="#e4f2fb">
@@ -60,6 +60,11 @@
         <span class="pl-tekst"><strong>Ко где живи?</strong><span>Прочитај траг и одведи житеља кући.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
+      <a class="plakat pl-merdevine" href="#merdevine">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Уз мердевине</strong><span>Попни се кроз Телоград и прескочи све што се котрља.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
     </div>
     <a class="album-traka" href="#album">
       <span><strong>Мој албум</strong> <span id="album-broj"></span></span>
@@ -106,6 +111,25 @@
   </div>
 </div>
 
+<!-- Уз мердевине -->
+<div class="prikaz igra" id="p-merdevine" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="u-stanje"><h1>Уз мердевине</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren u-teren" id="u-teren">
+    <div class="sto" id="u-sto">
+      <div class="polje" id="u-polje">
+        <canvas id="u-platno" width="360" height="480" role="img" aria-label="Поље игре: скеле, мердевине и лик који се пење"></canvas>
+        <div class="u-ploca" id="u-ploca" hidden></div>
+      </div>
+    </div>
+    <div class="krst" id="u-krst" aria-hidden="true"><i class="k-gore"></i><i class="k-levo"></i><i class="k-desno"></i><i class="k-dole"></i></div>
+    <button class="skok" id="u-skok" type="button" tabindex="-1">Скок</button>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -131,6 +155,7 @@
 <script src="igre.js"></script>
 <script src="memorija.js"></script>
 <script src="ko-gde-zivi.js"></script>
+<script src="merdevine.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>

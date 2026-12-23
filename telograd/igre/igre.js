@@ -1,9 +1,9 @@
-// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи? и албум.
+// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине и албум.
 // Места и житељи су у assets/js/telograd-podaci.js.
 // Све што игрица памти (албум, најбољи резултат, звук) остаје само у овом прегледачу.
 var Igre=(function(){
   var KLJUC='telograd-igre';
-  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}}};
+  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}},merd:{lik:'plavka',naj:0,dokle:0}};
   try{
     var staro=JSON.parse(localStorage.getItem(KLJUC));
     if(staro)Object.keys(pamti).forEach(function(k){if(k in staro)pamti[k]=staro[k];});
@@ -44,7 +44,9 @@ var Igre=(function(){
     o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+traje+.02);
   }
   var NOTE={okret:[[440,0,.07,.06]],ne:[[294,0,.16,.07],[247,.12,.22,.07]],par:[[523,0,.18,.12],[659,.09,.18,.12],[784,.18,.34,.12]],
-    kraj:[523,587,659,698,784,880,1047].map(function(f,i){return[f,i*.1,i===6?.7:.22,.12];})};
+    kraj:[523,587,659,698,784,880,1047].map(function(f,i){return[f,i*.1,i===6?.7:.22,.12];}),
+    skok:[[330,0,.07,.05],[494,.05,.1,.05]],zvezda:[[988,0,.07,.07],[1319,.06,.16,.07]],preko:[[659,0,.07,.07],[880,.06,.12,.07]],
+    jao:[[330,0,.12,.1],[262,.1,.14,.1],[196,.22,.32,.1]],tup:[[110,0,.09,.07]]};
   function zvuk(ime){
     if(!pamti.zvuk)return;
     try{
@@ -102,7 +104,7 @@ var Igre=(function(){
   });
 
   /* ---------- прелазак са једног приказа на други ---------- */
-  var igre={},PRIKAZI=['memorija','ko-gde-zivi','album'];
+  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','album'];
   function prikazi(){
     var id=location.hash.slice(1);if(PRIKAZI.indexOf(id)<0)id='izbor';
     ['izbor'].concat(PRIKAZI).forEach(function(p){$('p-'+p).hidden=p!==id;});
