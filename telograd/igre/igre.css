@@ -149,6 +149,15 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-likovi button{width:6.2rem;padding:.5rem .3rem .35rem;border:2px solid var(--nebo-jako);border-radius:16px;background:var(--papir);color:var(--noc);font:800 1.05rem var(--naslovi);cursor:pointer}
 .u-likovi img{width:4.2rem;height:4.2rem;margin:0 auto .15rem;border-radius:50%}
 .u-likovi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
+/* Мени сме да пређе и преко команди, јер се док он стоји не игра. */
+.u-ploca.meni{position:fixed;top:calc(50% + 1.4rem);width:min(92vw,21.5rem);max-height:calc(100% - 3.6rem)}
+@media (max-height:600px){.u-ploca.meni .u-opis{display:none}.u-ploca.meni .u-likovi{margin-top:.5rem}.u-ploca.meni .u-likovi img{width:3.2rem;height:3.2rem}}
+.u-nivoi{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0}
+.u-nivoi button{position:relative;width:2.5rem;height:2.5rem;border:2px solid var(--nebo-jako);border-radius:50%;background:var(--papir);color:var(--noc);font:800 1.1rem var(--naslovi);cursor:pointer}
+.u-nivoi button.presao::after{content:"";position:absolute;right:-.3rem;top:-.35rem;width:1.05rem;height:1.05rem;background:var(--lampa-tamna,#f0a800);clip-path:polygon(50% 0,63% 34%,100% 38%,72% 62%,80% 100%,50% 79%,20% 100%,28% 62%,0 38%,37% 34%)}
+.u-nivoi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
+.u-pauza{flex:none;width:2rem;height:2rem;padding:0;border:2px solid currentColor;border-radius:50%;background:none;color:inherit;opacity:.85;cursor:pointer}
+.u-pauza svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 .u-srca{display:inline-flex;gap:.22rem}
 .u-srca i{width:1.05rem;height:1.05rem;background:#ff5d73;clip-path:path("M8.4 15.6C3.2 11.4 0.6 8.6 0.6 5.3 0.6 2.9 2.4 1.2 4.6 1.2c1.5 0 2.9.8 3.8 2.1.9-1.3 2.3-2.1 3.8-2.1 2.2 0 4 1.7 4 4.1 0 3.3-2.6 6.1-7.8 10.3z")}
 .u-srca i.nema{background:rgba(255,247,230,.25)}
