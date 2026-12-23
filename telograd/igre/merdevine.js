@@ -12,6 +12,7 @@
   var LAKA=330,SKAKAC=186; // велике перле падају спорије и одскоче увек исто, до изнад главе
   var LIK={plavka:{ime:'Плавка',stigao:'Плавка је стигла',ostao:'Плавка је остала'},mracko:{ime:'Мрачко',stigao:'Мрачко је стигао',ostao:'Мрачко је остао'}};
   if(!LIK[P.lik])P.lik='plavka';
+  P.pr=P.pr||{};P.zv=P.zv||{}; // по имену нивоа: пређен, и пређен са свим звездицама
 
   /* ---------- нивои ---------- */
   // podovi: [лево, десно, висина горње ивице]. merdevine: [x, горе, доле]. zvezde: [x, y].
@@ -121,7 +122,9 @@
   /* ---------- стање игре ---------- */
   var faza='meni';            // meni, uvod, igra, pauza, vrh, kraj
   var nivo=0,krug=1,poeni=0,poeniNaPocetku=0,srca=SRCA,skupljeno=0;
-  var odNivoa=Math.min(P.dokle||0,NIVOI.length-1); // ниво од ког се креће: први који још није пређен
+  var odNivoa=0; // ниво од ког се креће: први који још није пређен
+  while(odNivoa<NIVOI.length-1&&P.pr[NIVOI[odNivoa].id])odNivoa++;
+  if(P.pr[NIVOI[odNivoa].id])odNivoa=0;
   var N=null,I=null;          // текући ниво и играч
   var raz=1,pozadina=null,slike={},mrak=null;
   var T={levo:false,desno:false,gore:false,dole:false},skokTrazen=0;
@@ -1066,8 +1069,9 @@
     var s='';for(var i=0;i<SRCA;i++)s+='<i'+(i<srca?'':' class="nema"')+'></i>';
     stanjeEl.innerHTML='<button type="button" class="u-pauza" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button><span>Ниво <b>'+(nivo+1)+'</b></span><span class="u-srca" role="img" aria-label="Срца: '+srca+'">'+s+'</span><span>Поени: <b>'+poeni+'</b></span>';
   }
+  // Имена класа табле иду са предметком u-, јер .vrh и слична имена на сајту већ значе нешто друго.
   function tabla(h,klasa){
-    ploca.className='u-ploca'+(klasa?' '+klasa:'');ploca.innerHTML=h;ploca.hidden=false;ploca.scrollTop=0;
+    ploca.className='u-ploca'+(klasa?' u-'+klasa:'');ploca.innerHTML=h;ploca.hidden=false;ploca.scrollTop=0;
     var b=ploca.querySelector('.dugme-glavno');if(b&&!dodir)try{b.focus({preventScroll:true});}catch(e){}
   }
   function likSlika(ko){return '../../assets/img/telograd/lik-'+ko+'.webp';}
@@ -1080,7 +1084,7 @@
       '<div class="u-likovi" role="group" aria-label="Ко се пење?">'+['plavka','mracko'].map(function(k){
         return '<button type="button" data-lik="'+k+'" aria-pressed="'+(P.lik===k)+'"><img src="'+likSlika(k)+'" alt="" width="240" height="240"><b>'+LIK[k].ime+'</b></button>';}).join('')+'</div>'+
       '<div class="u-nivoi" role="group" aria-label="Од ког нивоа?" style="max-width:'+(NIVOI.length>6?Math.ceil(NIVOI.length/2):NIVOI.length)*2.9+'rem">'+NIVOI.map(function(d,i){
-        return '<button type="button" data-nivo="'+i+'" aria-pressed="'+(i===odNivoa)+'"'+(i<P.dokle?' class="presao"':'')+' aria-label="Ниво '+(i+1)+', '+esc(d.ime)+(i<P.dokle?', пређен':'')+'">'+(i+1)+'</button>';}).join('')+'</div>'+
+        return '<button type="button" data-nivo="'+i+'" aria-pressed="'+(i===odNivoa)+'"'+(P.zv[d.id]?' class="presao sve"':P.pr[d.id]?' class="presao"':'')+' aria-label="Ниво '+(i+1)+', '+esc(d.ime)+(P.zv[d.id]?', пређен са свим звездицама':P.pr[d.id]?', пређен':'')+'">'+(i+1)+'</button>';}).join('')+'</div>'+
       '<p class="t-sitno" id="u-odakle">'+odakle()+'</p>'+
       '<p class="t-sitno u-komande">'+(dodir?'Стрелице су лево, а скок десно.':'Стрелице: ходање и мердевине. Размак: скок.')+(P.naj?' Најбоље до сада: <b>'+P.naj+'</b>.':'')+'</p>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="nova">Крени</button></div>','meni');
@@ -1104,7 +1108,7 @@
     var d=N.d,z=Igre.zitelj(d.zitelj),sve=skupljeno===N.zvezde.length,bonus=300+srca*100+(sve?200:0);
     poeni+=bonus;crtajStanje();
     var nov=z?Igre.upoznao(z):false,poslednji=nivo===NIVOI.length-1;
-    if(nivo+1>P.dokle){P.dokle=nivo+1;Igre.sacuvaj();}
+    P.pr[d.id]=1;if(sve)P.zv[d.id]=1;if(nivo+1>P.dokle)P.dokle=nivo+1;Igre.sacuvaj();
     rekord();crtaj();Igre.zraci(polje);if(poslednji)Igre.zvuk('kraj');
     tabla((z?'<img class="u-zitelj" src="'+Igre.slika(z.br)+'" alt="" width="192" height="192">':'')+
       '<p class="u-nivo">'+LIK[P.lik].stigao+' до врха!</p>'+
@@ -1115,7 +1119,7 @@
   function dalje(){
     if(nivo<NIVOI.length-1){nivo++;uvod();return;}
     faza='kraj';
-    tabla('<h2>Цео Телоград је иза тебе!</h2><p>Поени: <b>'+poeni+'</b>'+(poeni>=P.naj?' То ти је најбоље до сада!':' Најбоље до сада: '+P.naj+'.')+'</p>'+
+    tabla('<h2>Цео Телоград је иза тебе!</h2><div class="u-svi">'+NIVOI.map(function(d){var z=Igre.zitelj(d.zitelj);return z?'<img src="'+Igre.slika(z.br)+'" alt="'+esc(z.ime)+'" title="'+esc(z.ime)+'" width="96" height="96">':'';}).join('')+'</div><p>Поени: <b>'+poeni+'</b>.'+(poeni>=P.naj?' То ти је најбоље до сада!':' Најбоље до сада: '+P.naj+'.')+'</p>'+
       '<p class="t-sitno">У следећем кругу све се котрља брже.</p>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="krug">Још један круг</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','kraj');
   }
