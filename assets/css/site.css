@@ -195,7 +195,7 @@ p{margin:0}
 .telograd .uskoro{display:inline-block;font-family:var(--naslovi);font-weight:800;font-size:1rem;background:var(--lampa);color:var(--noc);padding:.2rem .9rem;border-radius:999px;margin-bottom:1rem}
 .telograd h2{font-size:clamp(1.8rem,5vw,2.6rem)}
 .telograd p{margin-top:1rem;font-size:1.125rem;color:#d8d9ea;max-width:34rem}
-.telograd .dugme{margin-top:1.7rem;border-color:var(--lampa);box-shadow:0 4px 0 rgba(255,204,51,.35)}
+.telograd .dugme{margin-top:1.7rem;margin-right:.6rem;border-color:var(--lampa);box-shadow:0 4px 0 rgba(255,204,51,.35)}
 
 /* ---------- Цртаћи ---------- */
 .crtaci{text-align:center}

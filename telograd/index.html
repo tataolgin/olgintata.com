@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плавка и Мрачко у Телограду</title>
+<meta name="description" content="Плавка и Мрачко у Телограду: дванаест детективских књига о граду у телу девојчице Маше. Мапа Телограда, књиге, специјали и одломак из прве књиге.">
+<link rel="canonical" href="https://olgintata.com/telograd/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Плавка и Мрачко у Телограду">
+<meta property="og:url" content="https://olgintata.com/telograd/">
+<meta property="og:image" content="https://olgintata.com/assets/img/og.webp">
+<link rel="icon" href="../ikonica-sunce.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/shantell-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/golos-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Shantell Sans";font-style:normal;font-weight:300 800;font-display:swap;
+  src:url("../assets/fonts/shantell-cyr.woff2") format("woff2");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Shantell Sans";font-style:normal;font-weight:300 800;font-display:swap;
+  src:url("../assets/fonts/shantell-lat.woff2") format("woff2");
+  unicode-range:U+0020-007E,U+00A0,U+00AB,U+00BB,U+2013-2014,U+2018-201E,U+2026}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400 900;font-display:swap;
+  src:url("../assets/fonts/golos-cyr.woff2") format("woff2");
+  unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";font-style:normal;font-weight:400 900;font-display:swap;
+  src:url("../assets/fonts/golos-lat.woff2") format("woff2");
+  unicode-range:U+0020-007E,U+00A0,U+00AB,U+00BB,U+2013-2014,U+2018-201E,U+2026}
+
+:root{
+  /* Распоред: светло небо као на olgintata.com, а град у телу је топла ноћна пећина са корица. */
+  color-scheme: light;
+  --nebo:#e4f2fb;        /* подлога сајта */
+  --papir:#ffffff;       /* картице и стране књиге */
+  --mracko:#171c44;      /* слова и тамне плоче */
+  --mracko-2:#232a5c;
+  --zlato:#ffcc33;       /* сунце из знака */
+  --zar:#e8681a;         /* сјај пећине */
+  --linija:#c8283c;      /* Црвена линија */
+  --tiho:#4a5078;        /* споредна слова */
+  --rub:#c9dcec;
+  --ruzica:#c8283c; --zarko:#e8681a; --zlatko:#f2b400; --travka:#2f9644;
+  --plavka:#2d63c8; --ljubica:#7a3db8; --svetoslav:#e47a9a;
+  --naslov:"Shantell Sans","Comic Sans MS","Trebuchet MS",sans-serif;
+  --tekst:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --knjiga:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--papir);color:var(--mracko);font-family:var(--tekst);font-weight:400;font-size:17px;line-height:1.6}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3,h4{font-family:var(--naslov);font-weight:800;line-height:1.12;text-wrap:balance;margin:0;font-variation-settings:"BNCE" 12}
+p{margin:0}
+.okvir{max-width:1120px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--plavka);outline-offset:3px;border-radius:6px}
+
+.predlog{font-family:var(--naslov);background:var(--mracko);color:#fff;font-size:14px;text-align:center;padding:7px 16px}
+.predlog b{color:var(--zlato);font-weight:700}
+
+/* заглавље */
+header.vrh{position:sticky;top:0;z-index:20;background:rgba(228,242,251,.94);backdrop-filter:blur(8px)}
+.vrh .okvir{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.znak{display:flex;align-items:center;gap:.6rem;font-family:var(--naslov);font-weight:800;font-size:20px;text-decoration:none;color:var(--mracko);white-space:nowrap;font-variation-settings:"BNCE" 12}
+.znak svg{width:38px;height:38px}
+.znak .zraci{transform-origin:100px 100px;animation:zraci-krug 60s linear infinite}
+@keyframes zraci-krug{to{transform:rotate(360deg)}}
+nav.meni{display:flex;align-items:center;gap:6px 22px;flex-wrap:wrap;margin-left:auto}
+nav.meni a{text-decoration:none;font-weight:600;font-size:16px;padding:6px 0;border-bottom:2px solid transparent}
+nav.meni a:hover{border-bottom-color:var(--mracko)}
+nav.meni a.jako{font-family:var(--naslov);font-weight:800;background:var(--zlato);border:2px solid var(--mracko);border-radius:999px;padding:5px 18px;box-shadow:0 3px 0 var(--mracko)}
+
+/* дугмад */
+.dugme{display:inline-flex;align-items:center;gap:8px;font-family:var(--naslov);font-weight:800;font-size:18px;text-decoration:none;cursor:pointer;font-variation-settings:"BNCE" 12;padding:11px 26px;min-height:52px;border-radius:999px;border:2px solid var(--mracko);background:var(--zlato);color:var(--mracko);box-shadow:0 4px 0 var(--mracko);transition:transform .15s ease,box-shadow .15s ease}
+.dugme:hover{background:#ffd957;transform:translateY(-2px);box-shadow:0 6px 0 var(--mracko)}
+.dugme.drugo{background:transparent;box-shadow:none}
+.dugme.drugo:hover{background:rgba(23,28,68,.07);transform:none;box-shadow:none}
+
+/* увод */
+.uvod{padding:44px 0 36px;background:linear-gradient(180deg,var(--nebo) 0%,#f1f8fd 70%,var(--papir) 100%)}
+.uvod .okvir{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.nadnaslov{font-family:var(--naslov);font-size:13.5px;letter-spacing:.34em;text-transform:uppercase;font-weight:700;color:var(--tiho)}
+.uvod h1{font-size:clamp(38px,6vw,68px);margin:10px 0 16px}
+.uvod h1 .p{color:var(--plavka)}
+.uvod .lid{font-family:var(--tekst);font-weight:400;font-size:20px;line-height:1.6;max-width:34em}
+.uvod .red{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.brojke{font-family:var(--naslov);display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:26px;font-size:15.5px;color:var(--tiho)}
+.brojke b{color:var(--mracko);font-weight:800}
+.lepeza{position:relative;height:430px;min-width:0}
+.lepeza img{position:absolute;width:56%;border-radius:3px;box-shadow:0 1px 0 rgba(23,28,68,.25),0 14px 26px -10px rgba(23,28,68,.55)}
+.lepeza img:nth-child(1){left:2%;top:46px;transform:rotate(-9deg)}
+.lepeza img:nth-child(2){right:2%;top:46px;transform:rotate(9deg)}
+.lepeza img:nth-child(3){left:22%;top:8px;width:58%}
+.duga{height:8px;background:linear-gradient(90deg,var(--svetoslav) 0 14.28%,var(--ruzica) 0 28.57%,var(--zarko) 0 42.85%,var(--zlatko) 0 57.14%,var(--travka) 0 71.42%,var(--plavka) 0 85.71%,var(--ljubica) 0)}
+
+/* одељци */
+section{padding:56px 0}
+.glava{max-width:44em;margin-bottom:26px}
+.glava h2{font-size:clamp(28px,4vw,42px);margin:6px 0 10px}
+.glava p{font-family:var(--tekst);font-weight:400;font-size:18.5px}
+
+/* мапа */
+.grad{background:radial-gradient(120% 90% at 50% 0%,#3a2148 0%,#1b1c46 45%,#11132f 100%);color:#fff7e6}
+.grad .nadnaslov{color:#f6c96b}
+.grad .glava p{color:#e9e2f3}
+.mapa-red{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:26px;align-items:start}
+.mapa{background:radial-gradient(90% 70% at 50% 30%,#7a3418 0%,#4a2130 55%,#231a3f 100%);border-radius:22px;border:2px solid #f6c96b55;padding:8px;min-width:0}
+.mapa svg{display:block;width:100%;height:auto}
+.mesto{cursor:pointer}
+.mesto circle.sjaj{fill:#ffb347;opacity:.22;transition:opacity .15s}
+.mesto circle.kuca{fill:#ffe9b8;stroke:#7a3418;stroke-width:3;transition:fill .15s}
+.mesto text.br{font:800 17px var(--naslov);fill:var(--mracko);text-anchor:middle}
+.mesto text.ime{font:700 14px var(--naslov);fill:#fff7e6;text-anchor:middle;paint-order:stroke;stroke:#2a1730;stroke-width:4px;stroke-linejoin:round}
+.mesto:hover circle.sjaj,.mesto:focus-visible circle.sjaj{opacity:.5}
+.mesto[aria-pressed="true"] circle.kuca{fill:#ffcc33;stroke:#fff}
+.mesto[aria-pressed="true"] circle.sjaj{opacity:.7}
+.mesto:focus-visible{outline:none}
+.mesto:focus-visible circle.kuca{stroke:#fff;stroke-width:4}
+.legenda{font-family:var(--naslov);display:flex;gap:8px 18px;flex-wrap:wrap;font-size:13.5px;color:#e9e2f3;padding:8px 10px 4px}
+.legenda i{display:inline-block;width:26px;height:0;border-top:4px solid var(--linija);vertical-align:middle;margin-right:6px}
+.legenda i.pruga{border-top:3px dashed #9fd0ff}
+.legenda i.zid{border-top:3px dotted #f6c96b}
+.tabla{background:var(--papir);color:var(--mracko);border-radius:22px;padding:24px;position:sticky;top:78px;min-width:0}
+.tabla .br{font-family:var(--naslov);display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--zlato);font-weight:800;margin-bottom:10px}
+.tabla h3{font-size:27px}
+.tabla .telo{font-family:var(--naslov);font-size:15px;color:var(--tiho);font-weight:700;margin:4px 0 10px}
+.tabla .opis{font-family:var(--tekst);font-weight:400;font-size:17px;margin-bottom:16px}
+.tabla h4{margin:0 0 8px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--tiho)}
+.zitelji{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.zitelji li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;border-top:1px dashed var(--rub);padding-top:10px}
+.zitelji .knj{font-family:var(--naslov);grid-row:span 2;align-self:start;font-size:12.5px;font-weight:800;color:#fff;border-radius:8px;padding:3px 8px;white-space:nowrap}
+.zitelji b{font-family:var(--naslov);font-weight:800;font-size:17px}
+.zitelji span.sta{font-family:var(--tekst);font-weight:400;font-size:15.5px;line-height:1.45}
+.tabla .napomena{margin-top:16px;font-size:13.5px;color:var(--tiho)}
+
+/* полица */
+.polica{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px 20px}
+.knjiga{min-width:0;display:flex;flex-direction:column;gap:8px}
+.knjiga img{border-radius:3px;box-shadow:0 1px 0 rgba(23,28,68,.25),0 14px 26px -10px rgba(23,28,68,.55);aspect-ratio:2/3;width:100%;object-fit:cover;background:var(--rub)}
+.knjiga .rb{font-family:var(--naslov);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--tiho);margin-top:4px}
+.knjiga h3{font-size:19px}
+.knjiga p{font-family:var(--tekst);font-weight:400;font-size:15.5px;line-height:1.45}
+.knjiga .gl{font-family:var(--naslov);font-size:13.5px;color:var(--tiho);font-weight:600}
+.knjiga .atlas{font-family:var(--naslov);align-self:flex-start;font-size:12.5px;font-weight:800;background:var(--mracko);color:#fff;border-radius:999px;padding:3px 10px}
+
+/* књига 12 */
+.dvanaest .ploca{background:var(--mracko);color:#fff;border-radius:26px;padding:34px;display:grid;grid-template-columns:220px 1fr;gap:34px;align-items:center}
+.dvanaest img{border-radius:8px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.dvanaest .nadnaslov{color:#f6c96b}
+.dvanaest h2{font-size:clamp(28px,4vw,40px);margin:6px 0 12px}
+.dvanaest p{font-family:var(--tekst);font-weight:400;font-size:18px;max-width:38em;margin-bottom:12px}
+.dvanaest blockquote{margin:16px 0 0;padding:14px 18px;border-left:5px solid var(--zlato);background:var(--mracko-2);border-radius:0 12px 12px 0;font-family:var(--knjiga);font-style:italic;font-size:17px;max-width:38em}
+.dvanaest cite{display:block;margin-top:8px;font-style:normal;font-family:var(--naslov);font-size:13.5px;color:#cfd6f5}
+
+/* специјали */
+.spec-red{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.spec{background:var(--papir);border-radius:16px;padding:16px 16px 14px;border-top:8px solid var(--boja,var(--zlato));min-width:0;display:flex;flex-direction:column;gap:4px}
+.spec .oz{font-family:var(--naslov);font-size:12.5px;letter-spacing:.2em;font-weight:800;color:var(--tiho)}
+.spec h3{font-size:19px}
+.spec .ziv{font-family:var(--tekst);font-weight:400;font-size:15px;color:var(--tiho)}
+.spec.ceka{background:transparent;border:2px dashed #a9c9e2;border-top:8px solid var(--rub)}
+.spec.ceka h3{color:var(--tiho);font-weight:700}
+.podnaslov{font-size:22px;margin:30px 0 14px}
+.podnaslov:first-of-type{margin-top:0}
+
+/* одломак */
+.odlomak{background:#d5e9f7}
+.strane{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
+.strana{background:var(--papir);border-radius:6px 18px 18px 6px;box-shadow:0 10px 26px rgba(23,28,68,.16);padding:36px 40px;border-left:10px solid var(--mracko);min-width:0}
+.strana .pogl{font-family:var(--naslov);font-size:13px;letter-spacing:.42em;color:var(--tiho);font-weight:700}
+.strana h3{font-size:30px;margin:4px 0 18px}
+.strana p{font-family:var(--knjiga);font-weight:400;font-size:18px;line-height:1.7;max-width:34em;text-indent:1.4em}
+.strana p.prvi{text-indent:0}
+.strana p.prvi::first-letter{font-family:var(--naslov);font-weight:800;font-size:3.1em;float:left;line-height:.9;padding:4px 8px 0 0;color:var(--plavka)}
+.strana .dalje{text-indent:0;margin-top:18px;font-family:var(--naslov);font-size:15px;color:var(--tiho);font-weight:600}
+.tragolovka{background:#fff8dc;border:2px solid #e8cf7a;border-radius:14px;padding:18px 20px;transform:rotate(-1deg)}
+.tragolovka h4{margin:0 0 8px;font-size:18px;font-weight:800}
+.tragolovka p{font-family:var(--knjiga);font-style:italic;font-size:16.5px;line-height:1.55}
+.atlas-kut{display:grid;gap:16px}
+.kartica{background:var(--papir);border-radius:16px;padding:18px 20px}
+.kartica h4{margin:0 0 10px;font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:var(--tiho)}
+.kartica ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.kartica li{font-family:var(--tekst);font-weight:400;font-size:15.5px;line-height:1.5;padding-left:16px;border-left:4px solid var(--travka)}
+.kartica.izm li{border-left-color:var(--ljubica)}
+.kartica dl{margin:0;display:grid;gap:10px}
+.kartica dt{font-family:var(--naslov);font-weight:800}
+.kartica dd{margin:0;font-family:var(--tekst);font-weight:400;font-size:15.5px;line-height:1.5}
+
+/* пријава */
+.prijava .ploca{background:var(--nebo);border-radius:26px;padding:34px;display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}
+.prijava h2{font-size:clamp(28px,4vw,40px);margin-bottom:10px}
+.prijava p{font-family:var(--tekst);font-weight:400;font-size:18px}
+form{display:grid;gap:12px}
+label.polje{font-family:var(--naslov);display:grid;gap:6px;font-weight:700;font-size:15px}
+input[type=email]{font:500 17px var(--naslov);padding:13px 16px;border-radius:14px;border:2px solid var(--rub);background:#fff;color:var(--mracko);width:100%}
+input[type=email]:focus{border-color:var(--plavka);outline:none}
+.izbor{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:15.5px}
+.izbor label{display:flex;gap:7px;align-items:center}
+.izbor input{width:18px;height:18px;accent-color:var(--plavka)}
+.poruka{font-size:15px;border-radius:12px;padding:10px 14px;background:#e9f6ea;border:1px solid #b7dcb9;display:none}
+.poruka.vidi{display:block}
+
+footer{background:var(--mracko);color:#cfd6f5;font-size:14.5px;padding:26px 0}
+footer .okvir{display:flex;gap:10px 30px;flex-wrap:wrap;justify-content:space-between}
+footer b{color:#fff}
+
+@media (max-width:900px){
+  .uvod .okvir,.mapa-red,.strane,.prijava .ploca{grid-template-columns:1fr}
+  .lepeza{height:0;padding-bottom:92%}
+  .tabla{position:static}
+  .dvanaest .ploca{grid-template-columns:1fr;padding:24px}
+  .dvanaest img{max-width:200px}
+  .strana{padding:26px 22px}
+  nav.meni{margin-left:0}
+}
+@media (max-width:560px){
+  .polica{grid-template-columns:1fr 1fr;gap:22px 14px}
+}
+@media (prefers-reduced-motion:reduce){.znak .zraci{animation:none}html{scroll-behavior:auto}.dugme:hover{transform:none}}
+.sitno-prijava{font-size:14px;color:var(--tiho);margin-top:10px}
+</style>
+</head>
+<body>
+
+
+<header class="vrh">
+  <div class="okvir">
+    <a class="znak" href="../" aria-label="Олгин тата, почетна страна">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><g class="zraci"><line x1="100.00" y1="38.40" x2="100.00" y2="8.48" stroke="#e47a9a" stroke-width="17.6" stroke-linecap="round"/>
+<line x1="148.16" y1="61.59" x2="171.55" y2="42.94" stroke="#c8283c" stroke-width="17.6" stroke-linecap="round"/>
+<line x1="160.06" y1="113.71" x2="189.23" y2="120.37" stroke="#e8681a" stroke-width="17.6" stroke-linecap="round"/>
+<line x1="126.73" y1="155.50" x2="139.71" y2="182.46" stroke="#f2b400" stroke-width="17.6" stroke-linecap="round"/>
+<line x1="73.27" y1="155.50" x2="60.29" y2="182.46" stroke="#2f9644" stroke-width="17.6" stroke-linecap="round"/>
+<line x1="39.94" y1="113.71" x2="10.77" y2="120.37" stroke="#2d63c8" stroke-width="17.6" stroke-linecap="round"/>
+<line x1="51.84" y1="61.59" x2="28.45" y2="42.94" stroke="#7a3db8" stroke-width="17.6" stroke-linecap="round"/>
+</g><circle cx="100" cy="100" r="33.00" fill="none" stroke="#f0a800" stroke-width="22.00"/></svg><span>Олгин тата</span>
+    </a>
+    <nav class="meni" aria-label="Одељци">
+      <a href="#mapa">Мапа</a>
+      <a href="#knjige">Књиге</a>
+      <a href="#dvanaest">За родитеље</a>
+      <a href="#specijali">Специјали</a>
+      <a href="#odlomak">Одломак</a>
+      <a class="jako" href="#prijava">Јавите ми</a>
+    </nav>
+  </div>
+</header>
+
+<main id="vrh">
+<div class="uvod">
+  <div class="okvir">
+    <div>
+      <div class="nadnaslov">Зракићи детективи</div>
+      <h1><span class="p">Плавка</span> и Мрачко у&nbsp;Телограду</h1>
+      <p class="lid">Телоград је град у телу девојчице Маше. Плавка, Мрачко и Белка улазе у њега кроз Капију и траже ко нас ујутру буди, ко нас успављује и ко јавља да смо гладни. Сваки случај реше као прави детективи: прво погледају, па закључе.</p>
+      <div class="red">
+        <a class="dugme" href="#mapa">Уђи у град</a>
+        <a class="dugme drugo" href="#prijava">Јавите ми кад изађе</a>
+      </div>
+      <div class="brojke">
+        <span><b>12</b> књига са поглављима</span>
+        <span><b>12</b> специјала о животињама</span>
+        <span><b>1</b> спортски специјал</span>
+        <span>за децу од краја четвртог разреда</span>
+      </div>
+    </div>
+    <div class="lepeza" aria-hidden="true">
+      <img src="../assets/img/telograd/k07.webp" alt="">
+      <img src="../assets/img/telograd/k11.webp" alt="">
+      <img src="../assets/img/telograd/k01.webp" alt="">
+    </div>
+  </div>
+</div>
+<div class="duga" role="presentation"></div>
+
+<section class="grad" id="mapa">
+  <div class="okvir">
+    <div class="glava">
+      <div class="nadnaslov">Атлас из књиге 11</div>
+      <h2>Мапа Телограда</h2>
+      <p>Сваки део тела у Телограду има своје градско име. Кликни на место и види ко ту живи и у којој књизи га први пут срећеш. Бројеви иду одозго надоле, као кад читамо.</p>
+    </div>
+    <div class="mapa-red">
+      <div class="mapa">
+        <svg id="karta" viewBox="0 0 640 800" role="group" aria-label="Мапа Телограда">
+          <rect x="18" y="18" width="604" height="764" rx="150" fill="none" stroke="#f6c96b" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+          <path d="M320 190 C 250 240, 250 330, 330 410 S 520 470, 470 540 S 330 560, 290 620 S 420 720, 480 690" fill="none" stroke="#c8283c" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+          <path d="M330 410 C 240 400, 170 380, 140 330" fill="none" stroke="#c8283c" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+          <path d="M330 410 C 260 440, 200 460, 150 490 S 90 570, 80 620" fill="none" stroke="#c8283c" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+          <path d="M120 150 C 190 150, 250 170, 320 190" fill="none" stroke="#9fd0ff" stroke-width="4" stroke-dasharray="10 7"/>
+          <path d="M320 190 C 400 240, 480 220, 510 150" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-dasharray="4 7"/>
+          <path d="M320 190 L 320 80" fill="none" stroke="#9fd0ff" stroke-width="3" stroke-dasharray="4 7" opacity=".6"/>
+          <g id="mesta"></g>
+        </svg>
+        <div class="legenda">
+          <span><i></i>Црвена линија (крв)</span>
+          <span><i class="pruga"></i>Брза пруга и остале пруге (живци)</span>
+          <span><i class="zid"></i>Градски зид (кожа)</span>
+        </div>
+      </div>
+      <aside class="tabla" id="tabla" aria-live="polite"></aside>
+    </div>
+  </div>
+</section>
+
+<section id="knjige">
+  <div class="okvir">
+    <div class="glava">
+      <div class="nadnaslov">Књиге 1–11</div>
+      <h2>Једанаест случајева, један град</h2>
+      <p>Свака књига има дванаест поглавља и један случај. На крају су Траголовка са свим траговима, речник Телограда и страна „Шта је тачно, а шта измишљено”.</p>
+    </div>
+    <div class="polica" id="polica"></div>
+  </div>
+</section>
+
+<section class="dvanaest" id="dvanaest" style="padding-top:0">
+  <div class="okvir">
+    <div class="ploca">
+      <img src="../assets/img/telograd/k12.webp" alt="Корица књиге 12: Свако у своје време" width="480" height="720" loading="lazy">
+      <div>
+        <div class="nadnaslov">Књига 12 · за старију децу и родитеље</div>
+        <h2>Свако у своје време</h2>
+        <p>Дванаеста књига затвара круг и говори о пубертету. Намењена је старијој деци, а најбоље се чита заједно са родитељима.</p>
+        <p>Родитељима и учитељима: уз књигу иде и књижица „Свако у своје време. Пубертет: водич за родитеље деце од 8 до 14 година”.</p>
+        <blockquote>Ова књижица не тражи да знате све. Тражи само три ствари: да разговор почне пре него што промене почну, да траје више пута, а не једном, и да дете зна да може да вас пита било шта.
+          <cite>Из књижице за родитеље</cite>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="specijali" style="background:var(--nebo)">
+  <div class="okvir">
+    <div class="glava">
+      <div class="nadnaslov">Специјали</div>
+      <h2>И животиње имају свој град</h2>
+      <p>У специјалима детективи завире у градове других бића, а у спортском у тело које вежба.</p>
+    </div>
+    <h3 class="podnaslov">Животиње</h3>
+    <div class="spec-red" id="zivotinje"></div>
+    <h3 class="podnaslov">Спорт</h3>
+    <div class="spec-red" id="sport"></div>
+  </div>
+</section>
+
+<section class="odlomak" id="odlomak">
+  <div class="okvir">
+    <div class="glava">
+      <div class="nadnaslov">Завирите</div>
+      <h2>Почетак прве књиге</h2>
+      <p>Књига 1, „Ритам дана и ноћи”. Поред одломка су две стране из атласа у књизи 11.</p>
+    </div>
+    <div class="strane">
+      <article class="strana">
+        <div class="pogl">ПОГЛАВЉЕ 1</div>
+        <h3>Кућица у ораху</h3>
+        <p class="prvi">Плавка је, као и сваког јутра, прва искочила из кревета. Тог јутра имала је и план. Пројурила је кроз кућу, излетела у двориште и стала тек под старим орахом.</p>
+        <p>Зракићи су посебна породица. Свако дете у њој је по једна боја светлости, као у дуги. Најмлађа, Белка, бела је светлост, у којој су све боје заједно. Само је најстарији брат другачији. Мама им је Сунчица, а она је сунце. Тата им је Светослав, а он је прва светлост. Плавка је плава светлост и најбржа је у кући. Зато је сваки њен план морао да почне одмах.</p>
+        <p>Орах је био највеће дрво у дворишту. Крошња му је била широка као кров, а доње гране биле су дебеле као буре. Плавка је дуго гледала нагоре. Онда се окренула ка кући-лампи и викнула:</p>
+        <p>– Сви напоље! Правимо кућицу на дрвету!</p>
+        <p>Прво су се отворила врата. Онда се отворио прозор, па још један. Двориште се зачас напунило децом.</p>
+        <p>Мрачко је изашао последњи. Он је био тај најстарији брат. Пошто је Мрачко мрак у коме се лепо спава, дању је највише волео хлад. Под орахом је било хлада за све. Мрачко је сео на корен, извадио папир и почео да црта.</p>
+        <p>– Ово је под – рекао је. – Ово су зидови. Ово је кров. А ово су лествице.</p>
+        <p>– А ово? – питала је Плавка и лупнула прстом по малом кругу испред врата.</p>
+        <p>– То ћеш видети касније.</p>
+        <p>Плавка је увек хтела све одмах. Ипак, овог пута је сачекала. Мрачкови планови увек су крили неку тајну.</p>
+        <p>Сунце се попело изнад крова. Кроз лишће ораха падале су светле мрље, а између њих лежале су тамне. Ветар је њихао грање, па су мрље играле по трави.</p>
+        <p>– Види – рекла је Плавка. – То смо ти и ја.</p>
+        <p>Мрачко се осмехнуо. Светлост и сенка стварно су трчале једна поред друге.</p>
+        <p>Тада се преко ограде зачуо глас:</p>
+        <p>– Треба ли вам помоћ?</p>
+        <p>На огради је седела девојчица са две плетенице и кутијом алата у крилу. Звала се Маша. Са родитељима се доселила у суседну кућу пре недељу дана. Прозор њене собе гледао је право на орах.</p>
+        <p class="dalje">Прича се наставља у књизи.</p>
+      </article>
+      <div class="atlas-kut">
+        <div class="tragolovka">
+          <h4>Из Траголовке</h4>
+          <p>Сенка увек бежи од сунца. Ујутру и увече је дугачка, а око подне је најкраћа. Зато штап и његова сенка могу да раде као сат. Људи такве сатове праве хиљадама година.</p>
+        </div>
+        <div class="kartica">
+          <h4>Из атласа · тачно</h4>
+          <ul>
+            <li>У ваздуху који издахнемо има водене паре. Кад је напољу хладно, она се види као бели облачић.</li>
+            <li>У магли и по киши жуто се види међу првим бојама.</li>
+            <li>Кортизола највише има око пола сата после буђења.</li>
+          </ul>
+        </div>
+        <div class="kartica izm">
+          <h4>Из атласа · измишљено</h4>
+          <ul>
+            <li>Детективе од светлости који говоре и решавају случајеве смислили смо ми. Светлост стварно улази у тело кроз очи, а црвена светлост кроз кожу.</li>
+            <li>Маму Сунчицу на облаку и тату Светослава на ивици неба смислили смо ми. Сунце стварно греје Земљу, а у зору стварно прво стигне светлост, пре сунца.</li>
+          </ul>
+        </div>
+        <div class="kartica">
+          <h4>Из речника Телограда</h4>
+          <dl>
+            <div><dt>Беле коцкице</dt><dd>Шећер у крви. Научници га зову глукоза, по грчкој речи за „слатко”.</dd></div>
+            <div><dt>Брава</dt><dd>Место на ћелији на које налегне гласник. Научници га зову рецептор. Свака брава слуша само свој кључ.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="prijava" id="prijava">
+  <div class="okvir">
+    <div class="ploca">
+      <div>
+        <h2>Јавите ми кад изађе</h2>
+        <p>Пошаљите нам мејл и јавићемо вам кад прва књига о Телограду стигне из штампе. Пишемо само због тога.</p>
+      </div>
+      <form id="obrazac" novalidate>
+        <div class="izbor" role="group" aria-label="Шта вас занима">
+          <label for="z-knjige"><input type="checkbox" id="z-knjige" checked> Књиге 1–12</label>
+          <label for="z-spec"><input type="checkbox" id="z-spec"> Специјали</label>
+          <label for="z-skola"><input type="checkbox" id="z-skola"> За школу или вртић</label>
+        </div>
+        <div><button class="dugme" type="submit">Јавите ми</button></div>
+        <p class="sitno-prijava">Отвориће се ваш програм за мејл са готовом поруком. Можете и сами писати на <a href="mailto:tata@olgintata.com">tata@olgintata.com</a>.</p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="okvir">
+    <span><b>Плавка и Мрачко у Телограду.</b> Текст: Александар Јешић (Олгин тата). Цртежи ликова: Олга.</span>
+    <span><a href="../">olgintata.com</a></span>
+  </div>
+</footer>
+
+<script>
+
+var BOJE_KNJIGA=['','#2d63c8','#e8681a','#2f9644','#c8283c','#7a3db8','#e47a9a','#2d63c8','#c98a00','#55608a','#2f9644','#c8283c','#7a3db8'];
+
+// Места и житељи, по атласу из књиге 11. Број уз житеља је књига у којој га први пут срећеш.
+var MESTA=[
+ {id:'gornji',x:320,y:80,ime:['Горњи град'],telo:'мозак',opis:'Ту се мисли и памти и ту се слаже слика коју видимо.',z:[
+  ['Чувари полица',4,'Слажу слике свега што се десило на полице Горњег града.'],
+  ['Деда Допамин',6,'Гласник који гледа унапред.'],
+  ['Сакупљачи',6,'Кад гласник пренесе поруку, кроз њих се враћа кући.'],
+  ['Сликари',9,'У Атељеу у потиљку сликају све боје које видимо.']]},
+ {id:'peron',x:120,y:150,ime:['Капија и Перон'],telo:'зеница и мрежњача, у оку',opis:'Танак слој на дну ока. Ту светлост постаје сигнал за мозак.',z:[
+  ['Светломери',1,'Мере колико је јако светло и то јављају Мајстору Такту.'],
+  ['Чепићи',9,'Три тима, Црвени, Зелени и Плави, сваки са својим звонцем.'],
+  ['Штапићи',9,'Раде у полумраку. Боје не виде, него само светло и тамно.']]},
+ {id:'stanica',x:320,y:190,ime:['Главна станица','и Главна пошта'],telo:'хипоталамус и хипофиза, у мозгу',opis:'Станица је мали део мозга, као бадем, који пази на сан, глад, жеђ и топлоту. Пошта, мала као зрно грашка, виси испод ње и шаље писма по граду.',z:[
+  ['Мајстор Такт',1,'Сат у мозгу. Свим гласницима каже када је дан, а када ноћ.'],
+  ['Сомато',5,'Хормон раста. Излази у таласима, највише у дубоком сну.'],
+  ['Рампаџија',5,'Спушта и диже рампу пред Сомата.'],
+  ['Стари поштар',5,'Дрема за шалтером Главне поште.'],
+  ['Окситоцин',6,'Гласник повезивања. Помаже кад се загрлимо.'],
+  ['Вазопресин',7,'Чувар воде. Ноћу га има више.'],
+  ['Пробачи',7,'Осете колико је крв слана.']]},
+ {id:'siska',x:510,y:150,ime:['Шишарка-кула'],telo:'епифиза, у мозгу',opis:'Мала жлезда у мозгу, у облику шишарке, велика као зрно пиринча.',z:[
+  ['Мелатонин',1,'Гласник ноћи. Прави се ноћу и само у мраку.']]},
+ {id:'leptir',x:320,y:300,ime:['Лептир-кула','и Четири зрна'],telo:'штитна и паратироидне жлезде, у врату',opis:'Штитна жлезда у врату, у облику лептира, и четири мала зрна на њеној задњој страни.',z:[
+  ['Ложач Тиро',4,'Чува ватру у граду: од њега зависи колико брзо ради цео град.'],
+  ['Чувар Калцитонин',8,'Кад калцијума у крви има превише, каже Рударима да стану.'],
+  ['Благајник Паратхормон',8,'Кад у крви понестане калцијума, позајми га из костију и остави листић ПОЗАЈМЉЕНО.']]},
+ {id:'straza',x:530,y:300,ime:['Стража Телограда'],telo:'бела крвна зрнца',opis:'Одбрана тела. Стражари живе по целом граду, а највише уз црева и у Стражарницама.',z:[
+  ['Јуришници',10,'Први стигну где уђе уљез, јер прате његов траг.'],
+  ['Гутачи',10,'Велики, бели и меки.'],
+  ['Извиђачи',10,'Имају много разгранатих руку.'],
+  ['Трубачи',10,'Трубом позову остале и кажу им шта да раде.'],
+  ['Обележивачи и Ипсилонке',10,'Ипсилонке имају облик слова Y и лепе се као налепнице.'],
+  ['Смиривачи',10,'Лепезама хладе стражу кад се љути без разлога.'],
+  ['Памтиша',10,'У свој албум лепи сваког уљеза кога стража сретне.']]},
+ {id:'mehovi',x:140,y:330,ime:['Ваздушна капија','и Мехови'],telo:'нос и плућа',opis:'Кроз нос ваздух улази у тело, а у плућима крв узима кисеоник.',z:[
+  ['Мехови',4,'Две дворане пуне балончића. Ту зрнца узимају куглице кисеоника и поцрвене.'],
+  ['Метлари',10,'Метлицама гурају траку од слузи ка грлу.']]},
+ {id:'pumpa',x:330,y:410,ime:['Велика пумпа','и Црвена линија'],telo:'срце и крв',opis:'Срце гура крв, а крв носи кисеоник, шећер и гласнике у сваки кутак тела.',z:[
+  ['Црвена зрнца',1,'Носе кисеоник по телу. Детективи се на њима возе као на чамцима.'],
+  ['Звонари',3,'Звоне кад се нешто напуни.'],
+  ['Велика пумпа',4,'Гура крв кроз цео град. У свом зиду има Бубањ, који сам даје такт.']]},
+ {id:'mlin',x:150,y:490,ime:['Млин, Острвца','и Велика радионица'],telo:'желудац, гуштерача и јетра',opis:'Желудац меље храну, Острвца у гуштерачи пазе на шећер у крви, а јетра, највећа зграда у граду, чува оставу.',z:[
+  ['Инсулин',2,'Кључар. Отвара ћелијама врата за шећер.'],
+  ['Достављачица Глукагон',2,'Живи поред Инсулина и носи цедуље за оставу.'],
+  ['Чувар оставе',2,'У Великој радионици слаже шећер у тегле.'],
+  ['Грелин',3,'Гласник глади.'],
+  ['Холе',3,'Ради одмах иза желуца.'],
+  ['Сити гласници',3,'Јаве Станици да је доста. Најмањи стиже последњи.'],
+  ['Ига',5,'Носи грађу на крајеве костију, где дете расте.']]},
+ {id:'kule',x:520,y:440,ime:['Надбубрежне куле'],telo:'надбубрежне жлезде, на бубрезима',opis:'Две мале жлезде које седе на бубрезима као шешири.',z:[
+  ['Капетан Кортизол',1,'Ујутру буди град.'],
+  ['Адреналин',4,'Гласник узбуне. Долази кад се уплашимо, а не по сату.'],
+  ['Норадреналин',4,'Адреналинова сестра.'],
+  ['Алдостерон',7,'Чувар соли. Ради полако, али дуго.']]},
+ {id:'brda',x:470,y:545,ime:['Бубрежна брда'],telo:'бубрези',opis:'Два органа у облику пасуља. Чисте крв и праве мокраћу.',z:[
+  ['Бубрићи',7,'Процеде крв и скоро све врате назад.'],
+  ['Наручилац Еритропоетин',11,'Највећи гласник у Телограду.']]},
+ {id:'magacini',x:85,y:625,ime:['Магацини'],telo:'масно ткиво',opis:'Ту тело чува гориво за касније и топлину. Највише их има испод коже.',z:[
+  ['Чувар залиха Лептин',3,'Јавља Станици да су залихе у реду.']]},
+ {id:'donji',x:290,y:625,ime:['Доњи град'],telo:'црева',opis:'Најдужи део Телограда. Ту се храна разлаже и кроз ресице улази у крв.',z:[
+  ['Становници Доњег града',2,'Седе на клупама и чувају место од уљеза.'],
+  ['Радници на зиду',5,'Дугачке ланце из хране расклапају у шарене перле.'],
+  ['Серотонин',6,'Мелатонинова старија сестра. Помаже да се стрпљиво сачека.']]},
+ {id:'skele',x:480,y:695,ime:['Скеле'],telo:'кости',opis:'Носе цело тело и чувају калцијум, а у њиховој средини рађају се крвна зрнца.',z:[
+  ['Градитељи',5,'Нови слојеви долазе напред, а стари постају кост. Тако расту руке и ноге.'],
+  ['Рудари',8,'Стружу кост и ваде из ње калцијум.'],
+  ['Зидари',8,'Исплету мрежу, па на њу слажу калцијум.'],
+  ['Мала зрнца у сржи',11,'Млада црвена зрнца. Пре поласка оставе свој ранчић.']]},
+ {id:'zid',x:170,y:735,ime:['Градски зид'],telo:'кожа',opis:'Чува Телоград од свега што је напољу. У његовом горњем слоју од сунца настаје Витамин Д.',z:[
+  ['Витамин Д',8,'Јунак рођен од светлости.'],
+  ['Сенкари',8,'Од сунца праве тамну боју и деле је суседима као кишобране.']]}
+];
+
+var KNJIGE=[
+ [1,'Ритам дана и ноћи','Зашто Маша увече не може да заспи, а ујутру не може да устане?','Мелатонин и капетан Кортизол'],
+ [2,'Гориво и шећер','Зашто је Маша пред ручак гладна, мрзовољна и виче на најбољу другарицу?','Инсулин и Глукагон'],
+ [3,'Апетит и глад','Како неко може да буде гладан и превише сит скоро у исто време?','Грелин и Лептин'],
+ [4,'Брзина и узбуна','Зашто се Маши пред приредбу тресу руке и зашто су ледене?','Адреналин, Норадреналин и ложач Тиро'],
+ [5,'Раст','Како то да је Маша ујутру виша, а увече нижа?','Сомато и Ига'],
+ [6,'Само још један ниво','Зашто је Маши све досадно осим игрице?','Допамин, Серотонин и Окситоцин'],
+ [7,'Ко краде воду?','Зашто Машу на језеру боли глава?','Вазопресин и Алдостерон'],
+ [8,'Господар светлости','Ко односи калцијум из Скела?','Витамин Д, Паратхормон и Калцитонин'],
+ [9,'Ноћу су све мачке сиве','Зашто су боје на Машиној слици ујутру погрешне?','Чепићи, Штапићи и Сликари'],
+ [10,'Невидљиве комшије','Прво кијавица, па бол у стомаку. Ко је ушао у град?','Стража Телограда'],
+ [11,'Дан у Телограду','Један дан на планини, од зоре до зоре, и писма без печата Мајстора Такта.','Сви гласници, свако у своје време']
+];
+
+var ZIVOTINJE=[
+ ['С1','Пуфница и Слаткица','куца и мачка','#2d63c8'],
+ ['С2','Тачкица и Ема','','#e47a9a'],
+ ['С3','Бела и Мила','бели коњ','#f2b400'],
+ ['С4','Шмрцко и ноћни сусед','јеж и сова','#7a3db8'],
+ ['С5','Перје лети над језером','соко и орао','#2f9644'],
+ ['С6','Лепко и жаба','','#e8681a'],
+ ['С7','Сенка на Сретење','медвед и вук','#55608a'],
+ ['С8','Капица у блату','капибара и кајман','#c8283c'],
+ ['С9','Жаба чита новине','рода и жаба','#2f9644'],
+ ['С10','У припреми','кит и хоботница',''],
+ ['С11','У припреми','',''],
+ ['С12','У припреми','','']
+];
+var SPORT=[['СС1','Гимнастика: Пингвин у сали','спортски специјал 1','#2d63c8']];
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+// мапа
+var gM=document.getElementById('mesta'),tabla=document.getElementById('tabla'),h='';
+MESTA.forEach(function(m,i){
+  var n=i+1,t='';
+  m.ime.forEach(function(r,j){t+='<text class="ime" x="'+m.x+'" y="'+(m.y+46+j*17)+'">'+esc(r)+'</text>';});
+  h+='<g class="mesto" role="button" tabindex="0" aria-pressed="false" data-i="'+i+'" aria-label="'+esc(n+'. '+m.ime.join(' ')+', '+m.telo)+'">'+
+     '<circle cx="'+m.x+'" cy="'+m.y+'" r="50" fill="transparent"/><circle class="sjaj" cx="'+m.x+'" cy="'+m.y+'" r="40"/><circle class="kuca" cx="'+m.x+'" cy="'+m.y+'" r="24"/>'+
+     '<text class="br" x="'+m.x+'" y="'+(m.y+6)+'">'+n+'</text>'+t+'</g>';
+});
+gM.innerHTML=h;
+function pokazi(i){
+  var m=MESTA[i],z='';
+  m.z.forEach(function(r){z+='<li><span class="knj" style="background:'+BOJE_KNJIGA[r[1]]+'">Књига '+r[1]+'</span><b>'+esc(r[0])+'</b><span class="sta">'+esc(r[2])+'</span></li>';});
+  tabla.innerHTML='<div class="br">'+(i+1)+'</div><h3>'+esc(m.ime.join(' '))+'</h3><div class="telo">У телу: '+esc(m.telo)+'</div><p class="opis">'+esc(m.opis)+'</p><h4>Ко ту живи</h4><ul class="zitelji">'+z+'</ul><p class="napomena">Број књиге каже где житеља први пут срећеш.</p>';
+  gM.querySelectorAll('.mesto').forEach(function(g){g.setAttribute('aria-pressed',g.dataset.i==i?'true':'false');});
+}
+gM.addEventListener('click',function(e){var g=e.target.closest('.mesto');if(g)pokazi(+g.dataset.i);});
+gM.addEventListener('keydown',function(e){var g=e.target.closest('.mesto');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pokazi(+g.dataset.i);}});
+pokazi(2);
+
+// полица
+h='';
+KNJIGE.forEach(function(k){
+  var n=('0'+k[0]).slice(-2);
+  h+='<article class="knjiga"><img src="../assets/img/telograd/k'+n+'.webp" alt="Корица књиге '+k[0]+': '+esc(k[1])+'" width="480" height="720" loading="lazy">'+
+     '<div class="rb">Књига '+k[0]+'</div><h3>'+esc(k[1])+'</h3><p>'+esc(k[2])+'</p><div class="gl">'+esc(k[3])+'</div>'+
+     (k[0]===11?'<span class="atlas">Са атласом Телограда</span>':'')+'</article>';
+});
+document.getElementById('polica').innerHTML=h;
+
+// специјали
+function spec(a){var h='';a.forEach(function(s){var ceka=!s[3];
+  h+='<article class="spec'+(ceka?' ceka':'')+'"'+(ceka?'':' style="--boja:'+s[3]+'"')+'><div class="oz">'+s[0]+'</div><h3>'+esc(s[1])+'</h3>'+(s[2]?'<div class="ziv">'+esc(s[2])+'</div>':'')+'</article>';});return h;}
+document.getElementById('zivotinje').innerHTML=spec(ZIVOTINJE);
+document.getElementById('sport').innerHTML=spec(SPORT);
+
+// пријава: отвара мејл са готовом поруком, као на почетној страни
+document.getElementById('obrazac').addEventListener('submit',function(e){
+  e.preventDefault();
+  var z=[];
+  if(document.getElementById('z-knjige').checked)z.push('књиге 1–12');
+  if(document.getElementById('z-spec').checked)z.push('специјали');
+  if(document.getElementById('z-skola').checked)z.push('за школу или вртић');
+  var telo='Здраво,\n\nјавите ми кад књиге о Телограду буду у продаји.'+(z.length?'\nЗанима ме: '+z.join(', ')+'.':'')+'\n';
+  location.href='mailto:tata@olgintata.com?subject='+encodeURIComponent('Јавите ми кад изађе Телоград')+'&body='+encodeURIComponent(telo);
+});
+</script>
+</body>
+</html>
