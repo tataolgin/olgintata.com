@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Играј се у Телограду</title>
-<meta name="description" content="Три игрице из Телограда: Меморија, Ко где живи? и Уз мердевине. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
+<meta name="description" content="Четири игрице из Телограда: Меморија, Ко где живи?, Уз мердевине и Преко Црвене линије. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
 <link rel="canonical" href="https://olgintata.com/telograd/igre/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="Играј се у Телограду">
-<meta property="og:description" content="Меморија, Ко где живи? и Уз мердевине. Три игрице из Телограда.">
+<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине и Преко Црвене линије. Четири игрице из Телограда.">
 <meta property="og:url" content="https://olgintata.com/telograd/igre/">
 <meta property="og:image" content="https://olgintata.com/assets/img/og.jpg">
 <meta name="theme-color" content="#e4f2fb">
@@ -63,6 +63,11 @@
       <a class="plakat pl-merdevine" href="#merdevine">
         <span class="pl-slika" aria-hidden="true"></span>
         <span class="pl-tekst"><strong>Уз мердевине</strong><span>Попни се кроз Телоград и прескочи све што се котрља.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
+      <a class="plakat pl-linija" href="#crvena-linija">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Преко Црвене линије</strong><span>Пређи струју са зрнца на зрнце, корак по корак.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
     </div>
@@ -130,6 +135,25 @@
   </div>
 </div>
 
+<!-- Преко Црвене линије -->
+<div class="prikaz igra" id="p-crvena-linija" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="c-stanje"><h1>Преко Црвене линије</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren c-teren" id="c-teren">
+    <div class="sto" id="c-sto">
+      <div class="polje" id="c-polje">
+        <canvas id="c-platno" width="360" height="480" role="img" aria-label="Поље игре: Црвена линија, зрнца која плове и лик који прелази на другу обалу"></canvas>
+        <div class="u-ploca" id="c-ploca" hidden></div>
+      </div>
+    </div>
+    <div class="krst c-krst" id="c-krst" aria-hidden="true"><i class="k-gore"></i><i class="k-levo"></i><i class="k-desno"></i><i class="k-dole"></i></div>
+    <div class="krst c-krst c-krst2" id="c-krst2" aria-hidden="true"><i class="k-gore"></i><i class="k-levo"></i><i class="k-desno"></i><i class="k-dole"></i></div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -156,6 +180,7 @@
 <script src="memorija.js"></script>
 <script src="ko-gde-zivi.js"></script>
 <script src="merdevine.js"></script>
+<script src="crvena-linija.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>

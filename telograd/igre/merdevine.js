@@ -1420,12 +1420,15 @@
     var majica=plavka?'#5b8cc9':'#2a2730',rukav=majica;
     var G=GLAVE[ko],slicica=G&&G.ok;
     if(!slicica){koza='#f9d6b0';}
-    var nl=0,nd=0,dl=0,dd=0,ruL=[-6.6,-11.5],ruD=[6.6,-11.5],ledja=poza==='penje';
+    var nl=0,nd=0,dl=0,dd=0,ruL=[-6.6,-11.5],ruD=[6.6,-11.5],ledja=o.ledja===undefined?poza==='penje':o.ledja; // ledja: лик се види отпозади
     if(poza==='hoda'){nl=a*3.4;nd=-a*3.4;ruL=[-6.6-a*2.6,-11.8];ruD=[6.6+a*2.6,-11.8];}
     else if(poza==='skok'){nl=-2.2;nd=2.2;dl=dd=-2.2;ruL=[-9.5,-24.5];ruD=[9.5,-24.5];}
     else if(poza==='penje'){dl=a>0?-2.6:0;dd=a>0?0:-2.6;ruL=[-7,a>0?-27:-22];ruD=[7,a>0?-22:-27];}
     else if(poza==='slavi'){ruL=[-10,-26-Math.abs(a)*2];ruD=[10,-26-Math.abs(a)*2];}
     else if(poza==='osam'){ruL=[-9.5,-15];ruD=[9.5,-15];nl=-2;nd=2;}
+    else if(poza==='nosi'){ruL=[-9.6,-27];ruD=[9.6,-27];}                              // придржава оно што носи на глави
+    else if(poza==='mase'){ruD=[10.4,-26.5-a*2.2];}                                    // маше једном руком
+    else if(poza==='grli'){if(s>0){ruD=[12,-17];ruL=[2,-14.5];}else{ruL=[-12,-17];ruD=[-2,-14.5];}} // загрљај: руке ка ономе ко је са те стране
     g.save();g.translate(x,y);
     if(o.nagib){g.translate(0,-17);g.rotate(o.nagib);g.translate(0,17);}
     g.lineJoin=g.lineCap='round';
@@ -2136,6 +2139,7 @@
     platno.width=Math.round(w*dpr);platno.height=Math.round(h*dpr);raz=platno.width/W;pozadina=null;
     crtaj();
   }
+  Igre.lik=crtajLika; // исти ликови и у игрици „Преко Црвене линије”
   Igre.igre.merdevine={otvori:function(){
     meri();
     if(faza==='meni'||!N)meni();else if(faza==='igra')pauza();else crtaj();
