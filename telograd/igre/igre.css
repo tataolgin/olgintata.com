@@ -146,7 +146,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-ploca .dugme{min-height:2.9rem;padding:.4rem 1.4rem;font-size:1.1rem}
 .u-redovi{overflow:hidden}
 .u-red{display:block;opacity:0;transform:translateX(2.4rem)}
-.u-red+.u-red{margin-top:.28rem}
+.u-redovi>span.u-red+.u-red{margin-top:.5rem} /* пасуси пред ниво */
 .u-red.tu{opacity:1;transform:none;transition:opacity .3s ease-out,transform .5s cubic-bezier(.17,.89,.32,1.18)}
 .u-ploca .u-preskoci{margin-top:.4rem;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){.u-ploca .u-red{transform:none !important;left:0 !important}.u-ploca .u-red.tu{transition:opacity .2s !important}}
@@ -165,7 +165,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca .u-svi{gap:.25rem;margin-top:.4rem}
   .u-ploca .u-svi img{width:1.9rem;height:1.9rem}
   .u-ploca.u-vrh{display:grid;grid-template-columns:auto 1fr;column-gap:1.2rem;align-items:center}
-  .u-ploca.u-vrh .u-zitelj{grid-row:1/span 7;margin:.3rem .4rem}
+  .u-ploca.u-vrh .u-zitelj{grid-row:1;margin:.3rem .4rem}
   .u-ploca.u-meni{display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:center;padding:.6rem 1rem .85rem}
   .u-ploca.u-meni h2{grid-column:1/-1;font-size:1.25rem}
   .u-ploca.u-meni .u-komande{display:none}
@@ -174,10 +174,10 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-meni .u-nivoi button{width:min(2.2rem,calc((100% - (var(--kol,6) - 1)*.3rem)/var(--kol,6)));font-size:1rem}
   .u-ploca.u-meni #u-odakle{margin-top:.25rem}
   .u-ploca.u-meni .t-dugmad{grid-column:1/-1;margin-top:.55rem}
-  /* на ниском екрану реченице пред ниво теку као један пасус, да табла остане иста висина; и даље долећу једна по једна */
-  .u-ploca.u-uvod .u-red{display:inline;position:relative;left:2.4rem;transform:none}
-  .u-ploca.u-uvod .u-red+.u-red{margin-top:0}
-  .u-ploca.u-uvod .u-red.tu{left:0;transition:opacity .3s ease-out,left .45s cubic-bezier(.17,.89,.32,1.18)}
+  /* на ниском екрану табла пред ниво је шира, а пасуси збијенији, да и најдужи увод стане без клизања */
+  .u-ploca.u-uvod{width:min(86vw,37rem)}
+  .u-ploca.u-uvod .u-redovi{font-size:.98rem;line-height:1.34}
+  .u-ploca.u-uvod .u-redovi>span.u-red+.u-red{margin-top:.2rem}
   .u-ploca.u-uvod .u-preskoci{position:absolute;right:1.1rem;bottom:1.35rem;margin:0}
 }
 @media (max-height:600px){.u-ploca.u-meni .u-opis{display:none}.u-ploca.u-meni .u-likovi{margin-top:.5rem}.u-ploca.u-meni .u-likovi img{width:3.2rem;height:3.2rem}}
