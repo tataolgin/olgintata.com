@@ -102,6 +102,13 @@
      zvezde:[[180,362],[180,290],[180,218],[180,146],[336,366],[24,294],[336,222],[104,336],[258,264],[104,192],[100,52]],
      izvori:[{x:352,y:380,smer:-1,vrsta:['zrnce'],prvi:2.2,svakih:[3.6,4.8],brz:[52,66]},{x:8,y:308,smer:1,vrsta:['zrnce'],prvi:3.4,svakih:[3.6,4.8],brz:[52,66]},
        {x:352,y:236,smer:-1,vrsta:['zrnce'],prvi:1.4,svakih:[3.4,4.6],brz:[56,70]},{x:8,y:164,smer:1,vrsta:['zrnce'],prvi:2.8,svakih:[3.4,4.6],brz:[56,70]}]}
+    ,{id:'krug',ime:'Црвена линија укруг',telo:'крв, која кружи кроз цело тело',zitelj:'Црвена зрнца',krug:true,
+     uvod:'Крв у телу кружи: оде на једну страну, а врати се са друге. Зато овде са стране нема зидова! Ко изађе на десни крај, уђе на леви, и обрнуто. Рупу у поду не можеш да прескочиш, па до мердевина иди укруг.',
+     podovi:[[0,360,452],[0,150,380],[220,360,380],[0,100,308],[170,360,308],[0,190,236],[260,360,236],[0,120,164],[190,360,164],[20,160,96]],
+     merdevine:[[60,380,452],[300,308,380],[50,236,308],[310,164,236],[60,96,164]],
+     start:[150,452],cilj:[130,96],
+     zvezde:[[240,438],[20,366],[340,366],[250,366],[340,294],[20,294],[230,294],[20,222],[340,222],[130,222],[340,150],[20,150],[100,82]],
+     izvori:[{x:200,y:164,smer:1,vrsta:['zrnce'],otvor:true,prvi:6,svakih:[8,10],brz:[42,52]},{x:90,y:308,smer:-1,vrsta:['zrnce'],otvor:true,prvi:11,svakih:[9,11],brz:[42,52]}]}
     ,{id:'mehovi',ime:'Мехови',telo:'плућа',zitelj:'Мехови',metlari:true,
      uvod:'У Меховима нема мердевина: стани на балончић и он ће те подићи. Метлари гурају прашину напоље, а трака од слузи носи и тебе.',
      podovi:[[0,360,452],[0,280,380],[330,360,380],[0,30,308],[80,360,308],[0,280,236],[330,360,236],[0,30,164],[80,360,164],[0,157,96],[203,360,96]],
@@ -247,6 +254,7 @@
 
   function izmedju(a,b){return a+Math.random()*(b-a);}
   function stegni(v,a,b){return v<a?a:v>b?b:v;}
+  function ivica(x){return N.d.krug?(x<0?x+W:x>W?x-W:x):stegni(x,7,W-7);} // зид зауставља; у кружном нивоу се излази на другу страну
   function podNa(x,y){ // под на тој висини испод те тачке
     for(var i=0;i<N.podovi.length;i++){var f=N.podovi[i];if(!f.camac&&Math.abs(f.y-y)<1.5&&x>=f.x1-5&&x<=f.x2+5)return f;}
     return null;
@@ -307,6 +315,7 @@
   // На поду који једним крајем улази у зид препрека иде ка отвореном крају. Иначе се после пада окрене.
   // Тамо где је pravo (ред од зида до зида са одводом на оба краја) не мења смер.
   function smerNa(f,dolazni){
+    if(N.d.krug)return dolazni;
     if(f.rx1<=0&&f.rx2<W)return 1;
     if(f.rx2>=W&&f.rx1>0)return -1;
     if(N.d.pravo&&f.rx1<=0&&f.rx2>=W)return dolazni;
@@ -338,6 +347,7 @@
         for(var vr=0;vr<N.vrata.length;vr++){var v=N.vrata[vr]; // од затворених врата се одбије
           if(!v.otv&&Math.abs(v.y-h.pod.y)<1&&Math.abs(h.x-v.x)<h.r+5&&(v.x-h.x)*h.smer>0){h.smer=-h.smer;h.preskocen=false;h.udar=0;break;}}
         if(h.x<h.pod.x1-3||h.x>h.pod.x2+3){
+          if(N.d.krug&&(h.x<-3||h.x>W+3)){N.prepreke.splice(i,1);continue;} // у кружном нивоу препрека оде кроз отвор
           var su=sused(h.pod,h.x);
           if(su){h.pod=su;continue;}
           if(h.pod.y>=N.dno){if(h.x<-h.r-2||h.x>W+h.r+2)N.prepreke.splice(i,1);continue;}
@@ -419,8 +429,9 @@
         // на масном поду лик полако убрзава и још спорије стаје
         if(N.d.kliz)I.vg+=(vx*HOD-I.vg)*Math.min(1,dt*(vx?2.5:1.5));else I.vg=vx*HOD;
         var nx=I.x+(I.vg+(I.pod.traka||0)+vetar())*dt;
-        if(nx<7||nx>W-7)I.vg=0;
-        I.x=vrataStop(I.x,stegni(nx,7,W-7));
+        if(!N.d.krug&&(nx<7||nx>W-7))I.vg=0;
+        I.x=vrataStop(I.x,ivica(nx));
+        if(N.d.krug&&Math.abs(I.x-nx)>W/2){var kp=podNa(I.x,I.y);if(kp)I.pod=kp;Igre.zvuk('okret');}
         if(!I.pod.lift)for(var q=0;q<N.podovi.length;q++){var l=N.podovi[q]; // балончић који чека на поду прима лика
           if(l.lift&&l.ceka>0&&Math.abs(l.y-I.y)<1&&I.x>l.x1+4&&I.x<l.x2-4){I.pod=l;break;}}
         var gut=null;for(var gq=0;gq<N.odskok.length;gq++){var go=N.odskok[gq];if(Math.abs(go.y-I.y)<1&&I.x>=go.x1+2&&I.x<=go.x2-2){gut=go;break;}}
@@ -438,7 +449,7 @@
     }else if(I.stanje==='vazduh'){
       if(vx)I.smer=vx;
       I.vx+=(vx*HOD-I.vx)*Math.min(1,dt*9);
-      I.x=vrataStop(I.x,stegni(I.x+(I.vx+vetar())*dt,7,W-7));
+      I.x=vrataStop(I.x,ivica(I.x+(I.vx+vetar())*dt));
       var y0=I.y;I.vy+=TEZA*dt;I.y+=I.vy*dt;I.uVazduhu+=dt;
       if(I.vy>0)for(var j=0;j<N.podovi.length;j++){var f=N.podovi[j];
         if(f.ima!==false&&y0<=(f.yPre===undefined?f.y:Math.max(f.y,f.yPre))+.01&&I.y>=f.y&&I.x>=f.x1-5&&I.x<=f.x2+5){stani(f);if(I.uVazduhu>.25)prasina(I.x,f.y,2);break;}}
@@ -742,6 +753,29 @@
     N.podovi.forEach(function(f){
       if(f.camac)return;
       var a=f.x1<=0?-8:f.x1,b=f.x2>=W?W+8:f.x2,dno=f.y>=N.dno;
+      g.fillStyle='#d8506a';g.strokeStyle='#6d1320';g.lineWidth=1.6;
+      if(dno){g.fillRect(a,f.y,b-a,H-f.y);g.beginPath();g.moveTo(a,f.y+1);g.lineTo(b,f.y+1);g.stroke();
+        g.strokeStyle='rgba(109,19,32,.25)';g.lineWidth=1.2;for(var x=a+10;x<b;x+=13){g.beginPath();g.moveTo(x,f.y+8);g.lineTo(x-5,f.y+26);g.stroke();}return;}
+      zaobljen(g,a,f.y,b-a,11,4.5);g.fill();g.stroke();
+      g.strokeStyle='rgba(109,19,32,.3)';g.lineWidth=1.2;for(x=Math.max(a,0)+8;x<Math.min(b,W)-4;x+=10){g.beginPath();g.moveTo(x,f.y+4.4);g.lineTo(x-3,f.y+9.4);g.stroke();}
+      g.strokeStyle='rgba(255,214,214,.9)';g.lineWidth=1.6;g.beginPath();g.moveTo(Math.max(a,0)+5,f.y+2.6);g.lineTo(Math.min(b,W)-5,f.y+2.6);g.stroke();
+    });
+  };
+  POZADINE.krug=function(g){ // крвни суд који иде укруг: са стране су отвори, а не зидови
+    var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#fde9ea');gr.addColorStop(1,'#f6c9cf');
+    g.fillStyle=gr;g.fillRect(0,0,W,H);
+    // бледа зрнца која плове у даљини
+    for(var i=0;i<26;i++){var zx=(i*97+30)%W,zy=(i*61+20)%(N.dno-20),zr=7+(i%4)*2;
+      g.fillStyle='rgba(226,61,79,.13)';krug2(g,zx,zy,zr);g.fill();g.fillStyle='rgba(184,31,58,.1)';g.beginPath();g.ellipse(zx,zy,zr*.5,zr*.4,0,0,7);g.fill();}
+    N.podovi.forEach(function(f){
+      var a=f.x1<=0?-8:f.x1,b=f.x2>=W?W+8:f.x2,dno=f.y>=N.dno;
+      // отвори на крајевима и стрелице које показују да се туда излази
+      if(f.x1<=0||f.x2>=W)[f.x1<=0?0:null,f.x2>=W?W:null].forEach(function(x){if(x===null)return;
+        var s=x?1:-1;
+        g.fillStyle='#8f1830';g.beginPath();g.ellipse(x,f.y-19,11,21,0,0,7);g.fill();
+        g.strokeStyle='#f39aa8';g.lineWidth=2.4;g.beginPath();g.ellipse(x,f.y-19,12,22,0,0,7);g.stroke();
+        g.strokeStyle='#fff';g.lineWidth=2.2;g.lineCap='round';g.lineJoin='round';
+        g.beginPath();g.moveTo(x-s*22,f.y-25);g.lineTo(x-s*16,f.y-19);g.lineTo(x-s*22,f.y-13);g.stroke();});
       g.fillStyle='#d8506a';g.strokeStyle='#6d1320';g.lineWidth=1.6;
       if(dno){g.fillRect(a,f.y,b-a,H-f.y);g.beginPath();g.moveTo(a,f.y+1);g.lineTo(b,f.y+1);g.stroke();
         g.strokeStyle='rgba(109,19,32,.25)';g.lineWidth=1.2;for(var x=a+10;x<b;x+=13){g.beginPath();g.moveTo(x,f.y+8);g.lineTo(x-5,f.y+26);g.stroke();}return;}
@@ -1554,6 +1588,7 @@
       var vr=(I.raz||1)*(I.velik>0&&I.velik<1.3&&Math.floor(t*9)%2?.9:1); // пред крај таласа лик трепери између велике и мале величине
       g.save();if(vr!==1){g.translate(I.x,I.y);g.scale(vr,vr);g.translate(-I.x,-I.y);}
       crtajLika(g,I.lik||P.lik,I.x,I.y-(I.slavi?Math.abs(Math.sin(I.slavi*9))*7:0),{smer:I.smer,poza:poza,hod:I.slavi?I.slavi*2.2:I.hod,nagib:I.osam>0?Math.sin(I.osam*16)*.22:0});
+      if(N.d.krug&&(I.x<18||I.x>W-18))crtajLika(g,I.lik||P.lik,I.x+(I.x<18?W:-W),I.y,{smer:I.smer,poza:poza,hod:I.hod,nagib:0}); // на ивици се лик види на оба краја
       g.restore();
       if(I.velik>0){g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-62,26,5,2.5);g.fill();g.fillStyle='#4fc45e';zaobljen(g,I.x-12,I.y-61,24*I.velik/VELIK,3,1.5);g.fill();}
     }
