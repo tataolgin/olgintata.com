@@ -69,6 +69,15 @@
      start:[180,452],cilj:[214,96],
      zvezde:[[110,438],[250,438],[20,366],[340,366],[180,294],[20,294],[340,294],[24,222],[240,222],[20,150],[250,150],[340,150]],
      izvori:[{x:8,y:308,smer:1,vrsta:['perla'],prvi:2.5,svakih:[6.2,7.8],brz:[44,54]},{x:352,y:164,smer:-1,vrsta:['perla'],prvi:5,svakih:[6.2,7.8],brz:[44,54]}]}
+    ,{id:'cedulje',ime:'Цедуље за оставу',telo:'гуштерача и јетра',zitelj:'Достављачица Глукагон',
+     uvod:'Достављачица Глукагон носи цедуље за оставу, а данас јој помажеш ти. Узми цедуљу код њене кућице доле лево и однеси је у сандуче оставе. Онда се кроз цев врати по другу: стани на отвор цеви и притисни стрелицу надоле. Кад предаш обе, заставица те чека.',
+     podovi:[[0,360,452],[40,360,380],[0,320,308],[40,360,236],[0,320,164],[110,250,96]],
+     merdevine:[[330,380,452],[60,308,380],[300,236,308],[60,164,236],[180,96,164]],
+     cedulje:{uzmi:[40,452],predaj:[215,236],koliko:2}, // где се цедуља узима, где се предаје и колико их има
+     cevi:[[130,236,130,452,1]],
+     start:[100,452],cilj:[218,96],
+     zvezde:[[190,438],[260,438],[250,366],[140,366],[110,294],[220,294],[270,222],[90,222],[110,150],[250,150],[140,82]],
+     izvori:[{x:8,y:164,smer:1,vrsta:['secer'],prvi:9,svakih:[11,13.5],brz:[40,48]}]} // пут је дуг (два пењања), па је препрека мало
     ,{id:'brda',ime:'Бубрежна брда',telo:'бубрези',zitelj:'Бубрићи',pravo:true,
      uvod:'Бубрићи цеде крв, па са таванице капље. Кап прво расте, па падне: прођи испод ње док је још мала! Зрна соли која се котрљају прескочи.',
      podovi:[[0,360,452],[40,360,380],[0,320,308],[40,360,236],[0,320,164],[60,300,96]],
@@ -348,6 +357,7 @@
     // двоје детектива: par је онај који чека, ko каже чији је ред (0 лева кула, 1 десна)
     N.ko=0;N.zastoj=0;N.par=null;N.uhvaceno=0;I.velik=0;I.raz=1;
     // Трка: три Сита гласника иду истим путем, сваки својом брзином (ход, пењање, величина, боја)
+    N.ced=d.cedulje?{nosi:false,predato:0}:null;
     N.trkaci=(d.trka?[[18,60,48,10,'#f2994a'],[36,50,40,8.2,'#6fcf97'],[54,40,32,6.6,'#56ccf2']]:[]).map(function(k,j){return{x:k[0],y:d.start[1],hod:k[1],penj:k[2],r:k[3],boja:k[4],st:'tlo',m:null,stigao:0,smer:1,korak:j*2};});N.stiglo=0;
     N.munje=(d.munje||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});I.brzo=0;
     N.gradja=(d.gradja||[]).map(function(k){return{x:k[0],y:k[1],ima:true};});N.nosi=false;
@@ -624,6 +634,11 @@
         I.neranjiv=Math.max(I.neranjiv,1.8); // ко тек дође на ред, кратко је заштићен: можда баш преко њега прелази зрно соли
         N.natpisi.push({x:I.x,y:I.y-56,t:0,tekst:'Сад '+LIK[I.lik].ime+'!'});
         break;}}
+    // Цедуље: лик узме једну код кућице и однесе је у сандуче
+    if(N.ced&&!I.slavi&&I.stanje==='tlo'){var cd=N.d.cedulje;
+      if(!N.ced.nosi&&N.ced.predato<cd.koliko&&Math.abs(I.x-cd.uzmi[0])<14&&Math.abs(I.y-cd.uzmi[1])<2){N.ced.nosi=true;Igre.zvuk('zvezda');N.natpisi.push({x:cd.uzmi[0]+10,y:cd.uzmi[1]-60,t:0,tekst:'Цедуља!'});}
+      else if(N.ced.nosi&&Math.abs(I.x-cd.predaj[0])<14&&Math.abs(I.y-cd.predaj[1])<2){N.ced.nosi=false;N.ced.predato++;dodaj(200,cd.predaj[0],cd.predaj[1]-50);Igre.zvuk('par');
+        N.natpisi.push({x:cd.predaj[0],y:cd.predaj[1]-66,t:0,tekst:N.ced.predato<cd.koliko?'Предато! Још једна.':'Све је предато!'});}}
     // Трка: гласници иду до мердевина, попну се и тако до заставице
     for(var tk=0;tk<N.trkaci.length;tk++){var rk=N.trkaci[tk];if(rk.stigao)continue;
       if(rk.st==='merd'){rk.y-=rk.penj*dt;rk.korak+=dt*6;if(rk.y<=rk.m.y1){rk.y=rk.m.y1;rk.st='tlo';rk.m=null;}continue;}
@@ -732,8 +747,9 @@
     if(I.osam>0){I.osam-=dt;if(I.osam<=0&&srca<=0){krajIgre();return;}}
     // циљ
     var otkljucan=(!N.d.sve||skupljeno===N.zvezde.length)&&!N.ploce.some(function(k){return!k.uzeta;})&&(!N.d.hvataj||N.uhvaceno>=N.d.hvataj)&&(!N.d.red||N.redI>=N.d.red.length)
+      &&(!N.ced||N.ced.predato>=N.d.cedulje.koliko)
       &&(!N.d.blizanci||(N.par.stanje==='tlo'&&Math.abs(N.par.y-N.d.cilj[1])<2&&Math.abs(N.par.x-N.d.cilj[0])<34)); // у огледалу оба детектива морају бити код заставице
-    if((N.d.sve||N.d.hvataj||N.d.red)&&otkljucan&&!N.otv){N.otv=true;Igre.zvuk('par');N.natpisi.push({x:N.d.cilj[0],y:N.d.cilj[1]-58,t:0,tekst:'Отворено!'});}
+    if((N.d.sve||N.d.hvataj||N.d.red||N.ced)&&otkljucan&&!N.otv){N.otv=true;Igre.zvuk('par');N.natpisi.push({x:N.d.cilj[0],y:N.d.cilj[1]-58,t:0,tekst:'Отворено!'});}
     if(!I.slavi&&otkljucan&&I.stanje==='tlo'&&Math.abs(I.y-N.d.cilj[1])<2&&Math.abs(I.x-N.d.cilj[0])<15&&I.osam<=0){
       I.slavi=.001;Igre.zvuk('par');
       if(N.d.blizanci){N.natpisi.push({x:N.d.cilj[0],y:N.d.cilj[1]-62,t:0,tekst:'Загрљај!'});
@@ -926,6 +942,10 @@
     });
   };
   POZADINE.trka=function(g){POZADINE.donji(g);}; // пут креће из црева
+  POZADINE.cedulje=function(g){ // зид са ковертама, као у пошти, у зеленкастом светлу оставе
+    POZADINE.posta(g);
+    g.fillStyle='rgba(200,235,200,.2)';g.fillRect(0,0,W,H);
+  };
   POZADINE.rampa=function(g){ // двориште Главне поште
     POZADINE.posta(g);
     g.fillStyle='rgba(255,236,200,.22)';g.fillRect(0,0,W,H);
@@ -1453,6 +1473,12 @@
     g.fillStyle=h.vrsta==='mrva'?'rgba(107,68,22,.45)':'rgba(120,100,80,.28)';krug2(g,h.r*.28,h.r*.3,h.r*.3);g.fill();krug2(g,-h.r*.38,-h.r*.1,h.r*.16);g.fill();
     g.restore();
   }
+  function cedulja(g,x,y,s){ // цедуља за оставу
+    g.save();g.translate(x,y);g.scale(s,s);g.rotate(-.12);
+    g.fillStyle='#fff';g.strokeStyle='#171c44';g.lineWidth=1.3;g.lineJoin='round';g.beginPath();g.rect(-7,-5.5,14,11);g.fill();g.stroke();
+    g.strokeStyle='#e8681a';g.lineWidth=1.2;g.beginPath();g.moveTo(-4,-2);g.lineTo(4,-2);g.moveTo(-4,1.2);g.lineTo(2,1.2);g.stroke();
+    g.restore();
+  }
   function svezanj(g,x,y){ // свежањ дасака везан канапом
     g.save();g.translate(x,y);g.lineJoin='round';
     for(var k=0;k<3;k++){g.fillStyle=k%2?'#d9a25c':'#c58a45';g.strokeStyle='#4f2d12';g.lineWidth=1.2;zaobljen(g,-11,-6+k*3.6,22,4,1.4);g.fill();g.stroke();}
@@ -1669,6 +1695,18 @@
       g.fillStyle='#171c44';g.beginPath();g.moveTo(la.x-3,ly-2);g.lineTo(la.x+3,ly-2);g.lineTo(la.x+8,ly+4);g.lineTo(la.x-8,ly+4);g.closePath();g.fill();
       g.fillStyle=sja>0?'rgba(255,244,170,'+(.5+sja*.5)+')':'#7d86b8';g.beginPath();g.arc(la.x,ly+4,4,0,Math.PI);g.closePath();g.fill();
     }
+    if(N.ced){var cu=N.d.cedulje.uzmi,cp=N.d.cedulje.predaj,imaJos=N.ced.predato<N.d.cedulje.koliko;
+      // кућица Достављачице
+      g.fillStyle='#fff3d6';g.strokeStyle='#171c44';g.lineWidth=1.5;g.lineJoin='round';zaobljen(g,cu[0]-17,cu[1]-34,34,34,3);g.fill();g.stroke();
+      g.fillStyle='#e8681a';g.beginPath();g.moveTo(cu[0]-22,cu[1]-33);g.lineTo(cu[0],cu[1]-50);g.lineTo(cu[0]+22,cu[1]-33);g.closePath();g.fill();g.stroke();
+      g.fillStyle='#7fc3ea';zaobljen(g,cu[0]-9,cu[1]-27,18,14,2);g.fill();g.stroke();
+      if(imaJos&&!N.ced.nosi)cedulja(g,cu[0],cu[1]-20+Math.sin(t*4)*2,1);
+      // сандуче оставе
+      g.fillStyle='#8a5a2b';g.fillRect(cp[0]-2,cp[1]-22,4,22);
+      g.fillStyle=N.ced.nosi&&Math.floor(t*4)%2?'#ffd24a':'#f2b400';g.strokeStyle='#171c44';g.lineWidth=1.5;zaobljen(g,cp[0]-13,cp[1]-40,26,19,4);g.fill();g.stroke();
+      g.fillStyle='#171c44';zaobljen(g,cp[0]-8,cp[1]-34,16,3,1.5);g.fill();
+      for(i=0;i<N.d.cedulje.koliko;i++){g.globalAlpha=i<N.ced.predato?1:.25;cedulja(g,cp[0]-6+i*12,cp[1]-48,.7);g.globalAlpha=1;}
+    }
     for(i=0;i<N.trkaci.length;i++){var tc=N.trkaci[i],tcy=tc.y-tc.r-2.5-(tc.stigao?Math.abs(Math.sin(t*6+i))*3:0),nk=Math.sin(tc.korak*2)*2.6; // Сити гласник: лоптица са ножицама и цедуљом
       g.strokeStyle='#171c44';g.lineWidth=1.6;g.lineCap='round';
       g.beginPath();g.moveTo(tc.x-tc.r*.4,tcy+tc.r-1);g.lineTo(tc.x-tc.r*.4+(tc.st==='tlo'&&!tc.stigao?nk:0),tc.y);g.moveTo(tc.x+tc.r*.4,tcy+tc.r-1);g.lineTo(tc.x+tc.r*.4-(tc.st==='tlo'&&!tc.stigao?nk:0),tc.y);g.stroke();
@@ -1706,11 +1744,11 @@
       g.fillStyle='#4fc45e';g.strokeStyle='#1d5a2b';g.lineWidth=1.5;krug2(g,tl.x,ty,9.5);g.fill();g.stroke();
       g.fillStyle='#fff';g.beginPath();g.moveTo(tl.x,ty-6.5);g.lineTo(tl.x+5.5,ty-.5);g.lineTo(tl.x+2,ty-.5);g.lineTo(tl.x+2,ty+5.5);g.lineTo(tl.x-2,ty+5.5);g.lineTo(tl.x-2,ty-.5);g.lineTo(tl.x-5.5,ty-.5);g.closePath();g.fill();}
     // застава на циљу
-    var cx=N.d.cilj[0]-17,cy=N.d.cilj[1],v=Math.sin(t*5)*1.6,zakljucan=(N.d.sve&&skupljeno<N.zvezde.length)||N.ploce.some(function(k){return!k.uzeta;})||(N.d.hvataj&&N.uhvaceno<N.d.hvataj)||(N.d.red&&N.redI<N.d.red.length);
+    var cx=N.d.cilj[0]-17,cy=N.d.cilj[1],v=Math.sin(t*5)*1.6,zakljucan=(N.d.sve&&skupljeno<N.zvezde.length)||N.ploce.some(function(k){return!k.uzeta;})||(N.d.hvataj&&N.uhvaceno<N.d.hvataj)||(N.d.red&&N.redI<N.d.red.length)||(N.ced&&N.ced.predato<N.d.cedulje.koliko);
     g.strokeStyle='#4f2d12';g.lineWidth=2.4;g.lineCap='round';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx,cy-30);g.stroke();
     if(zakljucan){ // спуштена сива застава и број тегли које још фале
       g.fillStyle='#b9b4a8';g.strokeStyle='#171c44';g.lineWidth=1.3;g.lineJoin='round';g.beginPath();g.moveTo(cx,cy-16);g.lineTo(cx-9,cy-10);g.lineTo(cx,cy-5);g.closePath();g.fill();g.stroke();
-      if(N.d.sve||N.d.hvataj||N.d.red){var jos=N.d.sve?N.zvezde.length-skupljeno:N.d.red?N.d.red.length-N.redI:N.d.hvataj-N.uhvaceno;g.font='800 11px "Shantell Sans","Golos Text",sans-serif';g.textAlign='center';
+      if(N.d.sve||N.d.hvataj||N.d.red||N.ced){var jos=N.d.sve?N.zvezde.length-skupljeno:N.d.red?N.d.red.length-N.redI:N.ced?N.d.cedulje.koliko-N.ced.predato:N.d.hvataj-N.uhvaceno;g.font='800 11px "Shantell Sans","Golos Text",sans-serif';g.textAlign='center';
         zaobljen(g,N.d.cilj[0]-22,cy-78,48,17,8);g.fillStyle='#171c44';g.fill();g.fillStyle='#fff';g.fillText('још '+jos,N.d.cilj[0]+2,cy-66);}
     }else{
     g.fillStyle='#ffcc33';g.strokeStyle='#171c44';g.lineWidth=1.3;g.lineJoin='round';
@@ -1798,6 +1836,7 @@
         if(I.ide||I.stanje==='vazduh'){g.strokeStyle='rgba(61,155,255,.75)';g.lineWidth=2;g.lineCap='round';
           for(var bz=0;bz<3;bz++){var bzy=I.y-8-bz*10,bzx=I.x-I.smer*(13+((t*90+bz*7)%12));g.beginPath();g.moveTo(bzx,bzy);g.lineTo(bzx-I.smer*9,bzy);g.stroke();}}
         g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-52,26,5,2.5);g.fill();g.fillStyle='#3d9bff';zaobljen(g,I.x-12,I.y-51,24*Math.max(0,I.brzo)/BRZO,3,1.5);g.fill();}
+      if(N.ced&&N.ced.nosi)cedulja(g,I.x,I.y-46,1); // цедуља коју лик носи
       if(N.nosi)svezanj(g,I.x,I.y-44+(I.stanje==='tlo'&&I.ide?Math.sin(I.hod*2)*1:0)); // свежањ дасака на глави
       if(I.gutac>0&&(I.gutac>1.4||Math.floor(t*9)%2)){ // Гутач уз лика: велики, бео и мек; пред одлазак трепери
         var gx=I.x+I.smer*19,gy=I.y-15+Math.sin(t*7)*1.6;
