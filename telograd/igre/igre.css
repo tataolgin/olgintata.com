@@ -240,7 +240,12 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .c-krst{align-self:end;margin:0 0 1.4rem max(.8rem,env(safe-area-inset-left))}
   .c-teren.dodir .c-krst2{display:block;grid-area:krst2;margin:0 max(.8rem,env(safe-area-inset-right)) 1.4rem 0}
 }
-@media (orientation:landscape) and (max-height:480px){.u-ploca.u-meni #c-odakle{margin-top:.25rem}}
+/* Избор нивоа на положеном телефону: табла је шира, а име изабраног нивоа иде преко целе табле, да дугмад нивоа остану довољно велика и кад је нивоа много. */
+@media (orientation:landscape) and (max-height:480px){
+  #c-ploca.u-meni{width:min(94vw,37rem)}
+  #c-ploca.u-meni .u-likovi{grid-row:2}
+  .u-ploca.u-meni #c-odakle{grid-column:1/-1;margin-top:.25rem}
+}
 /* Најмањи положени телефони (екран нижи од 340px): табле су ситније и збијеније, да дугме стане без клизања. */
 @media (orientation:landscape) and (max-height:340px){
   #c-ploca{padding:.45rem .9rem .65rem}
