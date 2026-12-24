@@ -121,8 +121,8 @@
      ploce:[[70,380,0,0],[290,380,1,1],[110,308,0,2],[250,308,1,3],[70,236,0,4],[290,236,1,5],[110,164,0,6],[250,164,1,7],[110,96,0,8]],
      start:[100,452],start2:[240,452],cilj:[180,96],
      zvezde:[[70,438],[122,366],[60,294],[122,222],[60,150],[268,438],[238,366],[300,294],[238,222],[300,150],[70,82],[250,82],[292,82]],
-     izvori:[{x:8,y:380,smer:1,vrsta:['so'],prvi:6,svakih:[6.4,8.2],brz:[44,54]},{x:150,y:236,smer:-1,vrsta:['so'],otvor:true,prvi:9,svakih:[6.4,8.2],brz:[44,54]},
-       {x:352,y:308,smer:-1,vrsta:['so'],prvi:3,svakih:[6.4,8.2],brz:[44,54]},{x:210,y:164,smer:1,vrsta:['so'],otvor:true,prvi:12,svakih:[6.4,8.2],brz:[44,54]}]}
+     izvori:[{x:8,y:380,smer:1,vrsta:['so'],prvi:6,svakih:[6.4,8.2],brz:[44,54]},{x:8,y:236,smer:1,vrsta:['so'],prvi:9,svakih:[6.4,8.2],brz:[44,54]},
+       {x:352,y:308,smer:-1,vrsta:['so'],prvi:3,svakih:[6.4,8.2],brz:[44,54]},{x:352,y:164,smer:-1,vrsta:['so'],prvi:12,svakih:[6.4,8.2],brz:[44,54]}]}
     ,{id:'pruga',ime:'Узбунска пруга',telo:'кичма',zitelj:'Адреналин',
      uvod:'Узбуна! Низ кичму јуре наранџасте искре. Шина засветли пре него што искра наиђе: прескочи је или се склони на мердевине!',
      podovi:[[0,360,452],[0,360,380],[0,360,308],[0,360,236],[0,360,164],[0,360,96]],
@@ -505,12 +505,15 @@
           if(pog)pogodak();}}
     }
     // Надбубрежне куле: ко стане на своју плочу, отвори другоме врата и преда му ред
-    if(N.zastoj>0)N.zastoj-=dt;
+    // нови лик крене тек кад се стрелице пусте (а најкасније после 1,2 секунде), да не потрчи сам
+    if(N.zastoj>0){N.zastoj-=dt;if(N.zastoj<.75&&!T.levo&&!T.desno&&!T.gore&&!T.dole)N.zastoj=0;}
+    if(N.blic>0)N.blic-=dt*1.3;
     if(N.par&&I.stanje==='tlo'&&!I.slavi&&I.osam<=0)for(var pi=0;pi<N.ploce.length;pi++){var pl=N.ploce[pi];
       if(!pl.uzeta&&pl.ko===N.ko&&Math.abs(I.y-pl.y)<1&&Math.abs(I.x-pl.x)<8){
         pl.uzeta=true;if(N.vrata[pl.v])N.vrata[pl.v].otv=true;Igre.zvuk('par');
         I.vx=0;I.vg=0;I.ide=false;
-        var drugi=N.par;N.par=I;I=drugi;N.ko=1-N.ko;N.zastoj=.45;skokTrazen=0;
+        var drugi=N.par;N.par=I;I=drugi;N.ko=1-N.ko;N.zastoj=1.2;N.blic=1;skokTrazen=0;
+        I.neranjiv=Math.max(I.neranjiv,1.8); // ко тек дође на ред, кратко је заштићен: можда баш преко њега прелази зрно соли
         N.natpisi.push({x:I.x,y:I.y-56,t:0,tekst:'Сад '+LIK[I.lik].ime+'!'});
         break;}}
     // Атеље: дугме на које лик стане бира боју; мостови осталих боја нестану
@@ -1470,6 +1473,7 @@
       g.fillStyle='rgba(60,35,15,.2)';g.beginPath();g.ellipse(pr.x,pr.y+.8,7.5,2.2,0,0,7);g.fill();
       g.save();if(!I.slavi)g.globalAlpha=.78;
       crtajLika(g,pr.lik,pr.x,pr.y-(I.slavi?Math.abs(Math.sin(I.slavi*9+1))*7:0),{smer:pr.x<I.x?1:-1,poza:I.slavi?'slavi':'stoji',hod:I.slavi?I.slavi*2.2:0,nagib:0});g.restore();
+      if(N.blic>0){g.strokeStyle='rgba(255,204,51,'+N.blic+')';g.lineWidth=3;krug2(g,I.x,I.y-18,16+(1-N.blic)*34);g.stroke();} // круг који се шири око онога ко је дошао на ред
       if(!I.slavi&&I.stanje!=='cev'){var my=I.y-50-Math.abs(Math.sin(t*4))*3; // стрелица над оним чији је ред
         g.fillStyle='#ffcc33';g.strokeStyle='#171c44';g.lineWidth=1.4;g.lineJoin='round';g.beginPath();g.moveTo(I.x,my+7);g.lineTo(I.x+6,my-2);g.lineTo(I.x-6,my-2);g.closePath();g.fill();g.stroke();}
     }
