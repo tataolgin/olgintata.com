@@ -169,7 +169,8 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-meni .t-dugmad{grid-column:1/-1;margin-top:.55rem}
 }
 @media (max-height:600px){.u-ploca.u-meni .u-opis{display:none}.u-ploca.u-meni .u-likovi{margin-top:.5rem}.u-ploca.u-meni .u-likovi img{width:3.2rem;height:3.2rem}}
-.u-nivoi{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0;max-width:calc(var(--kol,6)*2.9rem)}
+.u-nivoi{--kol:var(--kol6,6);display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0;max-width:calc(var(--kol,6)*2.9rem)}
+@media (max-height:700px){.u-nivoi{--kol:var(--kol4,6)}} /* на ниском екрану највише четири реда, да „Крени” стане */
 .u-nivoi button{position:relative;width:min(2.5rem,calc((100% - (var(--kol,6) - 1)*.4rem)/var(--kol,6)));height:auto;aspect-ratio:1/1;padding:0;border:2px solid var(--nebo-jako);border-radius:50%;background:var(--papir);color:var(--noc);font:800 1.1rem var(--naslovi);cursor:pointer}
 .u-nivoi button.presao::after{content:"";position:absolute;right:-.3rem;top:-.35rem;width:1.05rem;height:1.05rem;background:var(--lampa-tamna,#f0a800);clip-path:polygon(50% 0,63% 34%,100% 38%,72% 62%,80% 100%,50% 79%,20% 100%,28% 62%,0 38%,37% 34%)}
 .u-nivoi button.sve{background:#ffe9a8;border-color:var(--lampa-tamna)}
