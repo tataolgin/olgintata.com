@@ -70,11 +70,11 @@
      zvezde:[[110,438],[250,438],[20,366],[340,366],[180,294],[20,294],[340,294],[24,222],[240,222],[20,150],[250,150],[340,150]],
      izvori:[{x:8,y:308,smer:1,vrsta:['perla'],prvi:2.5,svakih:[6.2,7.8],brz:[44,54]},{x:352,y:164,smer:-1,vrsta:['perla'],prvi:5,svakih:[6.2,7.8],brz:[44,54]}]}
     ,{id:'cedulje',ime:'Цедуље за оставу',telo:'гуштерача и јетра',zitelj:'Достављачица Глукагон',
-     uvod:'Достављачица Глукагон носи цедуље за оставу, а данас јој помажеш ти. Узми цедуљу код њене кућице доле лево и однеси је у сандуче оставе. Онда се кроз цев врати по другу: стани на отвор цеви и притисни стрелицу надоле. Кад предаш обе, заставица те чека.',
+     uvod:'Достављачица Глукагон носи цедуље за оставу, а данас јој помажеш ти. Узми цедуљу код њене кућице доле лево и однеси је у сандуче оставе. Онда се кроз цев спусти по другу: стани на горњи отвор цеви и притисни стрелицу надоле. Кад предаш обе, заставица те чека.',
      podovi:[[0,360,452],[40,360,380],[0,320,308],[40,360,236],[0,320,164],[110,250,96]],
      merdevine:[[330,380,452],[60,308,380],[300,236,308],[60,164,236],[180,96,164]],
      cedulje:{uzmi:[40,452],predaj:[215,236],koliko:2}, // где се цедуља узима, где се предаје и колико их има
-     cevi:[[130,236,130,452,1]],
+     cevi:[[130,236,130,452,1,1]], // једносмерна: само одозго надоле
      start:[100,452],cilj:[218,96],
      zvezde:[[190,438],[260,438],[250,366],[140,366],[110,294],[220,294],[270,222],[90,222],[110,150],[250,150],[140,82]],
      izvori:[{x:8,y:164,smer:1,vrsta:['secer'],prvi:9,svakih:[11,13.5],brz:[40,48]}]} // пут је дуг (два пењања), па је препрека мало
@@ -340,7 +340,7 @@
     N.kljucevi=(d.kljucevi||[]).map(function(k){return{x:k[0],y:k[1],b:k[2],ima:true};});
     N.dugmad=(d.dugmad||[]).map(function(b){return{x:b[0],y:b[1],b:b[2]};});N.boja=d.boja0;
     N.lampe=(d.lampe||[]).map(function(l){return{x:l[0],y:l[1],f:l[2],st:0};});
-    N.cevi=(d.cevi||[]).map(function(c){return{x1:c[0],y1:c[1],x2:c[2],y2:c[3],b:c[4]};});
+    N.cevi=(d.cevi||[]).map(function(c){return{x1:c[0],y1:c[1],x2:c[2],y2:c[3],b:c[4],samo:!!c[5]};}); // шести број: у цев се улази само на први отвор
     N.kapi=(d.kapi||[]).map(function(k){return{x:k[0],yD:k[1],yG:k[1]-72+14,per:k[2],stanje:'ceka',t:k[3],y:0,vy:0};});
     // ред: подови исте висине који се настављају један на други (rx1 и rx2 су крајеви целог реда)
     N.podovi.forEach(function(f){f.rx1=f.x1;f.rx2=f.x2;});
@@ -486,7 +486,9 @@
   function cevKod(){ // отвор цеви на ком лик стоји
     for(var i=0;i<N.cevi.length;i++){var c=N.cevi[i];
       if(Math.abs(I.y-c.y1)<2&&Math.abs(I.x-c.x1)<10)return{c:c,nazad:false};
-      if(Math.abs(I.y-c.y2)<2&&Math.abs(I.x-c.x2)<10)return{c:c,nazad:true};}
+      if(Math.abs(I.y-c.y2)<2&&Math.abs(I.x-c.x2)<10){
+        if(c.samo){if(!(N.savetT>0)){N.savetT=2.5;N.natpisi.push({x:c.x2+24,y:c.y2-44,t:0,tekst:'Цев води само доле'});Igre.zvuk('ne');}continue;}
+        return{c:c,nazad:true};}}
     return null;
   }
   function cevTacka(c,k){ // тачка на цеви: k=0 је први отвор, k=1 други
@@ -634,6 +636,12 @@
         I.neranjiv=Math.max(I.neranjiv,1.8); // ко тек дође на ред, кратко је заштићен: можда баш преко њега прелази зрно соли
         N.natpisi.push({x:I.x,y:I.y-56,t:0,tekst:'Сад '+LIK[I.lik].ime+'!'});
         break;}}
+    if(N.savetT>0)N.savetT-=dt;
+    if(!(N.savetT>0)&&I.stanje==='tlo'&&!I.slavi){ // кратак савет кад лик дође празних руку
+      if(N.gradja.length&&!N.nosi)for(var sv2=0;sv2<N.merdevine.length;sv2++){var sm2=N.merdevine[sv2];
+        if(sm2.nema&&Math.abs(sm2.x-I.x)<10&&Math.abs(sm2.y2-I.y)<2){N.savetT=3;N.natpisi.push({x:stegni(sm2.x,60,W-60),y:sm2.y2-56,t:0,tekst:'Треба грађа!'});break;}}
+      if(N.ced&&!N.ced.nosi&&N.ced.predato<N.d.cedulje.koliko&&Math.abs(I.x-N.d.cedulje.predaj[0])<10&&Math.abs(I.y-N.d.cedulje.predaj[1])<2){N.savetT=3;N.natpisi.push({x:N.d.cedulje.predaj[0],y:N.d.cedulje.predaj[1]-66,t:0,tekst:'Донеси цедуљу!'});}
+    }
     // Цедуље: лик узме једну код кућице и однесе је у сандуче
     if(N.ced&&!I.slavi&&I.stanje==='tlo'){var cd=N.d.cedulje;
       if(!N.ced.nosi&&N.ced.predato<cd.koliko&&Math.abs(I.x-cd.uzmi[0])<14&&Math.abs(I.y-cd.uzmi[1])<2){N.ced.nosi=true;Igre.zvuk('zvezda');N.natpisi.push({x:cd.uzmi[0]+10,y:cd.uzmi[1]-60,t:0,tekst:'Цедуља!'});}
