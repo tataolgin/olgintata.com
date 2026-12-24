@@ -8,6 +8,7 @@
   var c=platno.getContext('2d');
   var W=360,H=480,KORAK=1/120;
   var TEZA=560,HOD=80,SKOK=171,PENJ=66,SRCA=3;
+  var GUTAC=7; // колико секунди Гутач остаје уз лика кад Трубач затруби
   var RAMPA=[2.6,1.9]; // рампа: колико секунди је дигнута, па колико спуштена
   var SKOKV=300,VELIK=6; // скок великог лика (цео спрат) и колико секунди траје талас раста
   var ODSKOK=306; // брзина којом Гутач одбаци лика: довољно за један спрат и још мало
@@ -101,6 +102,14 @@
      start:[40,452],cilj:[218,96],
      zvezde:[[100,438],[220,438],[230,366],[120,366],[110,294],[240,294],[250,222],[120,222],[230,150],[140,82]],
      izvori:[{x:352,y:308,smer:-1,vrsta:['uljez'],prvi:3,svakih:[4.4,5.6],brz:[42,52]},{x:8,y:236,smer:1,vrsta:['uljez'],prvi:6,svakih:[4.6,5.8],brz:[42,52]},{x:352,y:164,smer:-1,vrsta:['uljez'],prvi:9,svakih:[4.8,6],brz:[42,52]}]}
+    ,{id:'trubaci',ime:'Трубачи на стражи',telo:'бела крвна зрнца',zitelj:'Трубачи',
+     uvod:'Узбуна, уљеза је све више! Узми трубу: Трубач ће затрубити и Гутач ће дотрчати. Док је Гутач уз тебе, слободно налети на уљеза и Гутач ће га прогутати. Пази, Гутач остаје само неколико секунди: гледај црту изнад главе.',
+     podovi:[[0,360,452],[60,360,380],[0,300,308],[60,360,236],[0,300,164],[110,250,96]],
+     merdevine:[[90,380,452],[270,308,380],[90,236,308],[270,164,236],[180,96,164]],
+     trube:[[250,452],[150,380],[40,308],[320,236],[40,164]], // трубе: место и под
+     start:[320,452],cilj:[142,96],
+     zvezde:[[150,438],[40,438],[230,366],[330,366],[150,294],[220,294],[150,222],[220,222],[120,150],[230,150],[220,82]],
+     izvori:[{x:8,y:308,smer:1,vrsta:['uljez'],prvi:3,svakih:[3.8,5],brz:[42,52]},{x:352,y:236,smer:-1,vrsta:['uljez'],prvi:5.5,svakih:[4,5.2],brz:[42,52]},{x:8,y:164,smer:1,vrsta:['uljez'],prvi:8,svakih:[4.2,5.4],brz:[42,52]}]}
     ,{id:'pumpa',ime:'Велика пумпа и Црвена линија',telo:'срце и крв',zitelj:'Велика пумпа',
      uvod:'Црвена линија тече кроз средину. Преко ње се прелази на црвеним зрнцима, као на чамцима. Сачекај да зрнце приђе обали, па закорачи!',
      podovi:[[0,130,452],[230,360,452],[0,130,380],[230,360,380],[0,130,308],[230,360,308],[0,130,236],[230,360,236],[0,130,164],[230,360,164],[0,130,96]],
@@ -306,6 +315,7 @@
     I.pod=podNa(I.x,I.y);I.lik=P.lik;
     // двоје детектива: par је онај који чека, ko каже чији је ред (0 лева кула, 1 десна)
     N.ko=0;N.zastoj=0;N.par=null;N.uhvaceno=0;I.velik=0;I.raz=1;
+    N.trube=(d.trube||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});I.gutac=0;
     N.ips=(d.ipsilonke||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});N.imaIps=0;
     N.talasi=(d.talasi||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});
     N.zvona=(d.zvona||[]).map(function(z){return{x:z[0],y:z[1],b:z[2],blizu:false,t:9};});N.redI=0;N.redGreska=0;
@@ -577,6 +587,11 @@
         I.neranjiv=Math.max(I.neranjiv,1.8); // ко тек дође на ред, кратко је заштићен: можда баш преко њега прелази зрно соли
         N.natpisi.push({x:I.x,y:I.y-56,t:0,tekst:'Сад '+LIK[I.lik].ime+'!'});
         break;}}
+    // Трубачи: труба дозове Гутача, који неко време иде уз лика и гута уљезе
+    if(I.gutac>0)I.gutac-=dt;
+    for(var tr=0;tr<N.trube.length;tr++){var tb=N.trube[tr];
+      if(tb.ceka>0){tb.ceka-=dt;continue;}
+      if(!I.slavi&&Math.abs(tb.x-I.x)<13&&Math.abs(tb.y-20-(I.y-18))<24){tb.ceka=GUTAC+5;I.gutac=GUTAC;Igre.zvuk('truba');N.natpisi.push({x:tb.x,y:tb.y-48,t:0,tekst:'Гутач стиже!'});}}
     // Ипсилонке: лик их скупља (највише три) и троши на уљеза који га дотакне
     for(var yi=0;yi<N.ips.length;yi++){var ip=N.ips[yi];
       if(ip.ceka>0){ip.ceka-=dt;continue;}
@@ -623,6 +638,8 @@
     if(!I.slavi){
       for(i=0;i<N.prepreke.length;i++){h=N.prepreke[i];
         if(h.plovi||h.raste<1||h.obelezen)continue;
+        if(I.gutac>0&&h.vrsta==='uljez'&&Math.abs(h.x-I.x)<h.r+15&&Math.abs(h.y-(I.y-14))<26){ // Гутач прогута уљеза чим приђе
+          h.obelezen=.01;h.bezY=true;dodaj(150,h.x,h.y-24);Igre.zvuk('preko');N.natpisi.push({x:h.x,y:h.y-40,t:0,tekst:'Ам!'});continue;}
         if(N.imaIps>0&&h.vrsta==='uljez'&&I.neranjiv<=0&&sudar(h)){ // Ипсилонка се залепи на уљеза: он стане, а Гутачи га однесу
           N.imaIps--;h.obelezen=.01;h.x-=h.smer*9;I.neranjiv=Math.max(I.neranjiv,.5);dodaj(150,h.x,h.y-24);Igre.zvuk('par');N.natpisi.push({x:h.x,y:h.y-40,t:0,tekst:'Обележен!'});continue;}
         // Стражарница: лик који одозго падне на уљеза ухвати га (и одскочи); са стране је уљез и даље препрека
@@ -818,6 +835,10 @@
   POZADINE.ipsilon=function(g){ // стража уз црева: иста стражарска кућа, у хладнијем светлу
     POZADINE.straza(g);
     g.fillStyle='rgba(200,225,255,.22)';g.fillRect(0,0,W,H);
+  };
+  POZADINE.trubaci=function(g){ // стража под узбуном: иста стражарска кућа, у топлијем, црвенкастом светлу
+    POZADINE.straza(g);
+    g.fillStyle='rgba(255,190,170,.2)';g.fillRect(0,0,W,H);
   };
   POZADINE.rampa=function(g){ // двориште Главне поште
     POZADINE.posta(g);
@@ -1357,7 +1378,7 @@
       var ob=h.obelezen,sk=ob>.6?Math.max(.05,1-(ob-.6)/.3):1;
       g.save();g.translate(h.x,h.y);g.scale(sk,sk);g.translate(-h.x,-h.y);
       g.fillStyle='rgba(255,255,255,'+Math.min(.9,ob*1.6)+')';g.strokeStyle='rgba(150,160,200,'+Math.min(.9,ob*1.6)+')';g.lineWidth=1.3;krug2(g,h.x,h.y-1,h.r+2+Math.min(4,ob*8));g.fill();g.stroke();
-      uljez(g,{x:h.x,y:h.y,r:h.r,ugao:h.ugao,smer:0});ipsilon(g,h.x,h.y-h.r-3,6.5);g.restore();return;}
+      uljez(g,{x:h.x,y:h.y,r:h.r,ugao:h.ugao,smer:0});if(!h.bezY)ipsilon(g,h.x,h.y-h.r-3,6.5);g.restore();return;}
     g.save();g.translate(h.x,h.y);
     g.save();g.rotate(h.ugao);g.beginPath();
     for(var i=0;i<18;i++){var a=i*Math.PI/9,d=h.r*(i%2?1.16:.82);g[i?'lineTo':'moveTo'](Math.cos(a)*d,Math.sin(a)*d);}
@@ -1556,6 +1577,13 @@
       g.fillStyle='#171c44';g.beginPath();g.moveTo(la.x-3,ly-2);g.lineTo(la.x+3,ly-2);g.lineTo(la.x+8,ly+4);g.lineTo(la.x-8,ly+4);g.closePath();g.fill();
       g.fillStyle=sja>0?'rgba(255,244,170,'+(.5+sja*.5)+')':'#7d86b8';g.beginPath();g.arc(la.x,ly+4,4,0,Math.PI);g.closePath();g.fill();
     }
+    for(i=0;i<N.trube.length;i++){var tu=N.trube[i];
+      if(tu.ceka>0){g.setLineDash([2,4]);g.strokeStyle='rgba(160,110,0,.5)';g.lineWidth=1.3;krug2(g,tu.x,tu.y-20,9);g.stroke();g.setLineDash([]);continue;}
+      var tuy=tu.y-20+Math.sin(t*3+i*1.3)*2.5;
+      g.fillStyle='rgba(255,224,140,.55)';krug2(g,tu.x,tuy,13+Math.sin(t*4+i)*1.3);g.fill();
+      g.save();g.translate(tu.x,tuy);g.rotate(-.35);g.fillStyle='#ffc21a';g.strokeStyle='#5a3a00';g.lineWidth=1.4;g.lineJoin='round';
+      g.beginPath();g.moveTo(-9,-1.6);g.lineTo(2,-1.6);g.lineTo(9,-6.5);g.lineTo(9,6.5);g.lineTo(2,1.6);g.lineTo(-9,1.6);g.closePath();g.fill();g.stroke();
+      g.fillStyle='#5a3a00';krug2(g,-3.5,-3.4,1.2);g.fill();krug2(g,-.5,-3.4,1.2);g.fill();g.fillRect(-10.6,-2.4,2,4.8);g.restore();}
     for(i=0;i<N.ips.length;i++){var ic=N.ips[i];if(ic.ceka>0)continue;var icy=ic.y-20+Math.sin(t*3+i*1.7)*2.5;
       g.fillStyle='rgba(255,224,140,.55)';krug2(g,ic.x,icy,12+Math.sin(t*4+i)*1.2);g.fill();ipsilon(g,ic.x,icy,8);}
     for(i=0;i<N.talasi.length;i++){var tl=N.talasi[i],ty=tl.y-20+Math.sin(t*3+i)*2.5;
@@ -1651,6 +1679,14 @@
       crtajLika(g,I.lik||P.lik,I.x,I.y-(I.slavi?Math.abs(Math.sin(I.slavi*9))*7:0),{smer:I.smer,poza:poza,hod:I.slavi?I.slavi*2.2:I.hod,nagib:I.osam>0?Math.sin(I.osam*16)*.22:0});
       if(N.d.krug&&(I.x<18||I.x>W-18))crtajLika(g,I.lik||P.lik,I.x+(I.x<18?W:-W),I.y,{smer:I.smer,poza:poza,hod:I.hod,nagib:0}); // на ивици се лик види на оба краја
       g.restore();
+      if(I.gutac>0&&(I.gutac>1.4||Math.floor(t*9)%2)){ // Гутач уз лика: велики, бео и мек; пред одлазак трепери
+        var gx=I.x+I.smer*19,gy=I.y-15+Math.sin(t*7)*1.6;
+        g.fillStyle='#fff';g.strokeStyle='#8f9ac8';g.lineWidth=1.5;g.beginPath();
+        for(var ga=0;ga<=12;ga++){var gk=ga*Math.PI/6,gr=13+Math.sin(gk*3+t*5)*1.6;g[ga?'lineTo':'moveTo'](gx+Math.cos(gk)*gr,gy+Math.sin(gk)*gr*.92);}
+        g.closePath();g.fill();g.stroke();
+        g.fillStyle='#171c44';krug2(g,gx-3.4+I.smer*2,gy-2.5,1.6);g.fill();krug2(g,gx+3.4+I.smer*2,gy-2.5,1.6);g.fill();
+        g.beginPath();g.ellipse(gx+I.smer*2,gy+4,3.6,2.6+Math.abs(Math.sin(t*8))*1.6,0,0,7);g.fill();
+        g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-52,26,5,2.5);g.fill();g.fillStyle='#fff';zaobljen(g,I.x-12,I.y-51,24*Math.max(0,I.gutac)/GUTAC,3,1.5);g.fill();}
       if(I.velik>0){g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-62,26,5,2.5);g.fill();g.fillStyle='#4fc45e';zaobljen(g,I.x-12,I.y-61,24*I.velik/VELIK,3,1.5);g.fill();}
     }
     if(N.d.mrak){ // мрак преко свега, са светлим круговима око лика, звездица, труња и циља
