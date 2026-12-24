@@ -153,6 +153,14 @@
      start:[40,452],cilj:[232,96],
      zvezde:[[110,438],[300,438],[150,366],[220,366],[190,294],[250,294],[150,222],[20,222],[190,150],[340,150],[130,82]],
      izvori:[{x:352,y:308,smer:-1,vrsta:['kamen'],prvi:5,svakih:[8,10],brz:[44,54]},{x:8,y:236,smer:1,vrsta:['kamen'],prvi:11,svakih:[8.5,10.5],brz:[44,54]}]}
+    ,{id:'gradja',ime:'Скеле у изградњи',telo:'кости које расту',zitelj:'Ига',
+     uvod:'Ига носи грађу тамо где дете расте. Помози! Мердевине овде још нису направљене. Узми свежањ дасака, однеси га до места означеног цртицама и мердевине ће се саме склопити. Можеш да носиш само један свежањ одједном.',
+     podovi:[[0,360,452],[40,360,380],[0,320,308],[40,360,236],[0,320,164],[110,250,96]],
+     merdevine:[[330,380,452],[60,308,380],[300,236,308],[60,164,236],[180,96,164]],
+     gradja:[[40,452],[250,380],[150,380],[180,236],[300,164]], // свежњеви дасака: место и под. Један свежањ склопи једне мердевине.
+     start:[200,452],cilj:[218,96],
+     zvezde:[[110,438],[270,438],[200,366],[100,366],[120,294],[210,294],[250,222],[120,222],[110,150],[240,150],[140,82]],
+     izvori:[{x:8,y:308,smer:1,vrsta:['kamen'],prvi:7,svakih:[8.5,10.5],brz:[42,52]},{x:8,y:164,smer:1,vrsta:['kamen'],prvi:13,svakih:[9,11],brz:[42,52]}]}
     ,{id:'kule',ime:'Надбубрежне куле',telo:'надбубрежне жлезде, на бубрезима',zitelj:'Капетан Кортизол',
      uvod:'Две куле, двоје детектива! Плавка и Мрачко се пењу свако уз своју кулу и отварају врата једно другом. Ко стане на плочу, отвори другоме врата исте боје, па је ред на другог. На врх морају обоје!',
      podovi:[[0,360,452],[0,160,380],[200,360,380],[0,160,308],[200,360,308],[0,160,236],[200,360,236],[0,160,164],[200,360,164],[20,340,96]],
@@ -289,7 +297,7 @@
     var d=NIVOI[i];
     N={d:d,t:0,prepreke:[],cestice:[],natpisi:[],
       podovi:d.podovi.map(function(p){return typeof p[3]==='string'&&p[3].charAt(0)==='b'?{x1:p[0],x2:p[1],y:p[2],boja:+p[3].charAt(1),ima:+p[3].charAt(1)===d.boja0}:p[3]==='krh'?{x1:p[0],x2:p[1],y:p[2],krh:true,ima:true,puca:0,nema:0}:p[3]?{x1:p[0],x2:p[1],y:p[2],kad:p[3],ima:p[3]==='dan'}:{x1:p[0],x2:p[1],y:p[2]};}),
-      merdevine:d.merdevine.map(function(m){return{x:m[0],y1:m[1],y2:m[2]};}),
+      merdevine:d.merdevine.map(function(m){return{x:m[0],y1:m[1],y2:m[2],nema:!!d.gradja};}), // у нивоу са грађом мердевине тек треба склопити
       zvezde:d.zvezde.map(function(z,j){return{x:z[0],y:z[1],ima:true,f:j*1.7};}),
       izvori:d.izvori.map(function(z){var k={};for(var a in z)k[a]=z[a];k.ceka=z.prvi;k.mah=0;k.br=0;return k;})};
     N.roj=d.roj?{ceka:d.roj.prvi}:null;N.najave=[];
@@ -315,6 +323,7 @@
     I.pod=podNa(I.x,I.y);I.lik=P.lik;
     // двоје детектива: par је онај који чека, ko каже чији је ред (0 лева кула, 1 десна)
     N.ko=0;N.zastoj=0;N.par=null;N.uhvaceno=0;I.velik=0;I.raz=1;
+    N.gradja=(d.gradja||[]).map(function(k){return{x:k[0],y:k[1],ima:true};});N.nosi=false;
     N.trube=(d.trube||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});I.gutac=0;
     N.ips=(d.ipsilonke||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});N.imaIps=0;
     N.talasi=(d.talasi||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});
@@ -433,6 +442,7 @@
   function stani(f){I.stanje='tlo';I.pod=f;I.y=f.y;I.vy=0;I.merd=null;I.uVazduhu=0;I.vg=I.vx;}
   function merdevineKod(smer){ // smer -1: пење се одоздо; 1: силази одозго
     for(var i=0;i<N.merdevine.length;i++){var m=N.merdevine[i];
+      if(m.nema)continue;
       if(Math.abs(I.x-m.x)<11&&Math.abs(I.y-(smer<0?m.y2:m.y1))<2)return m;}
     return null;
   }
@@ -587,6 +597,12 @@
         I.neranjiv=Math.max(I.neranjiv,1.8); // ко тек дође на ред, кратко је заштићен: можда баш преко њега прелази зрно соли
         N.natpisi.push({x:I.x,y:I.y-56,t:0,tekst:'Сад '+LIK[I.lik].ime+'!'});
         break;}}
+    // Скеле у изградњи: лик узме свежањ дасака и однесе га до места за мердевине
+    for(var gi=0;gi<N.gradja.length;gi++){var gd=N.gradja[gi];
+      if(gd.ima&&!N.nosi&&!I.slavi&&Math.abs(gd.x-I.x)<13&&Math.abs(gd.y-I.y)<24){gd.ima=false;N.nosi=true;Igre.zvuk('zvezda');N.natpisi.push({x:gd.x,y:gd.y-46,t:0,tekst:'Грађа!'});}}
+    if(N.nosi&&I.stanje==='tlo')for(var mi=0;mi<N.merdevine.length;mi++){var mg=N.merdevine[mi];
+      if(mg.nema&&Math.abs(mg.x-I.x)<14&&Math.abs(mg.y2-I.y)<2){mg.nema=false;N.nosi=false;pozadina=null;dodaj(100,mg.x,mg.y2-50);Igre.zvuk('par');N.natpisi.push({x:mg.x,y:mg.y2-64,t:0,tekst:'Мердевине!'});
+        for(var mc=0;mc<8;mc++)N.cestice.push({x:mg.x+izmedju(-8,8),y:izmedju(mg.y1,mg.y2),vx:izmedju(-40,40),vy:izmedju(-60,0),t:0,zivi:.5,vrsta:'ul'});break;}}
     // Трубачи: труба дозове Гутача, који неко време иде уз лика и гута уљезе
     if(I.gutac>0)I.gutac-=dt;
     for(var tr=0;tr<N.trube.length;tr++){var tb=N.trube[tr];
@@ -840,6 +856,7 @@
     POZADINE.straza(g);
     g.fillStyle='rgba(255,190,170,.2)';g.fillRect(0,0,W,H);
   };
+  POZADINE.gradja=function(g){POZADINE.gradiliste(g);}; // исто градилиште на Скелама
   POZADINE.rampa=function(g){ // двориште Главне поште
     POZADINE.posta(g);
     g.fillStyle='rgba(255,236,200,.22)';g.fillRect(0,0,W,H);
@@ -1279,7 +1296,7 @@
     N.kapi.forEach(function(k){
       g.fillStyle='#2f79a8';g.strokeStyle='#123d5c';g.lineWidth=1.1;zaobljen(g,k.x-3.4,k.yG-5,6.8,6,1.6);g.fill();g.stroke();
       g.fillStyle='rgba(88,174,240,.5)';g.beginPath();g.ellipse(k.x,k.yD+.8,8,1.9,0,0,7);g.fill();});
-    N.merdevine.forEach(function(m){merdevine(g,m);});
+    N.merdevine.forEach(function(m){if(!m.nema)merdevine(g,m);});
     // извор препрека: житељ који их шаље и његова гомила
     N.izvori.forEach(function(z){
       if(z.vrsta[0]==='kamen'&&N.d.id==='skele'){
@@ -1365,6 +1382,12 @@
     g.closePath();g.lineJoin='round';
     g.fillStyle=h.vrsta==='mrva'?'#e2b06a':'#fffdf6';g.strokeStyle=h.vrsta==='mrva'?'#6b4416':'#5f5143';g.lineWidth=1.5;g.fill();g.stroke();
     g.fillStyle=h.vrsta==='mrva'?'rgba(107,68,22,.45)':'rgba(120,100,80,.28)';krug2(g,h.r*.28,h.r*.3,h.r*.3);g.fill();krug2(g,-h.r*.38,-h.r*.1,h.r*.16);g.fill();
+    g.restore();
+  }
+  function svezanj(g,x,y){ // свежањ дасака везан канапом
+    g.save();g.translate(x,y);g.lineJoin='round';
+    for(var k=0;k<3;k++){g.fillStyle=k%2?'#d9a25c':'#c58a45';g.strokeStyle='#4f2d12';g.lineWidth=1.2;zaobljen(g,-11,-6+k*3.6,22,4,1.4);g.fill();g.stroke();}
+    g.strokeStyle='#fff8e6';g.lineWidth=1.6;g.beginPath();g.moveTo(-5,-6.4);g.lineTo(-5,5.6);g.moveTo(5,-6.4);g.lineTo(5,5.6);g.stroke();
     g.restore();
   }
   function ipsilon(g,x,y,s){ // Ипсилонка: налепница у облику слова Y
@@ -1577,6 +1600,15 @@
       g.fillStyle='#171c44';g.beginPath();g.moveTo(la.x-3,ly-2);g.lineTo(la.x+3,ly-2);g.lineTo(la.x+8,ly+4);g.lineTo(la.x-8,ly+4);g.closePath();g.fill();
       g.fillStyle=sja>0?'rgba(255,244,170,'+(.5+sja*.5)+')':'#7d86b8';g.beginPath();g.arc(la.x,ly+4,4,0,Math.PI);g.closePath();g.fill();
     }
+    if(N.gradja.length){
+      for(i=0;i<N.merdevine.length;i++){var mn=N.merdevine[i];if(!mn.nema)continue; // место где ће бити мердевине
+        g.setLineDash([4,5]);g.strokeStyle=N.nosi?'rgba(176,106,44,'+(.6+Math.sin(t*6)*.3)+')':'rgba(120,90,60,.45)';g.lineWidth=2;g.lineCap='round';
+        g.beginPath();g.moveTo(mn.x-7,mn.y1-5);g.lineTo(mn.x-7,mn.y2);g.moveTo(mn.x+7,mn.y1-5);g.lineTo(mn.x+7,mn.y2);g.stroke();g.setLineDash([]);}
+      for(i=0;i<N.gradja.length;i++){var gj=N.gradja[i];if(!gj.ima)continue;
+        g.fillStyle='rgba(255,224,140,.5)';krug2(g,gj.x,gj.y-9,13+Math.sin(t*4+i)*1.2);g.fill();svezanj(g,gj.x,gj.y-7);}
+      g.fillStyle='#171c44';zaobljen(g,8,8,30,24,7);g.fill();g.fillStyle='#fff8e6';zaobljen(g,10,10,26,20,5.5);g.fill();
+      g.globalAlpha=N.nosi?1:.22;svezanj(g,23,21.5);g.globalAlpha=1;
+    }
     for(i=0;i<N.trube.length;i++){var tu=N.trube[i];
       if(tu.ceka>0){g.setLineDash([2,4]);g.strokeStyle='rgba(160,110,0,.5)';g.lineWidth=1.3;krug2(g,tu.x,tu.y-20,9);g.stroke();g.setLineDash([]);continue;}
       var tuy=tu.y-20+Math.sin(t*3+i*1.3)*2.5;
@@ -1679,6 +1711,7 @@
       crtajLika(g,I.lik||P.lik,I.x,I.y-(I.slavi?Math.abs(Math.sin(I.slavi*9))*7:0),{smer:I.smer,poza:poza,hod:I.slavi?I.slavi*2.2:I.hod,nagib:I.osam>0?Math.sin(I.osam*16)*.22:0});
       if(N.d.krug&&(I.x<18||I.x>W-18))crtajLika(g,I.lik||P.lik,I.x+(I.x<18?W:-W),I.y,{smer:I.smer,poza:poza,hod:I.hod,nagib:0}); // на ивици се лик види на оба краја
       g.restore();
+      if(N.nosi)svezanj(g,I.x,I.y-44+(I.stanje==='tlo'&&I.ide?Math.sin(I.hod*2)*1:0)); // свежањ дасака на глави
       if(I.gutac>0&&(I.gutac>1.4||Math.floor(t*9)%2)){ // Гутач уз лика: велики, бео и мек; пред одлазак трепери
         var gx=I.x+I.smer*19,gy=I.y-15+Math.sin(t*7)*1.6;
         g.fillStyle='#fff';g.strokeStyle='#8f9ac8';g.lineWidth=1.5;g.beginPath();
