@@ -1408,68 +1408,103 @@
     nalepnica(g,slike[N.d.zitelj],N.d.cilj[0]+2,N.d.cilj[1]-40,15);
   }
 
-  // Лик: (x,y) је место где стоје стопала.
+  // Главе су исечене из цртежа ликова из књига. У сваком фајлу су три сличице у низу: спреда, ударен и отпозади (за пењање).
+  // w,h су мере једне сличице, а (bx,by) је место браде на њој. Сличице прави скрипта glave.py из plavka_bosa.jpg и mracko.jpg.
+  var GLAVE={plavka:{w:169,h:130,bx:85.5,by:95.5,iza:true},mracko:{w:115,h:110,bx:57,by:108.5}},GLAVA_K=.2,BRADA=-20;
+  Object.keys(GLAVE).forEach(function(k){var G=GLAVE[k];G.s=new Image();G.s.onload=function(){G.ok=true;if(!radi)crtaj();};G.s.src='../../assets/img/telograd/glava-'+k+'.webp';});
+
+  // Лик: (x,y) је место где стоје стопала. Одећа је као у књигама: Плавка има тунику на пруге и беле хеланке, Мрачко мајицу са звездицама и шортс, а обоје су боси.
   function crtajLika(g,ko,x,y,o){
     var plavka=ko==='plavka',s=o.smer||1,poza=o.poza,a=Math.sin((o.hod||0)*Math.PI*2);
-    var kosa=plavka?'#2f55ad':'#1b1b26',kosaTamna=plavka?'#1b3276':'#000',koza='#f9d6b0',ivica='#2a2238';
-    var majica=plavka?'#e9f1fc':'#23232f',rukav=plavka?'#5e93df':'#23232f',pantalone=plavka?'#27408b':'#474d6e',cipele=plavka?'#f2b400':'#c8283c';
+    var kosa=plavka?'#2f55ad':'#1b1b26',kosaTamna=plavka?'#1b3276':'#000',koza=plavka?'#fcc89c':'#f1dacd',ivica='#2a2238';
+    var majica=plavka?'#5b8cc9':'#2a2730',rukav=majica;
+    var G=GLAVE[ko],slicica=G&&G.ok;
+    if(!slicica){koza='#f9d6b0';}
     var nl=0,nd=0,dl=0,dd=0,ruL=[-6.6,-11.5],ruD=[6.6,-11.5],ledja=poza==='penje';
     if(poza==='hoda'){nl=a*3.4;nd=-a*3.4;ruL=[-6.6-a*2.6,-11.8];ruD=[6.6+a*2.6,-11.8];}
-    else if(poza==='skok'){nl=-2.2;nd=2.2;dl=dd=-2.2;ruL=[-9,-24.5];ruD=[9,-24.5];}
-    else if(poza==='penje'){dl=a>0?-2.6:0;dd=a>0?0:-2.6;ruL=[-6.5,a>0?-27:-22];ruD=[6.5,a>0?-22:-27];}
-    else if(poza==='slavi'){ruL=[-9.5,-26-Math.abs(a)*2];ruD=[9.5,-26-Math.abs(a)*2];}
-    else if(poza==='osam'){ruL=[-9,-15];ruD=[9,-15];nl=-2;nd=2;}
+    else if(poza==='skok'){nl=-2.2;nd=2.2;dl=dd=-2.2;ruL=[-9.5,-24.5];ruD=[9.5,-24.5];}
+    else if(poza==='penje'){dl=a>0?-2.6:0;dd=a>0?0:-2.6;ruL=[-7,a>0?-27:-22];ruD=[7,a>0?-22:-27];}
+    else if(poza==='slavi'){ruL=[-10,-26-Math.abs(a)*2];ruD=[10,-26-Math.abs(a)*2];}
+    else if(poza==='osam'){ruL=[-9.5,-15];ruD=[9.5,-15];nl=-2;nd=2;}
     g.save();g.translate(x,y);
     if(o.nagib){g.translate(0,-17);g.rotate(o.nagib);g.translate(0,17);}
     g.lineJoin=g.lineCap='round';
-    // коса иза главе
-    if(plavka){
-      g.fillStyle=kosa;g.strokeStyle=kosaTamna;g.lineWidth=1.1;
-      g.beginPath();g.moveTo(-9.6,-30);g.bezierCurveTo(-11.5,-40.5,11.5,-40.5,9.6,-30);g.bezierCurveTo(11.4,-24,11,-19,9.2,-15.6);g.lineTo(5.4,-17);g.lineTo(-5.4,-17);g.lineTo(-9.2,-15.6);g.bezierCurveTo(-11,-19,-11.4,-24,-9.6,-30);g.closePath();g.fill();g.stroke();
+    function crta(x0,y0,x1,y1){g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}
+    function glava(koja,doBrade){ // сличица главе; doBrade: само део изнад браде, да коса која пада низ леђа остане иза тела
+      g.save();
+      if(doBrade){g.beginPath();g.rect(-30,-70,60,70+BRADA+.15);g.clip();}
+      if(s<0&&koja<2)g.scale(-1,1);
+      g.drawImage(G.s,koja*G.w,0,G.w,G.h,-G.bx*GLAVA_K,BRADA-G.by*GLAVA_K,G.w*GLAVA_K,G.h*GLAVA_K);
+      g.restore();
     }
-    // ноге и ципеле
+    if(slicica){if(G.iza&&!ledja)glava(poza==='osam'?1:0,false);}
+    else{
+      // коса иза главе (цртеж, док се сличица не учита)
+      if(plavka){
+        g.fillStyle=kosa;g.strokeStyle=kosaTamna;g.lineWidth=1.1;
+        g.beginPath();g.moveTo(-9.6,-30);g.bezierCurveTo(-11.5,-40.5,11.5,-40.5,9.6,-30);g.bezierCurveTo(11.4,-24,11,-19,9.2,-15.6);g.lineTo(5.4,-17);g.lineTo(-5.4,-17);g.lineTo(-9.2,-15.6);g.bezierCurveTo(-11,-19,-11.4,-24,-9.6,-30);g.closePath();g.fill();g.stroke();
+      }
+    }
+    // ноге и боса стопала
     [[-2.7,nl,dl],[2.7,nd,dd]].forEach(function(n){
-      g.strokeStyle=ivica;g.lineWidth=5;g.beginPath();g.moveTo(n[0],-9);g.lineTo(n[0]+n[1],-2.2+n[2]);g.stroke();
-      g.strokeStyle=pantalone;g.lineWidth=3.2;g.beginPath();g.moveTo(n[0],-9);g.lineTo(n[0]+n[1],-2.2+n[2]);g.stroke();
-      g.fillStyle=cipele;g.strokeStyle=ivica;g.lineWidth=1;g.beginPath();g.ellipse(n[0]+n[1]+(ledja?0:s*.9),-1.5+n[2],2.9,1.8,0,0,7);g.fill();g.stroke();
+      var x1=n[0]+n[1],y1=-2.2+n[2];
+      g.strokeStyle=ivica;g.lineWidth=4.2;crta(n[0],-9,x1,y1);
+      g.strokeStyle=koza;g.lineWidth=2.8;crta(n[0],-9,x1,y1);
+      if(plavka){g.strokeStyle='#fdfdf8';g.lineWidth=2.9;g.lineCap='butt';crta(n[0],-9,n[0]+n[1]*.58,-9+(y1+9)*.58);g.lineCap='round';} // беле хеланке до испод колена
+      g.fillStyle=koza;g.strokeStyle=ivica;g.lineWidth=.8;g.beginPath();g.ellipse(x1+(ledja?0:s*.8),-1.3+n[2],2.6,1.5,0,0,7);g.fill();g.stroke();
     });
-    // руке
-    function ruka(r,sx){
-      g.strokeStyle=ivica;g.lineWidth=4.4;g.beginPath();g.moveTo(sx,-18.3);g.lineTo(r[0],r[1]);g.stroke();
-      g.strokeStyle=rukav;g.lineWidth=2.8;g.beginPath();g.moveTo(sx,-18.3);g.lineTo(r[0],r[1]);g.stroke();
-      g.fillStyle=koza;g.strokeStyle=ivica;g.lineWidth=.9;krug2(g,r[0],r[1],1.9);g.fill();g.stroke();
-    }
-    ruka(ruL,-5);ruka(ruD,5);
     // труп
-    g.fillStyle=majica;g.strokeStyle=ivica;g.lineWidth=1.3;zaobljen(g,-5.6,-20.6,11.2,12.6,4.2);g.fill();g.stroke();
-    g.save();zaobljen(g,-5,-20,10,11.4,3.6);g.clip();
-    if(plavka){g.strokeStyle='#5e93df';g.lineWidth=1.7;[-17.2,-13.8,-10.4].forEach(function(yy){g.beginPath();g.moveTo(-6,yy);g.lineTo(6,yy);g.stroke();});}
-    else if(!ledja){g.fillStyle='#fff';[[-2.4,-15.6,1.5],[2.6,-12.2,1.2],[2.2,-17.4,.9]].forEach(function(z){zvezda(g,z[0],z[1],z[2],0);g.fill();});}
-    g.restore();
-    if(plavka&&!ledja){g.fillStyle='#ffcc33';g.strokeStyle='#b97f00';g.lineWidth=.5;zvezda(g,2.4*s,-13.3,2.1,0);g.fill();g.stroke();
-      g.fillStyle='#fff';g.strokeStyle=ivica;g.lineWidth=.8;g.beginPath();g.moveTo(-3.4,-20.4);g.quadraticCurveTo(0,-17.6,3.4,-20.4);g.closePath();g.fill();g.stroke();}
+    if(plavka){ // туника на пруге, шира при дну
+      var tunika=function(){g.beginPath();g.moveTo(-4.4,-20.8);g.lineTo(4.4,-20.8);g.quadraticCurveTo(5.9,-20.6,6,-18.6);g.lineTo(7.2,-8.8);g.quadraticCurveTo(7.3,-7.2,5.8,-7.2);g.lineTo(-5.8,-7.2);g.quadraticCurveTo(-7.3,-7.2,-7.2,-8.8);g.lineTo(-6,-18.6);g.quadraticCurveTo(-5.9,-20.6,-4.4,-20.8);g.closePath();};
+      g.fillStyle=majica;g.strokeStyle=ivica;g.lineWidth=1.05;tunika();g.fill();g.stroke();
+      g.save();tunika();g.clip();
+      g.strokeStyle='#d3e5f8';g.lineWidth=.9;[-18.4,-16,-13.6,-11.2,-8.8].forEach(function(yy){crta(-8,yy,8,yy);});
+      g.restore();
+      if(!ledja){
+        g.fillStyle='#4a78b6';g.strokeStyle='#2c4a80';g.lineWidth=.5;zaobljen(g,2.6*s-1.9,-17.6,3.8,3.9,.8);g.fill();g.stroke(); // џеп са звездом
+        g.fillStyle='#ffcc33';g.strokeStyle='#b97f00';g.lineWidth=.4;zvezda(g,2.6*s,-15.6,1.6,0);g.fill();g.stroke();
+        g.fillStyle='#fff';g.strokeStyle=ivica;g.lineWidth=.7;[-1,1].forEach(function(q){g.beginPath();g.ellipse(q*2,-19.9,2.2,1.5,q*.35,0,7);g.fill();g.stroke();}); // бела крагна
+      }
+    }else{ // црна мајица са звездицама и тамноплави шортс
+      g.fillStyle='#3c4664';g.strokeStyle=ivica;g.lineWidth=1.05;zaobljen(g,-5.7,-11.6,11.4,5.6,1.8);g.fill();g.stroke();
+      g.lineWidth=.8;crta(0,-8.2,0,-6.2);
+      g.fillStyle=majica;g.lineWidth=1.05;zaobljen(g,-5.6,-20.6,11.2,10.8,3.6);g.fill();g.stroke();
+      if(!ledja){g.fillStyle='#fff';[[-2.4,-15.6,1.5],[2.6,-12.6,1.2],[2.2,-17.4,.9]].forEach(function(z){zvezda(g,z[0],z[1],z[2],0);g.fill();});}
+    }
     // глава
-    g.fillStyle=ledja?kosa:koza;g.strokeStyle=ledja?kosaTamna:ivica;g.lineWidth=1.3;g.beginPath();g.ellipse(0,-28.6,8.5,8,0,0,7);g.fill();g.stroke();
-    if(!ledja){
-      g.fillStyle='rgba(240,120,110,.5)';krug2(g,-5.2+s*.7,-25.9,1.8);g.fill();krug2(g,5.2+s*.7,-25.9,1.8);g.fill();
-      if(poza==='osam'){g.strokeStyle=ivica;g.lineWidth=1;[-3.2,3.2].forEach(function(ex){g.beginPath();g.moveTo(ex-1.3,-29.6);g.lineTo(ex+1.3,-27.2);g.moveTo(ex+1.3,-29.6);g.lineTo(ex-1.3,-27.2);g.stroke();});
-        g.beginPath();g.ellipse(0,-23.8,1.5,1.1,0,0,7);g.stroke();}
-      else{g.fillStyle=plavka?'#1d3c86':'#1b1b26';krug2(g,-3.2+s*1.1,-28.2,1.25);g.fill();krug2(g,3.2+s*1.1,-28.2,1.25);g.fill();
-        g.strokeStyle='#8a3b32';g.lineWidth=1;g.beginPath();g.arc(s*1.1,-25.4,2.3,.25*Math.PI,.75*Math.PI);g.stroke();}
+    if(slicica)glava(ledja?2:poza==='osam'?1:0,!ledja&&G.iza);
+    else{
+      g.fillStyle=ledja?kosa:koza;g.strokeStyle=ledja?kosaTamna:ivica;g.lineWidth=1.3;g.beginPath();g.ellipse(0,-28.6,8.5,8,0,0,7);g.fill();g.stroke();
+      if(!ledja){
+        g.fillStyle='rgba(240,120,110,.5)';krug2(g,-5.2+s*.7,-25.9,1.8);g.fill();krug2(g,5.2+s*.7,-25.9,1.8);g.fill();
+        if(poza==='osam'){g.strokeStyle=ivica;g.lineWidth=1;[-3.2,3.2].forEach(function(ex){g.beginPath();g.moveTo(ex-1.3,-29.6);g.lineTo(ex+1.3,-27.2);g.moveTo(ex+1.3,-29.6);g.lineTo(ex-1.3,-27.2);g.stroke();});
+          g.beginPath();g.ellipse(0,-23.8,1.5,1.1,0,0,7);g.stroke();}
+        else{g.fillStyle=plavka?'#1d3c86':'#1b1b26';krug2(g,-3.2+s*1.1,-28.2,1.25);g.fill();krug2(g,3.2+s*1.1,-28.2,1.25);g.fill();
+          g.strokeStyle='#8a3b32';g.lineWidth=1;g.beginPath();g.arc(s*1.1,-25.4,2.3,.25*Math.PI,.75*Math.PI);g.stroke();}
+      }
+      // коса на челу
+      g.fillStyle=kosa;g.strokeStyle=kosaTamna;g.lineWidth=1;
+      if(plavka){
+        if(ledja){g.beginPath();g.moveTo(-8.6,-29);g.bezierCurveTo(-10,-21,-9.6,-18,-8.4,-15.6);g.lineTo(8.4,-15.6);g.bezierCurveTo(9.6,-18,10,-21,8.6,-29);g.closePath();g.fill();
+          g.strokeStyle=kosaTamna;g.lineWidth=.9;g.beginPath();g.moveTo(-3,-33);g.quadraticCurveTo(-4,-24,-3.4,-16.5);g.moveTo(3,-33);g.quadraticCurveTo(4,-24,3.4,-16.5);g.stroke();}
+        else{g.beginPath();g.moveTo(-8.9,-27.6);g.bezierCurveTo(-10.6,-39,10.6,-39,8.9,-27.6);g.quadraticCurveTo(8.2,-31.6,5.4,-32.8);g.quadraticCurveTo(2.2,-30.2,-.6,-32.6);g.quadraticCurveTo(-3.6,-30,-6,-32.4);g.quadraticCurveTo(-8.2,-31.2,-8.9,-27.6);g.closePath();g.fill();g.stroke();}
+      }else{
+        g.beginPath();g.moveTo(-8.9,-27.8);g.lineTo(-10.2,-33);g.lineTo(-7.4,-34.6);g.lineTo(-7.2,-38.2);g.lineTo(-3.6,-36.8);g.lineTo(-1.2,-40);g.lineTo(1.6,-37.2);g.lineTo(5.2,-39);g.lineTo(6.4,-35.4);g.lineTo(9.8,-34);g.lineTo(8.9,-27.8);
+        if(ledja){g.bezierCurveTo(9,-21.5,4,-20.4,0,-20.4);g.bezierCurveTo(-4,-20.4,-9,-21.5,-8.9,-27.8);}
+        else{g.quadraticCurveTo(7,-31.4,4,-31.6);g.quadraticCurveTo(1,-29.6,-2,-31.8);g.quadraticCurveTo(-6,-31,-8.9,-27.8);}
+        g.closePath();g.fill();g.stroke();
+        if(ledja){g.fillStyle=koza;g.strokeStyle=ivica;g.lineWidth=.9;krug2(g,-8.6,-26.6,1.6);g.fill();g.stroke();krug2(g,8.6,-26.6,1.6);g.fill();g.stroke();}
+      }
     }
-    // коса на челу
-    g.fillStyle=kosa;g.strokeStyle=kosaTamna;g.lineWidth=1;
-    if(plavka){
-      if(ledja){g.beginPath();g.moveTo(-8.6,-29);g.bezierCurveTo(-10,-21,-9.6,-18,-8.4,-15.6);g.lineTo(8.4,-15.6);g.bezierCurveTo(9.6,-18,10,-21,8.6,-29);g.closePath();g.fill();
-        g.strokeStyle=kosaTamna;g.lineWidth=.9;g.beginPath();g.moveTo(-3,-33);g.quadraticCurveTo(-4,-24,-3.4,-16.5);g.moveTo(3,-33);g.quadraticCurveTo(4,-24,3.4,-16.5);g.stroke();}
-      else{g.beginPath();g.moveTo(-8.9,-27.6);g.bezierCurveTo(-10.6,-39,10.6,-39,8.9,-27.6);g.quadraticCurveTo(8.2,-31.6,5.4,-32.8);g.quadraticCurveTo(2.2,-30.2,-.6,-32.6);g.quadraticCurveTo(-3.6,-30,-6,-32.4);g.quadraticCurveTo(-8.2,-31.2,-8.9,-27.6);g.closePath();g.fill();g.stroke();}
-    }else{
-      g.beginPath();g.moveTo(-8.9,-27.8);g.lineTo(-10.2,-33);g.lineTo(-7.4,-34.6);g.lineTo(-7.2,-38.2);g.lineTo(-3.6,-36.8);g.lineTo(-1.2,-40);g.lineTo(1.6,-37.2);g.lineTo(5.2,-39);g.lineTo(6.4,-35.4);g.lineTo(9.8,-34);g.lineTo(8.9,-27.8);
-      if(ledja){g.bezierCurveTo(9,-21.5,4,-20.4,0,-20.4);g.bezierCurveTo(-4,-20.4,-9,-21.5,-8.9,-27.8);}
-      else{g.quadraticCurveTo(7,-31.4,4,-31.6);g.quadraticCurveTo(1,-29.6,-2,-31.8);g.quadraticCurveTo(-6,-31,-8.9,-27.8);}
-      g.closePath();g.fill();g.stroke();
-      if(ledja){g.fillStyle=koza;g.strokeStyle=ivica;g.lineWidth=.9;krug2(g,-8.6,-26.6,1.6);g.fill();g.stroke();krug2(g,8.6,-26.6,1.6);g.fill();g.stroke();}
-    }
+    // руке: кратак рукав, па гола рука. Цртају се последње, да се виде и кад су подигнуте поред главе.
+    [[ruL,-5],[ruD,5]].forEach(function(q){
+      var r=q[0],sx=q[1],mx=sx+(r[0]-sx)*.4,my=-18.3+(r[1]+18.3)*.4;
+      g.strokeStyle=ivica;g.lineWidth=3.7;crta(sx,-18.3,r[0],r[1]);
+      g.strokeStyle=koza;g.lineWidth=2.5;crta(sx,-18.3,r[0],r[1]);
+      g.strokeStyle=rukav;g.lineWidth=2.7;crta(sx,-18.3,mx,my);
+      if(plavka){g.strokeStyle='#fdfdf8';g.lineCap='butt';crta(sx+(r[0]-sx)*.36,-18.3+(r[1]+18.3)*.36,sx+(r[0]-sx)*.5,-18.3+(r[1]+18.3)*.5);g.lineCap='round';} // бела манжетна
+      g.fillStyle=koza;g.strokeStyle=ivica;g.lineWidth=.8;krug2(g,r[0],r[1],1.8);g.fill();g.stroke();
+    });
     g.restore();
   }
   function kamen(g,h){
