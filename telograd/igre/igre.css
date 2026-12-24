@@ -176,7 +176,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-nivoi button.sve{background:#ffe9a8;border-color:var(--lampa-tamna)}
 .u-svi{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin-top:.6rem}
 .u-svi img{width:2.2rem;height:2.2rem;border-radius:50%;border:2px solid var(--noc);background:var(--papir)}
-@media (max-width:22.5rem){ /* на најужем телефону сви житељи са краја морају да стану на таблу */
+@media (max-width:22.5rem),(max-height:600px){ /* на уском или ниском екрану сви житељи са краја морају да стану на таблу */
   .u-ploca .u-svi{gap:.22rem}
   .u-ploca .u-svi img{width:1.85rem;height:1.85rem}
 }
