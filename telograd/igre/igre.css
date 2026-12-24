@@ -246,6 +246,17 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #c-ploca.u-meni .u-likovi{grid-row:2}
   .u-ploca.u-meni #c-odakle{grid-column:1/-1;margin-top:.25rem}
 }
+/* Избор нивоа на малом усправном телефону: нивоа је више од 24, па дугмад стоје у четири реда. Без описа игре и збијеније, да „Крени” стане без клизања. */
+@media (orientation:portrait) and (max-height:700px){
+  #c-ploca.u-meni .u-opis{display:none}
+  #c-ploca.u-meni .u-likovi{margin-top:.5rem}
+}
+@media (orientation:portrait) and (max-height:600px){
+  #c-ploca.u-meni h2{font-size:1.2rem}
+  #c-ploca.u-meni .u-likovi img{width:2.8rem;height:2.8rem}
+  #c-ploca.u-meni .u-nivoi{margin-top:.5rem;gap:.3rem}
+  #c-ploca.u-meni .t-dugmad{margin-top:.5rem}
+}
 /* Најмањи положени телефони (екран нижи од 340px): табле су ситније и збијеније, да дугме стане без клизања. */
 @media (orientation:landscape) and (max-height:340px){
   #c-ploca{padding:.45rem .9rem .65rem}
