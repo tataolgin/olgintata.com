@@ -8,6 +8,7 @@
   var c=platno.getContext('2d');
   var W=360,H=480,KORAK=1/120;
   var TEZA=560,HOD=80,SKOK=171,PENJ=66,SRCA=3;
+  var RAMPA=[2.6,1.9]; // рампа: колико секунди је дигнута, па колико спуштена
   var SKOKV=300,VELIK=6; // скок великог лика (цео спрат) и колико секунди траје талас раста
   var ODSKOK=306; // брзина којом Гутач одбаци лика: довољно за један спрат и још мало
   var KRH=.8; // колико секунди двопек издржи пошто лик стане на њега
@@ -205,6 +206,14 @@
      zvezde:[[110,438],[180,438],[250,438],[282,366],[80,294],[282,222],[82,150],[180,82],[70,366],[95,366],[268,294],[295,294]],
      izvori:[{x:352,y:380,smer:-1,vrsta:['paket'],otvor:true,prvi:5,svakih:[6.2,8],brz:[44,54]},{x:8,y:308,smer:1,vrsta:['paket'],otvor:true,prvi:2.5,svakih:[6.2,8],brz:[44,54]},
        {x:352,y:236,smer:-1,vrsta:['paket'],otvor:true,prvi:7,svakih:[6.2,8],brz:[44,54]},{x:8,y:164,smer:1,vrsta:['paket'],otvor:true,prvi:4,svakih:[6.2,8],brz:[44,54]}]}
+    ,{id:'rampa',ime:'Рампа код Главне поште',telo:'хипофиза, у мозгу',zitelj:'Рампаџија',
+     uvod:'Рампаџија спушта и диже рампу. Кад је рампа спуштена, не пролази нико: ни ти, ни пакети. Сачекај да се дигне, па прођи. Лампица на рампи затрепери пре него што се рампа спусти.',
+     podovi:[[0,360,452],[40,360,380],[0,320,308],[40,360,236],[0,320,164],[110,250,96]],
+     merdevine:[[330,380,452],[60,308,380],[300,236,308],[60,164,236],[180,96,164]],
+     rampe:[[190,452,0],[200,380,1.6],[180,308,3.1],[210,236,.8],[120,164,2.4]], // место, под и померај у времену
+     start:[40,452],cilj:[218,96],
+     zvezde:[[110,438],[250,438],[270,366],[130,366],[110,294],[240,294],[270,222],[140,222],[90,150],[250,150],[140,82]],
+     izvori:[{x:330,y:308,smer:-1,vrsta:['paket'],otvor:true,prvi:5,svakih:[8,10],brz:[42,52]},{x:300,y:164,smer:-1,vrsta:['paket'],otvor:true,prvi:10,svakih:[8.5,10.5],brz:[42,52]}]}
     ,{id:'siska',ime:'Шишарка-кула',telo:'епифиза, у мозгу',zitelj:'Мелатонин',
      uvod:'Ноћ је. Мелатонин, гласник ноћи, прави се само у мраку, па у његовој кули светло смета. Лампе се пале и гасе: кад лампа затрепери, упалиће се. Испод ње прођи док је угашена, јер те упаљена кошта једно срце.',
      podovi:[[0,360,452],[0,330,380],[30,360,308],[0,330,236],[30,360,164],[100,260,96]],
@@ -269,6 +278,7 @@
     N.roj=d.roj?{ceka:d.roj.prvi}:null;N.najave=[];
     N.odskok=(d.odskok||[]).map(function(o){return{x1:o[0],x2:o[1],y:o[2],t:1};});
     N.vrata=(d.vrata||[]).map(function(v){return{x:v[0],y:v[1],b:v[2],otv:false,k:0};});
+    (d.rampe||[]).forEach(function(r){N.vrata.push({x:r[0],y:r[1],b:3,otv:false,k:0,rampa:true,f:r[2]||0});}); // рампа су врата која се сама дижу и спуштају
     N.kljucevi=(d.kljucevi||[]).map(function(k){return{x:k[0],y:k[1],b:k[2],ima:true};});
     N.dugmad=(d.dugmad||[]).map(function(b){return{x:b[0],y:b[1],b:b[2]};});N.boja=d.boja0;
     N.lampe=(d.lampe||[]).map(function(l){return{x:l[0],y:l[1],f:l[2],st:0};});
@@ -589,7 +599,10 @@
     korakIgraca(dt);
     if(I.neranjiv>0)I.neranjiv-=dt;
     for(var gi=0;gi<N.odskok.length;gi++)if(N.odskok[gi].t<1)N.odskok[gi].t+=dt;
-    for(var vo=0;vo<N.vrata.length;vo++)if(N.vrata[vo].otv&&N.vrata[vo].k<1)N.vrata[vo].k=Math.min(1,N.vrata[vo].k+dt*1.6);
+    for(var vo=0;vo<N.vrata.length;vo++){var vv=N.vrata[vo];
+      if(vv.rampa){var bila=vv.otv;vv.otv=(N.t+vv.f)%(RAMPA[0]+RAMPA[1])<RAMPA[0];vv.k+=((vv.otv?1:0)-vv.k)*Math.min(1,dt*9);
+        if(bila!==vv.otv&&Math.abs(vv.y-I.y)<40&&Math.abs(vv.x-I.x)<140)Igre.zvuk(vv.otv?'okret':'tup');}
+      else if(vv.otv&&vv.k<1)vv.k=Math.min(1,vv.k+dt*1.6);}
     var i,h;
     if(!I.slavi){
       for(i=0;i<N.prepreke.length;i++){h=N.prepreke[i];
@@ -783,6 +796,10 @@
       g.strokeStyle='rgba(109,19,32,.3)';g.lineWidth=1.2;for(x=Math.max(a,0)+8;x<Math.min(b,W)-4;x+=10){g.beginPath();g.moveTo(x,f.y+4.4);g.lineTo(x-3,f.y+9.4);g.stroke();}
       g.strokeStyle='rgba(255,214,214,.9)';g.lineWidth=1.6;g.beginPath();g.moveTo(Math.max(a,0)+5,f.y+2.6);g.lineTo(Math.min(b,W)-5,f.y+2.6);g.stroke();
     });
+  };
+  POZADINE.rampa=function(g){ // двориште Главне поште
+    POZADINE.posta(g);
+    g.fillStyle='rgba(255,236,200,.22)';g.fillRect(0,0,W,H);
   };
   POZADINE.pruga=function(g){
     var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#e6f5f4');gr.addColorStop(1,'#bfe0e2');
@@ -1540,6 +1557,15 @@
       if(!po.uzeta){g.fillStyle=pb[1];g.beginPath();g.moveTo(po.x,po.y-14-Math.abs(Math.sin(t*4+i))*3);g.lineTo(po.x+4.5,po.y-20-Math.abs(Math.sin(t*4+i))*3);g.lineTo(po.x-4.5,po.y-20-Math.abs(Math.sin(t*4+i))*3);g.closePath();if(i===sled)g.fill();}}
     // врата и кључеви
     for(i=0;i<N.vrata.length;i++){var vt=N.vrata[i],bj=BOJE3[vt.b];
+      if(vt.rampa){ // пругаста рампа која се увлачи у греду изнад себе
+        var rv=48-vt.k*38,rt=(N.t+vt.f)%(RAMPA[0]+RAMPA[1]),uskoro=vt.otv&&rt>RAMPA[0]-.7;
+        g.save();g.beginPath();zaobljen(g,vt.x-4.5,vt.y-48,9,rv,2.5);g.clip();
+        for(var rs=-1;rs<8;rs++){g.fillStyle=rs%2?'#fff':'#e23d4f';g.beginPath();g.moveTo(vt.x-6,vt.y-48+rs*9+6);g.lineTo(vt.x+6,vt.y-48+rs*9);g.lineTo(vt.x+6,vt.y-48+rs*9+9);g.lineTo(vt.x-6,vt.y-48+rs*9+15);g.closePath();g.fill();}
+        g.restore();
+        g.strokeStyle='#171c44';g.lineWidth=1.5;zaobljen(g,vt.x-4.5,vt.y-48,9,rv,2.5);g.stroke();
+        g.fillStyle='#5a4630';zaobljen(g,vt.x-9,vt.y-54,18,7,2.5);g.fill();
+        g.fillStyle=!vt.otv?'#e23d4f':uskoro&&Math.floor(t*9)%2?'#ffcc33':'#4fc45e';g.strokeStyle='#171c44';g.lineWidth=1.1;krug2(g,vt.x,vt.y-50.5,2.7);g.fill();g.stroke();
+        continue;}
       if(vt.k>=1)continue;
       g.fillStyle='#5a4630';g.globalAlpha=1-vt.k;g.fillRect(vt.x-7,vt.y-52,14,4);g.globalAlpha=1;
       g.save();g.globalAlpha=1-vt.k*.85;g.translate(0,-vt.k*40);

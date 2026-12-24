@@ -175,6 +175,10 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-nivoi button.sve{background:#ffe9a8;border-color:var(--lampa-tamna)}
 .u-svi{display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;margin-top:.6rem}
 .u-svi img{width:2.2rem;height:2.2rem;border-radius:50%;border:2px solid var(--noc);background:var(--papir)}
+@media (max-width:22.5rem){ /* на најужем телефону сви житељи са краја морају да стану на таблу */
+  .u-ploca .u-svi{gap:.22rem}
+  .u-ploca .u-svi img{width:1.85rem;height:1.85rem}
+}
 .u-nivoi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
 /* Дугме за паузу зове се u-stani, јер је u-pauza име табле за паузу. */
 .u-stani{flex:none;width:2rem;height:2rem;padding:0;border:2px solid currentColor;border-radius:50%;background:none;color:inherit;opacity:.85;cursor:pointer}
