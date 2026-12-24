@@ -1461,8 +1461,8 @@
       g.strokeStyle='#d3e5f8';g.lineWidth=.9;[-18.4,-16,-13.6,-11.2,-8.8].forEach(function(yy){crta(-8,yy,8,yy);});
       g.restore();
       if(!ledja){
-        g.fillStyle='#4a78b6';g.strokeStyle='#2c4a80';g.lineWidth=.5;zaobljen(g,2.6*s-1.9,-17.6,3.8,3.9,.8);g.fill();g.stroke(); // џеп са звездом
-        g.fillStyle='#ffcc33';g.strokeStyle='#b97f00';g.lineWidth=.4;zvezda(g,2.6*s,-15.6,1.6,0);g.fill();g.stroke();
+        g.fillStyle='#4a78b6';g.strokeStyle='#2c4a80';g.lineWidth=.5;zaobljen(g,.7,-17.6,3.8,3.9,.8);g.fill();g.stroke(); // џеп са звездом: увек на Плавкиној левој страни, као на цртежу, у ком год смеру да иде
+        g.fillStyle='#ffcc33';g.strokeStyle='#b97f00';g.lineWidth=.4;zvezda(g,2.6,-15.6,1.6,0);g.fill();g.stroke();
         g.fillStyle='#fff';g.strokeStyle=ivica;g.lineWidth=.7;[-1,1].forEach(function(q){g.beginPath();g.ellipse(q*2,-19.9,2.2,1.5,q*.35,0,7);g.fill();g.stroke();}); // бела крагна
       }
     }else{ // црна мајица са звездицама и тамноплави шортс
