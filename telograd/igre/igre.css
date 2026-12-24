@@ -140,9 +140,16 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   background:var(--papir);color:var(--noc);border:2px solid var(--noc);border-radius:20px;box-shadow:0 5px 0 var(--noc);user-select:text;-webkit-user-select:text}
 .u-ploca h2{font-size:1.5rem}
 .u-ploca h2 small{font:400 1rem var(--tekst);color:var(--noc-meka);white-space:nowrap}
+@media (max-width:22.5rem){.u-ploca h2 small{white-space:normal}} /* на уском екрану дуг назив места у телу сме да се преломи, да табла не клизи у страну */
 .u-ploca p{margin-top:.5rem;font-size:1.02rem;line-height:1.42}
 .u-ploca .t-dugmad{justify-content:center;margin-top:.9rem}
 .u-ploca .dugme{min-height:2.9rem;padding:.4rem 1.4rem;font-size:1.1rem}
+.u-redovi{overflow:hidden}
+.u-red{display:block;opacity:0;transform:translateX(2.4rem)}
+.u-red+.u-red{margin-top:.28rem}
+.u-red.tu{opacity:1;transform:none;transition:opacity .3s ease-out,transform .5s cubic-bezier(.17,.89,.32,1.18)}
+.u-ploca .u-preskoci{margin-top:.4rem;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.u-ploca .u-red{transform:none !important;left:0 !important}.u-ploca .u-red.tu{transition:opacity .2s !important}}
 .u-nivo{margin:0 0 .15rem !important;font:800 .95rem var(--naslovi);color:var(--noc-meka);letter-spacing:.02em}
 .u-zitelj{width:5.4rem;height:5.4rem;margin:0 auto .5rem;border-radius:50%;object-fit:cover;background:#fdf3e3;box-shadow:0 0 0 3px var(--lampa),0 0 0 5px var(--noc)}
 .u-likovi{display:flex;justify-content:center;gap:.8rem;margin-top:.8rem}
@@ -167,6 +174,11 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-meni .u-nivoi button{width:min(2.2rem,calc((100% - (var(--kol,6) - 1)*.3rem)/var(--kol,6)));font-size:1rem}
   .u-ploca.u-meni #u-odakle{margin-top:.25rem}
   .u-ploca.u-meni .t-dugmad{grid-column:1/-1;margin-top:.55rem}
+  /* на ниском екрану реченице пред ниво теку као један пасус, да табла остане иста висина; и даље долећу једна по једна */
+  .u-ploca.u-uvod .u-red{display:inline;position:relative;left:2.4rem;transform:none}
+  .u-ploca.u-uvod .u-red+.u-red{margin-top:0}
+  .u-ploca.u-uvod .u-red.tu{left:0;transition:opacity .3s ease-out,left .45s cubic-bezier(.17,.89,.32,1.18)}
+  .u-ploca.u-uvod .u-preskoci{position:absolute;right:1.1rem;bottom:1.35rem;margin:0}
 }
 @media (max-height:600px){.u-ploca.u-meni .u-opis{display:none}.u-ploca.u-meni .u-likovi{margin-top:.5rem}.u-ploca.u-meni .u-likovi img{width:3.2rem;height:3.2rem}}
 .u-nivoi{--kol:var(--kol6,6);display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0;max-width:calc(var(--kol,6)*2.9rem)}

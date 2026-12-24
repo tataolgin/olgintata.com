@@ -2005,10 +2005,31 @@
   function uvod(){
     stani2();faza='uvod';ucitaj(nivo);srca=SRCA;poeniNaPocetku=poeni;crtajStanje();crtaj();
     var d=N.d;
-    tabla('<p class="u-nivo">Ниво '+(nivo+1)+(krug>1?' · круг '+krug:'')+'</p><h2>'+esc(d.ime)+' <small>('+esc(d.telo)+')</small></h2><p>'+esc(d.uvod)+'</p>'+
+    tabla('<p class="u-nivo">Ниво '+(nivo+1)+(krug>1?' · круг '+krug:'')+'</p><h2>'+esc(d.ime)+' <small>('+esc(d.telo)+')</small></h2>'+
+      '<p class="u-redovi">'+recenice(d.uvod).map(function(r){return '<span class="u-red">'+esc(r)+'</span>';}).join(' ')+'</p>'+
+      '<p class="t-sitno u-preskoci">'+(dodir?'Додир: прескочи':'Размак: прескочи')+'</p>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="igraj">Крени</button></div>','uvod');
+    clearTimeout(uvodSat);uvodRed=0;uvodSat=setTimeout(uvodSledeci,300);
   }
-  function igraj(){ploca.hidden=true;faza='igra';crtajStanje();pokreni();}
+  // Текст пред ниво долеће реченицу по реченицу, да детету не стигне све одједном. Ко неће да чека, прескочи:
+  // размак, Ентер или додир табле одмах покажу цео текст, а следећи размак (или дугме „Крени” у било ком часу) покреће ниво.
+  var uvodRed=0,uvodSat=null,uvodTaster=0;
+  function recenice(t){return (t.match(/[^.!?]+[.!?]+(?=\s|$)\s*|[^.!?]+$/g)||[t]).map(function(x){return x.trim();}).filter(Boolean);}
+  function uvodTece(){return faza==='uvod'&&uvodRed<ploca.querySelectorAll('.u-red').length;}
+  function uvodSledeci(){
+    var r=ploca.querySelectorAll('.u-red');
+    if(faza!=='uvod'||uvodRed>=r.length)return;
+    r[uvodRed].classList.add('tu');
+    var n=r[uvodRed].textContent.length;uvodRed++;
+    if(uvodRed>=r.length)uvodKraj();
+    else uvodSat=setTimeout(uvodSledeci,Math.min(5000,700+n*58)); // следећи ред стиже кад дете претходни отприлике прочита
+  }
+  function uvodCeo(){
+    clearTimeout(uvodSat);
+    var r=ploca.querySelectorAll('.u-red');r.forEach(function(e){e.classList.add('tu');});uvodRed=r.length;uvodKraj();
+  }
+  function uvodKraj(){var e=ploca.querySelector('.u-preskoci');if(e)e.style.visibility='hidden';}
+  function igraj(){clearTimeout(uvodSat);ploca.hidden=true;faza='igra';crtajStanje();pokreni();}
   function pauza(){
     if(faza!=='igra')return;
     stani2();faza='pauza';
@@ -2041,13 +2062,13 @@
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="opet">Пробај поново</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','kraj');
   }
   ploca.addEventListener('click',function(e){
-    var b=e.target.closest('button');if(!b)return;
+    var b=e.target.closest('button');if(!b){if(uvodTece())uvodCeo();return;}
     if(b.dataset.lik){P.lik=b.dataset.lik;Igre.sacuvaj();if(I)I.lik=P.lik;if(N&&N.par)N.par.lik=P.lik==='plavka'?'mracko':'plavka';ploca.querySelectorAll('[data-lik]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});crtaj();return;}
     if(b.dataset.nivo){odNivoa=+b.dataset.nivo;ploca.querySelectorAll('[data-nivo]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});
       nivo=odNivoa;ucitaj(nivo);crtaj();ploca.querySelector('#u-odakle').innerHTML=odakle();return;}
     var sta=b.dataset.sta;
     if(sta==='nova'){nivo=odNivoa;krug=1;poeni=0;uvod();}
-    else if(sta==='igraj')igraj();
+    else if(sta==='igraj'){if(e.detail===0&&performance.now()-uvodTaster<600)return;igraj();} // размак је већ обрађен на тастатури, па не сме да покрене и дугме
     else if(sta==='nastavi')igraj();
     else if(sta==='meni'){odNivoa=(faza==='kraj'&&srca>0)?0:nivo;meni();}
     else if(sta==='dalje')dalje();
@@ -2062,12 +2083,17 @@
   var TASTERI={ArrowLeft:'levo',ArrowRight:'desno',ArrowUp:'gore',ArrowDown:'dole',a:'levo',d:'desno',w:'gore',s:'dole',A:'levo',D:'desno',W:'gore',S:'dole'};
   window.addEventListener('keydown',function(e){
     if(prikaz.hidden||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(faza==='uvod'&&(e.key===' '||e.key==='Spacebar'||e.key==='Enter')){
+      e.preventDefault();if(e.repeat)return;uvodTaster=performance.now();
+      if(uvodTece())uvodCeo();else igraj();return;}
     if(faza!=='igra'){if(faza==='pauza'&&(e.key==='Escape'||e.key==='p'||e.key==='P'))igraj();return;}
     if(TASTERI[e.key]){T[TASTERI[e.key]]=true;e.preventDefault();}
     else if(e.key===' '||e.key==='Spacebar'){if(!e.repeat)skokTrazen=.13;e.preventDefault();}
     else if(e.key==='Escape'||e.key==='p'||e.key==='P')pauza();
   });
-  window.addEventListener('keyup',function(e){if(TASTERI[e.key])T[TASTERI[e.key]]=false;});
+  window.addEventListener('keyup',function(e){
+    if((e.key===' '||e.key==='Spacebar'||e.key==='Enter')&&performance.now()-uvodTaster<600)e.preventDefault(); // да пуштање размака не „кликне” дугме
+    if(TASTERI[e.key])T[TASTERI[e.key]]=false;});
   window.addEventListener('blur',function(){T.levo=T.desno=T.gore=T.dole=false;});
   document.addEventListener('visibilitychange',function(){if(document.hidden)pauza();});
 
