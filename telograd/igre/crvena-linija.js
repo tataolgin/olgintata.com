@@ -729,7 +729,7 @@
       if(N.plave.some(function(q){return q.gori;}))Igre.zvuk('sumrak');
       else{N.mrakT=0;N.zitSkok=1;Igre.zvuk('vrata');natpis(W/2,H/2+10,'Ноћ је!',2.4);} // пао је мрак: кула се отвара
     });
-    N.karte.forEach(function(ka){if(!ka.par&&!ka.otkr&&ka.r===L.red&&Math.abs(ka.x-L.x)<4)okreni(ka);});
+    N.karte.forEach(function(ka){if(!ka.par&&(!ka.otkr||ka.zatv)&&ka.r===L.red&&Math.abs(ka.x-L.x)<4)okreni(ka);}); // и сличица која само што се није затворила важи као тек окренута
     if(N.cevi.length&&!L.izCevi){var cv=cevNa(L.red,L.x);if(cv){uCev(L,cv);return;}} // отвор цеви; ко је управо излетео из цеви, не улеће одмах назад
     if(d.dvoje){
       if(N.redovi[L.red].tip!=='sprud')return;
@@ -982,8 +982,8 @@
     g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
     g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();
   }
-  function krug2(g,x,y,r){g.beginPath();g.arc(x,y,r,0,7);}
-  function elipsa(g,x,y,rx,ry){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);}
+  function krug2(g,x,y,r){g.beginPath();g.arc(x,y,r>0?r:0,0,7);}        // arc и ellipse бацају грешку за полупречник мањи од нуле
+  function elipsa(g,x,y,rx,ry){g.beginPath();g.ellipse(x,y,rx>0?rx:0,ry>0?ry:0,0,0,7);}
   function zvezda(g,x,y,r,u){ // звезда са четири крака, као на Плавкином џепу
     g.beginPath();
     for(var i=0;i<8;i++){var a=u+i*Math.PI/4,d=i%2?r*.42:r;g[i?'lineTo':'moveTo'](x+Math.cos(a)*d,y+Math.sin(a)*d);}
@@ -1880,7 +1880,18 @@
   }
 
   function pilula(g,x,w){g.fillStyle='#171c44';zaobljen(g,x,8,w+4,24,7);g.fill();g.fillStyle='#fff8e6';zaobljen(g,x+2,10,w,20,5.5);g.fill();}
+  // Цртеж не сме да заустави игру. Ако пукне, грешка оде у конзолу, а платно се врати у ред: скину се започета стања
+  // (и исечци који би иначе остали на снази), па следећа слика креће чисто.
+  var grCrteza=0;
   function crtaj(){
+    try{crtajSve();}
+    catch(e){
+      for(var q=0;q<40;q++)c.restore();
+      c.globalAlpha=1;c.setLineDash([]);c.lineDashOffset=0;
+      if(grCrteza++<12)setTimeout(function(){throw e;},0);
+    }
+  }
+  function crtajSve(){
     if(!N)return;
     if(!pozadina||pozadina.width!==platno.width)crtajPozadinu();
     var g=c,d=N.d,t=N.t,i,j,x,y,yG=N.rG*C,yD=(N.rD+1)*C;
@@ -2134,10 +2145,10 @@
   function okvir(t){
     if(!radi)return;
     if(prikaz.hidden||document.hidden){radi=false;pauza();return;}
-    ost+=Math.min(.05,(t-proslo)/1000);proslo=t;
-    while(ost>=KORAK&&radi){korak(KORAK);ost-=KORAK;}
-    crtaj();
-    if(radi)requestAnimationFrame(okvir);
+    try{
+      ost=Math.min(.1,ost+Math.min(.05,(t-proslo)/1000));proslo=t;
+      while(ost>=KORAK&&radi){ost-=KORAK;korak(KORAK);}
+    }finally{crtaj();if(radi)requestAnimationFrame(okvir);} // и кад корак пукне, слика се нацрта и следећа се тражи: једна грешка не сме да заустави игру
   }
   function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;requestAnimationFrame(okvir);}
 
