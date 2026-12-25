@@ -384,6 +384,10 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 @media (max-height:660px),(orientation:landscape) and (max-height:760px){.nl-put,.nl-stigli .nl-slika{display:none}.nl-stigli .nl-slika+.u-zitelj{margin-top:0}}
 #nl-ploca .t-nov{display:inline-block;margin:.35rem 0 0;padding:.05rem .7rem;border-radius:99px;background:var(--lampa);font-size:.9rem;font-weight:700}
 @media (max-width:400px){#nl-stanje h1{font-size:1.02rem}}
+/* Поена у овој игрици буде и преко 100.000: на уском екрану редови се збију, да дугме за звук остане на екрану. */
+@media (max-width:430px){#nl-stanje{column-gap:.36rem;font-size:.88rem}#nl-stanje b{font-size:.94rem}#nl-stanje .u-srca{gap:.1rem}}
+@media (max-width:389px){#nl-stanje{column-gap:.32rem;font-size:.8rem}#nl-stanje b{font-size:.88rem}}
+@media (max-width:349px){#nl-stanje{column-gap:.2rem;font-size:.7rem}#nl-stanje b{font-size:.78rem}}
 .pl-plovidba .pl-slika{background:#8f1528 url("../../assets/img/telograd/igra-plovidba.webp") 50% 70%/cover;border-bottom:2px solid var(--noc)}
 @media (min-aspect-ratio:1/1){#nl-sto{margin:.1rem .4rem .5rem}}
 /* Прва табла на положеном телефону: табла је шира, а име нивоа иде преко целе табле. */
