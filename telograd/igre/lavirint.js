@@ -823,9 +823,9 @@
     g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
     g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();
   }
-  function krug2(g,x,y,r){g.beginPath();g.arc(x,y,r,0,7);}
-  function elipsa(g,x,y,rx,ry){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);}
-  function fleka(g,x,y,rx,ry,boja,ivica){elipsa(g,x,y,rx,ry);g.fillStyle=boja;g.fill();if(ivica){g.strokeStyle=ivica;g.lineWidth=1.3;g.stroke();}}
+  // Полупречник мањи од нуле се црта као тачка: arc и ellipse за такав баце грешку.
+  function krug2(g,x,y,r){g.beginPath();g.arc(x,y,r>0?r:0,0,7);}
+  function elipsa(g,x,y,rx,ry){g.beginPath();g.ellipse(x,y,rx>0?rx:0,ry>0?ry:0,0,0,7);}
   function zvezda(g,x,y,r,u){ // звезда са четири крака, као на Плавкином џепу
     g.beginPath();
     for(var i=0;i<8;i++){var a=u+i*Math.PI/4,d=i%2?r*.42:r;g[i?'lineTo':'moveTo'](x+Math.cos(a)*d,y+Math.sin(a)*d);}
@@ -1077,7 +1077,7 @@
     if(!N)return;
     if(!pozadina||pozadina.width!==platno.width)crtajPozadinu();
     if(slojStar||!sloj||sloj.width!==platno.width)crtajPerle();
-    var g=c,d=N.d,t=N.t,i,k,x,y,q,s,red=[],p=N.pratilac;
+    var g=c,d=N.d,t=N.t,i,k,r,x,y,q,s,red=[],p=N.pratilac;
     g.setTransform(1,0,0,1,0,0);g.drawImage(pozadina,0,0);g.drawImage(sloj,0,0);
     g.setTransform(raz,0,0,raz,0,0);
     if(d.vatra&&N.vat>.01){g.fillStyle='rgba(255,120,20,'+(N.vat*.17).toFixed(3)+')';zaobljen(g,X0-2,Y0-2,KOL*C+4,RED*C+4,8);g.fill();} // кад ватра букне, цео лавиринт се зажари
@@ -1118,7 +1118,7 @@
     for(i=0;i<red.length;i++){q=red[i];if(q[1]===0)crtajJunaka(g,q[2],t);else if(q[1]===1)crtajPratioca(g,q[2],t);else crtajUljeza(g,q[2],t);}
     if(N.grli){k=Math.min(1,N.st/.5);g.fillStyle='#e8455e';g.strokeStyle='#7a1028';g.lineWidth=1.3;g.lineJoin='round';srce(g,N.grli.x,N.grli.y-30-k*8,(6+Math.sin(t*8)*.8)*k);g.fill();g.stroke();}
     if(N.trubaT<.9){k=N.trubaT/.9;g.strokeStyle='rgba(255,204,51,'+(1-k)*.8+')';g.lineWidth=3; // звук трубе се шири лавиринтом
-      for(i=0;i<3;i++){krug2(g,xP(N.trubaX),yP(N.trubaY),14+k*240-i*22);if(14+k*240-i*22>0)g.stroke();}}
+      for(i=0;i<3;i++){r=14+k*240-i*22;if(r>0){krug2(g,xP(N.trubaX),yP(N.trubaY),r);g.stroke();}}} // три прстена један за другим: следећи креће тек кад му полупречник пређе нулу
     for(i=0;i<N.cestice.length;i++){q=N.cestice[i];k=q.t/q.T;
       if(q.prsten){g.strokeStyle='rgba(255,255,255,'+(1-k)*.95+')';g.lineWidth=1.8;krug2(g,q.x,q.y,4+k*9);g.stroke();}
       else{g.globalAlpha=Math.max(0,1-k);g.fillStyle=q.b;krug2(g,q.x,q.y,2.4*(1-k*.5));g.fill();g.globalAlpha=1;}}
@@ -1162,10 +1162,11 @@
   function okvir(t){
     if(!radi)return;
     if(prikaz.hidden||document.hidden){radi=false;pauza();return;}
-    ost+=Math.min(.05,(t-proslo)/1000);proslo=t;
-    while(ost>=KORAK&&radi){korak(KORAK);ost-=KORAK;}
-    crtaj();
-    if(radi)requestAnimationFrame(okvir);
+    try{
+      ost=Math.min(.1,ost+Math.min(.05,(t-proslo)/1000));proslo=t;
+      while(ost>=KORAK&&radi){korak(KORAK);ost-=KORAK;}
+      crtaj();
+    }finally{if(radi)requestAnimationFrame(okvir);} // следећа слика се тражи и кад ова не успе: једна грешка не сме да заустави целу игру
   }
   function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;requestAnimationFrame(okvir);}
 
@@ -1204,8 +1205,9 @@
     if(odNivoa>NIVOI.length-1)odNivoa=0;
     nivo=odNivoa;ucitaj(nivo);crtaj();pokreni();
     tabla('<h2>Лавиринт Доњег града</h2><p class="u-opis">Скупи шарене перле по лавиринту и чувај се уљеза. Стража Телограда ти помаже.</p>'+
-      '<div class="u-likovi" role="group" aria-label="Ко иде у лавиринт?">'+['plavka','mracko'].map(function(k){
-        return '<button type="button" data-lik="'+k+'" aria-pressed="'+(P.lik===k)+'"><img src="'+likSlika(k)+'" alt="" width="240" height="240"><b>'+LIK[k].ime+'</b></button>';}).join('')+'</div>'+
+      // избор лика има своје питање изнад сличица, да се не превиди
+      '<div class="l-izbor"><span class="l-ko" id="l-ko">Ко иде у лавиринт?</span><div class="u-likovi" role="group" aria-labelledby="l-ko">'+['plavka','mracko'].map(function(k){
+        return '<button type="button" data-lik="'+k+'" aria-pressed="'+(P.lik===k)+'"><img src="'+likSlika(k)+'" alt="" width="240" height="240"><b>'+LIK[k].ime+'</b></button>';}).join('')+'</div></div>'+
       '<div class="u-nivoi" role="group" aria-label="Од ког нивоа?" style="--kol6:'+(NIVOI.length>24?8:6)+';--kol4:'+(NIVOI.length>12?8:6)+'">'+NIVOI.map(function(d,i){
         return '<button type="button" data-nivo="'+i+'" aria-pressed="'+(i===odNivoa)+'"'+(P.zv[d.id]?' class="presao sve"':P.pr[d.id]?' class="presao"':'')+' aria-label="Ниво '+(i+1)+', '+esc(d.ime)+(P.zv[d.id]?', пређен са свим звездицама':P.pr[d.id]?', пређен':'')+'">'+(i+1)+'</button>';}).join('')+'</div>'+
       '<p class="t-sitno" id="l-odakle">'+odakle()+'</p>'+
