@@ -390,7 +390,8 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 @media (orientation:landscape) and (max-height:480px){
   #nl-ploca.u-meni{width:min(94vw,37rem)}
   #nl-ploca.u-meni .nl-izbor{grid-row:2;margin-top:.2rem}
-  .u-ploca.u-meni #nl-odakle{margin-top:.25rem}
+  #nl-ploca.u-meni .u-nivoi{width:100%} /* у мрежи табле би се иначе скупили на најмању меру, па би кругови били премали за прст */
+  .u-ploca.u-meni #nl-odakle{grid-column:1/-1;margin-top:.25rem}
 }
 /* Најмањи положени телефони (екран нижи од 340px): табле су ситније и збијеније, да дугме стане без клизања. */
 @media (orientation:landscape) and (max-height:340px){
