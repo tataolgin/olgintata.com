@@ -1,9 +1,9 @@
-// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Лавиринт Доњег града и албум.
+// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Лавиринт Доњег града, Зидање Скела и албум.
 // Места и житељи су у assets/js/telograd-podaci.js.
 // Све што игрица памти (албум, најбољи резултат, звук) остаје само у овом прегледачу.
 var Igre=(function(){
   var KLJUC='telograd-igre';
-  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}},merd:{lik:'plavka',naj:0,dokle:0},linija:{lik:'',naj:0,pr:{},zv:{}},lavirint:{lik:'',naj:0,pr:{},zv:{}}};
+  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}},merd:{lik:'plavka',naj:0,dokle:0},linija:{lik:'',naj:0,pr:{},zv:{}},lavirint:{lik:'',naj:0,pr:{},zv:{}},skele:{lik:'',naj:0,pr:{},zv:{},brzaSl:0,brzaNaj:0}};
   try{
     var staro=JSON.parse(localStorage.getItem(KLJUC));
     if(staro)Object.keys(pamti).forEach(function(k){if(k in staro)pamti[k]=staro[k];});
@@ -54,7 +54,10 @@ var Igre=(function(){
     hop:[[392,0,.05,.04],[523,.04,.06,.04]],pljus:[[294,0,.08,.08],[196,.06,.12,.08],[131,.14,.25,.07]],bubanj:[[98,0,.1,.1],[82,.34,.14,.1]],
     predaja:[[659,0,.1,.1],[784,.09,.1,.1],[1047,.18,.3,.1]],mnjam:[[196,0,.07,.06],[147,.07,.12,.06]],vrata:[[523,0,.08,.08],[784,.08,.2,.08]],
     zvonce:[[1568,0,.22,.07],[2093,0,.16,.035],[1568,.26,.3,.07],[2093,.26,.2,.035]],iskra:[[1760,0,.04,.07],[1319,.04,.05,.07],[1976,.09,.05,.06],[880,.14,.14,.07]],munja:[[523,0,.05,.07],[784,.045,.05,.07],[1047,.09,.05,.07],[1568,.135,.18,.08]],
-    sumrak:[[440,0,.2,.07],[330,.16,.36,.07]],dan:[[330,0,.16,.07],[440,.13,.16,.07],[554,.26,.3,.07]]}; // Преко Црвене линије
+    sumrak:[[440,0,.2,.07],[330,.16,.36,.07]],dan:[[330,0,.16,.07],[440,.13,.16,.07],[554,.26,.3,.07]], // Преко Црвене линије
+    kamen:[[196,0,.05,.08],[294,.035,.07,.06]],okreni:[[587,0,.05,.05],[740,.045,.07,.05]],kost:[[523,0,.1,.1],[659,.08,.1,.1],[784,.16,.26,.1]],
+    kost2:[[523,0,.09,.1],[659,.07,.09,.1],[784,.14,.09,.1],[1047,.21,.34,.11]],stize:[[147,0,.12,.08],[196,.1,.12,.08],[247,.2,.2,.08]],
+    talas:[[262,0,.16,.07],[330,.1,.16,.07],[392,.2,.16,.07],[523,.3,.34,.08]]}; // Зидање Скела
   function zvuk(ime){
     if(!pamti.zvuk)return;
     try{
@@ -112,7 +115,7 @@ var Igre=(function(){
   });
 
   /* ---------- прелазак са једног приказа на други ---------- */
-  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','lavirint','album'];
+  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','lavirint','skele','album'];
   function prikazi(){
     var id=location.hash.slice(1);if(PRIKAZI.indexOf(id)<0)id='izbor';
     ['izbor'].concat(PRIKAZI).forEach(function(p){$('p-'+p).hidden=p!==id;});
