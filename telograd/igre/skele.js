@@ -184,7 +184,7 @@
      komadi:SVI,isporuka:{na:4,rupe:[[2],[1,1],[1,2],[3]],boja:'uz'},munja:{crta:3},kraj:'Узбуна је прошла, а кост је сазидана!',
      mapa:['........','........','..#.....','..##..#.','.###.##.','.##..###','###.####','##.###.#','#.####.#'],
      uvod:['Адреналин је гласник узбуне. Долази кад се уплашимо и за неколико откуцаја срца стигне свуда у граду.',
-       'Слојеви стижу одоздо. Кад каменчићи пређу жуту црту, у понуду стигне муња: превуци је на ред и цео ред постаје кост!',
+       'Слојеви стижу одоздо. Кад су каменчићи изнад жуте црте, у понуду стигне муња: превуци је на ред и цео ред постаје кост!',
        'Не дај да се мрежа препуни!']}
     ,{id:'tockic',ime:'Точкић',telo:'лептин, из масног ткива',zitelj:'Чувар залиха Лептин',boje:'lima',cilj:6,milost:true,red:8,tocak:{na:4},
      komadi:{a1:3,b2:4,c3:4,d3:2,e4:2,f4:3,g4:1,h4:1},kraj:'Точкић се окретао, а кост расла!',
@@ -270,6 +270,7 @@
     if(!brzaIgra){
       (d.prvi||[]).forEach(function(o,j){N.ponuda[j]={o:o,r:0,t:0};});
       dopuni();
+      if(N.uzb&&vrhGomile()<d.munja.crta){N.uzb.akt=true;N.ponuda[1]={o:'a1',r:0,alat:'munja',t:0};} // ниво почиње узбуном: муња је одмах у понуди, да је свако бар једном употреби
       if(tast)N.kur=pocetakKursora();
     }
     pozadina=null;
@@ -860,7 +861,10 @@
     N.t+=dt;N.st+=dt;
     animacije(dt);
     if(faza!=='igra')return;
-    if(N.stanje==='spremi'){if(N.st>.35){N.stanje='igra';N.st=0;}return;}
+    if(N.stanje==='spremi'){
+      if(N.st>.35){N.stanje='igra';N.st=0;if(N.uzb&&N.uzb.akt){N.uzb.t=0;Igre.zvuk('uzbuna');natpis(sredinaPolja()[0],N.y0+C*1.7,'Узбуна!',1.8);}} // узбуна са почетка нивоа се огласи кад игра крене
+      return;
+    }
     if(N.stanje==='gotovo'){if(N.st>(N.slk?3:1.4))vrh();return;} // готова слика се гледа мало дуже
     if(N.stanje==='kraj'){if(N.st>1.4)krajIgre();return;}
     if(N.cekaj>0)N.cekaj-=dt;
@@ -1381,7 +1385,18 @@
     else if(N.ulj){tekst=''+N.ulj.uhv;w=32+g.measureText(tekst).width;pilula(g,x,w);uljez(g,x+14,20,7.5,0);g.fillStyle=NOC;g.fillText(tekst,x+27,24.6);} // колико је уљеза ухваћено
     else if(N.toc){i=d.tocak.na;pilula(g,x,30+i*9);g.strokeStyle=g.fillStyle='#6b7a0c';g.lineWidth=2.2;g.lineCap='round';okretnica(g,x+13,20.5,5.5,-2.2);tackice(g,x+29,i,N.toc.za,'#6b7a0c');} // колико још комада до окрета
   }
+  // Цртеж не сме да заустави игру. Ако пукне, грешка оде у конзолу, а платно се врати у ред: скину се започета стања
+  // (и исечци који би иначе остали на снази), па следећа слика креће чисто.
+  var grCrteza=0;
   function crtaj(){
+    try{crtajSve();}
+    catch(e){
+      for(var q=0;q<40;q++)c.restore();
+      c.globalAlpha=1;c.setLineDash([]);c.lineDashOffset=0;
+      if(grCrteza++<12)setTimeout(function(){throw e;},0);
+    }
+  }
+  function crtajSve(){
     if(!N)return;
     if(!pozadina||pozadina.width!==platno.width)crtajPozadinu();
     var g=c,t=N.t,i,q,k,x,y,z=N.zv.akt,v=N.vuce,p,d,s,a,cel,m;
@@ -1447,10 +1462,9 @@
     if(!radi)return;
     if(prikaz.hidden||document.hidden){radi=false;pauza();return;}
     try{
-      ost+=Math.min(.05,(t-proslo)/1000);proslo=t;
+      ost=Math.min(.1,ost+Math.min(.05,(t-proslo)/1000));proslo=t;
       while(ost>=KORAK&&radi){ost-=KORAK;korak(KORAK);}
-      crtaj();
-    }finally{if(radi)requestAnimationFrame(okvir);} // следећа слика се тражи и кад нешто пође наопако, да једна грешка не заустави игру
+    }finally{crtaj();if(radi)requestAnimationFrame(okvir);} // и кад корак пукне, слика се нацрта и следећа се тражи: једна грешка не сме да заустави игру
   }
   function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;requestAnimationFrame(okvir);}
 
