@@ -383,15 +383,15 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .nl-stigli .nl-slika+.u-zitelj{position:relative;margin-top:-2.5rem}
 @media (max-height:660px),(orientation:landscape) and (max-height:760px){.nl-put,.nl-stigli .nl-slika{display:none}.nl-stigli .nl-slika+.u-zitelj{margin-top:0}}
 /* Табла на самом крају: цела мапа и осветљен пут кроз све нивое, који се полако исцрта. */
-.nl-mapa{position:relative;height:min(44vh,26rem);aspect-ratio:720/964;margin:.1rem auto .5rem;border:2px solid var(--noc);border-radius:12px;overflow:hidden}
+.nl-mapa{position:relative;--v:min(44vh,26rem);width:min(100%,calc(var(--v)*.747));aspect-ratio:720/964;margin:.1rem auto .5rem;border:2px solid var(--noc);border-radius:12px;overflow:hidden}
 .nl-mapa img,.nl-mapa svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .nl-mapa path{fill:none;stroke:#e0203a;stroke-width:12;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:nl-put 16s linear both}
 .nl-mapa .sjaj{stroke:#ffe066;stroke-width:28;opacity:.75}
 .nl-mapa circle{fill:#fff8e6;stroke:#171c44;stroke-width:10}
 .nl-mapa .zrnce ellipse{fill:#f04343;stroke:#fff;stroke-width:12}
 .nl-mapa .zrnce .udub{fill:#d12a35;stroke:none}
-@media (max-height:600px){.nl-mapa{height:34vh}}
-@media (orientation:landscape) and (max-height:480px){.nl-mapa{height:38vh;margin-bottom:.2rem}}
+@media (max-height:600px){.nl-mapa{--v:31vh}}
+@media (orientation:landscape) and (max-height:480px){.nl-mapa{--v:38vh;margin-bottom:.2rem}}
 @keyframes nl-put{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.nl-mapa path{animation:none}}
 #nl-ploca .t-nov{display:inline-block;margin:.35rem 0 0;padding:.05rem .7rem;border-radius:99px;background:var(--lampa);font-size:.9rem;font-weight:700}
