@@ -699,7 +699,7 @@
       k=o.sta==='uljez'&&o.v>2?['putnik','virus'][o.v-3]:o.vid&&UPUTI[o.vid]?o.vid:o.sta;
       // савет уз прву такву ствар: за новину нивоа док ниво није пређен, а за капију, уљеза и грудву само док није пређен ниједан ниво
       if(prviPut()&&UPUTI[k]&&!N.prvi[k]&&(pocetnik||!OSNOVNO[k])){N.prvi[k]=1;o.uput=UPUTI[k];}
-      if(Z.novo)Z.novo(o);
+      if(Z.novo)Z.novo(o,q);
       mesto(o);N.stv.push(o);}
   }
   function mesto(o){ // где је то на пољу: раздаљина низ струју постаје висина, а место преко струје се мери од обале до обале
