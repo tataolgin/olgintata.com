@@ -80,6 +80,11 @@
         <span class="pl-tekst"><strong>Зидање Скела</strong><span>Сложи беле каменчиће и сазидај нову кост.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
+      <a class="plakat pl-plovidba" href="#plovidba">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Низ Црвену линију</strong><span>Води зрнце низ струју, скупи дружину и облепи уљезе.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
     </div>
     <a class="album-traka" href="#album">
       <span><strong>Мој албум</strong> <span id="album-broj"></span></span>
@@ -202,6 +207,23 @@
   </div>
 </div>
 
+<!-- Низ Црвену линију (пловидба) -->
+<div class="prikaz igra" id="p-plovidba" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="nl-stanje"><h1>Низ Црвену линију</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren nl-teren" id="nl-teren">
+    <div class="sto" id="nl-sto">
+      <div class="polje" id="nl-polje">
+        <canvas id="nl-platno" width="360" height="480" role="img" aria-label="Поље игре: струја Црвене линије, зрнце са дружином, уљези, капије и обале са местима Телограда"></canvas>
+        <div class="u-ploca" id="nl-ploca" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -231,6 +253,7 @@
 <script src="crvena-linija.js"></script>
 <script src="lavirint.js"></script>
 <script src="skele.js"></script>
+<script src="plovidba.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>
