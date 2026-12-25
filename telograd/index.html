@@ -140,7 +140,7 @@ section{padding:56px 0}
 /* игрице, испод мапе */
 .igre-naslov{font-size:clamp(24px,3vw,30px);margin:44px 0 16px}
 .igre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
-@media (min-width:1000px){.igre{grid-template-columns:1fr 1fr}} /* четири игрице: два реда по две */
+@media (min-width:1000px){.igre{grid-template-columns:1fr 1fr}} /* игрице иду по две у реду */
 .igra{display:grid;grid-template-columns:minmax(120px,40%) 1fr;align-items:center;min-height:148px;border:2px solid #f6c96b55;border-radius:22px;overflow:hidden;text-decoration:none;background:radial-gradient(90% 90% at 25% 40%,#7a3418 0%,#4a2130 55%,#231a3f 100%);transition:transform .15s,border-color .15s}
 .igra:hover{transform:translateY(-3px);border-color:var(--zlato)}
 .igra-slika{align-self:stretch;overflow:hidden;position:relative}
@@ -339,6 +339,10 @@ footer b{color:#fff}
       <a class="igra" href="igre/#crvena-linija">
         <span class="igra-slika"><img src="../assets/img/telograd/igra-linija.webp" width="680" height="904" loading="lazy" alt=""></span>
         <span class="igra-tekst"><b>Преко Црвене линије</b>Пређи струју са зрнца на зрнце, корак по корак.</span>
+      </a>
+      <a class="igra" href="igre/#lavirint">
+        <span class="igra-slika"><img src="../assets/img/telograd/igra-lavirint.webp" width="680" height="904" loading="lazy" alt=""></span>
+        <span class="igra-tekst"><b>Лавиринт Доњег града</b>Скупи шарене перле и побегни уљезима.</span>
       </a>
     </div>
   </div>

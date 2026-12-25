@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Играј се у Телограду</title>
-<meta name="description" content="Четири игрице из Телограда: Меморија, Ко где живи?, Уз мердевине и Преко Црвене линије. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
+<meta name="description" content="Пет игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије и Лавиринт Доњег града. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
 <link rel="canonical" href="https://olgintata.com/telograd/igre/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="Играј се у Телограду">
-<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине и Преко Црвене линије. Четири игрице из Телограда.">
+<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије и Лавиринт Доњег града. Пет игрица из Телограда.">
 <meta property="og:url" content="https://olgintata.com/telograd/igre/">
 <meta property="og:image" content="https://olgintata.com/assets/img/og.jpg">
 <meta name="theme-color" content="#e4f2fb">
@@ -68,6 +68,11 @@
       <a class="plakat pl-linija" href="#crvena-linija">
         <span class="pl-slika" aria-hidden="true"></span>
         <span class="pl-tekst"><strong>Преко Црвене линије</strong><span>Пређи струју са зрнца на зрнце, корак по корак.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
+      <a class="plakat pl-lavirint" href="#lavirint">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Лавиринт Доњег града</strong><span>Скупи шарене перле и побегни уљезима.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
     </div>
@@ -154,6 +159,25 @@
   </div>
 </div>
 
+<!-- Лавиринт Доњег града -->
+<div class="prikaz igra" id="p-lavirint" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="l-stanje"><h1>Лавиринт Доњег града</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren l-teren" id="l-teren">
+    <div class="sto" id="l-sto">
+      <div class="polje" id="l-polje">
+        <canvas id="l-platno" width="360" height="480" role="img" aria-label="Поље игре: лавиринт Доњег града, шарене перле, уљези и лик који скупља перле"></canvas>
+        <div class="u-ploca" id="l-ploca" hidden></div>
+      </div>
+    </div>
+    <div class="krst l-krst" id="l-krst" aria-hidden="true"><i class="k-gore"></i><i class="k-levo"></i><i class="k-desno"></i><i class="k-dole"></i></div>
+    <div class="krst l-krst l-krst2" id="l-krst2" aria-hidden="true"><i class="k-gore"></i><i class="k-levo"></i><i class="k-desno"></i><i class="k-dole"></i></div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -181,6 +205,7 @@
 <script src="ko-gde-zivi.js"></script>
 <script src="merdevine.js"></script>
 <script src="crvena-linija.js"></script>
+<script src="lavirint.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>
