@@ -281,6 +281,17 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .l-krst2{display:none}
 .l-teren:not(.dodir) .krst{display:none}
 .u-ploca.u-meni #l-odakle{margin-top:.5rem}
+/* Избор лика не сме да се превиди: изнад сличица стоји питање, а кад се табла појави, сличице једна за другом поскоче. */
+.l-izbor{margin-top:.7rem}
+.l-ko{display:block;font:800 1.08rem var(--naslovi);color:var(--noc)}
+#l-ploca .l-izbor .u-likovi{margin-top:.3rem}
+#l-ploca.u-meni .u-likovi button{animation:l-mahni .55s cubic-bezier(.3,1.5,.5,1) .6s both}
+#l-ploca.u-meni .u-likovi button+button{animation-delay:.85s}
+@keyframes l-mahni{0%,100%{transform:none}40%{transform:translateY(-.4rem) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#l-ploca.u-meni .u-likovi button{animation:none}}
+/* Питање заузима један ред, па на нижем екрану опис игре не стаје, а на најнижем ни опис команди (он је и у уводу првог нивоа). */
+@media (max-height:700px){#l-ploca.u-meni .u-opis{display:none}}
+@media (orientation:portrait) and (max-height:580px){#l-ploca.u-meni .u-komande{display:none}}
 #l-ploca .t-nov{display:inline-block;margin:.35rem 0 0;padding:.05rem .7rem;border-radius:99px;background:var(--lampa);font-size:.9rem;font-weight:700}
 @media (max-width:400px){#l-stanje h1{font-size:1.02rem}}
 .pl-lavirint .pl-slika{background:#f6c9bb url("../../assets/img/telograd/igra-lavirint.webp") 50% 42%/cover;border-bottom:2px solid var(--noc)}
@@ -294,7 +305,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 /* Избор нивоа на положеном телефону: табла је шира, а име изабраног нивоа иде преко целе табле. */
 @media (orientation:landscape) and (max-height:480px){
   #l-ploca.u-meni{width:min(94vw,37rem)}
-  #l-ploca.u-meni .u-likovi{grid-row:2}
+  #l-ploca.u-meni .l-izbor{grid-row:2;margin-top:.2rem}
   .u-ploca.u-meni #l-odakle{grid-column:1/-1;margin-top:.25rem}
 }
 /* Најмањи положени телефони (екран нижи од 340px): табле су ситније и збијеније, да дугме стане без клизања. */
