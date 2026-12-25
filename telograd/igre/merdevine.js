@@ -1971,10 +1971,11 @@
   function okvir(t){
     if(!radi)return;
     if(prikaz.hidden||document.hidden){pauza();return;}
-    ost+=Math.min(.05,(t-proslo)/1000);proslo=t;
-    while(ost>=KORAK&&radi){korak(KORAK);ost-=KORAK;}
-    crtaj();
-    if(radi)requestAnimationFrame(okvir);
+    try{
+      ost=Math.min(.1,ost+Math.min(.05,(t-proslo)/1000));proslo=t;
+      while(ost>=KORAK&&radi){korak(KORAK);ost-=KORAK;}
+      crtaj();
+    }finally{if(radi)requestAnimationFrame(okvir);} // следећа слика се тражи и кад ова не успе: једна грешка не сме да заустави целу игру
   }
   function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;requestAnimationFrame(okvir);}
   function stani2(){radi=false;T.levo=T.desno=T.gore=T.dole=false;skokTrazen=0;crtajKrst();}
