@@ -593,7 +593,8 @@
     return b[b.length-1][1];
   }
   function brzina(){return Math.min(1.6,1+(krug-1)*.12);} // у сваком следећем кругу струја је мало бржа
-  function puls(t){var f=(t%TAKT)/TAKT,a=(f-.05)/.06,b=(f-.215)/.07;return Math.exp(-a*a)+.6*Math.exp(-b*b);} // откуцај Пумпе: два замаха, па мир
+  function takt(){return N&&N.d.takt||TAKT;}
+  function puls(t){var T=takt(),f=(t%T)/T,a=(f-.05)/.06,b=(f-.215)/.07;return Math.exp(-a*a)+.6*Math.exp(-b*b);} // откуцај Пумпе: два замаха, па мир
   function prviPut(){return krug===1&&!P.pr[N.d.id];}
   function gde(ko){return ko===N?[N.x+2,YH+1]:[ko.x,ko.y];} // где је члан дружине: лик или помагач
 
@@ -951,8 +952,8 @@
     if(N.jao>0)N.jao=Math.max(0,N.jao-dt);
     for(i=N.natpisi.length-1;i>=0;i--){q=N.natpisi[i];q.t+=dt;if(q.t>=q.T)N.natpisi.splice(i,1);}
     for(i=N.cestice.length-1;i>=0;i--){q=N.cestice[i];q.t+=dt;if(q.t>=q.T){N.cestice.splice(i,1);continue;}if(!q.prsten){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=90*dt;}}
-    i=Math.floor(N.t/TAKT);
-    if(i!==N.otk){N.otk=i;N.bum=0;if(faza==='igra'&&(N.stanje==='tece'||N.stanje==='polazak')&&N.d.mesta[N.mesto].id==='pumpa')Igre.zvuk('bubanj');} // Бубањ се чује док се плови кроз Пумпу
+    i=Math.floor(N.t/takt());
+    if(i!==N.otk){N.otk=i;N.bum=0;if(faza==='igra'&&(N.stanje==='tece'||N.stanje==='polazak')){if(N.d.takt)Igre.zvuk('otkucaj');else if(N.d.mesta[N.mesto].id==='pumpa')Igre.zvuk('bubanj');}} // Бубањ се чује док се плови кроз Пумпу, а у нивоу који иде у такту свуда, тише
   }
   function korak(dt){
     N.t+=dt;N.st+=dt;
@@ -1572,6 +1573,7 @@
     zrnce(g,x,y+2,1.2,N.crven,nag*.6,N.kug);
     if(N.slavi){o.ledja=false;o.poza='slavi';o.hod=t*2.2;o.nagib=0;}
     else if(N.jao>0||N.stanje==='kraj'){o.ledja=false;o.poza='osam';}
+    else if(N.poza){o.ledja=false;o.poza=N.poza;o.smer=N.smer;o.nagib=0;} // загрљај
     else if(N.ruka>0){o.poza='mase';o.hod=.25;}
     g.save();g.translate(x,y+2);g.scale(1.06,1.06);Igre.lik(g,P.lik,0,0,o);g.restore();
     g.globalAlpha=1;
