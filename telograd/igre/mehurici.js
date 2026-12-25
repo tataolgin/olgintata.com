@@ -158,7 +158,7 @@
     for(r=0;r<maska.length;r++)for(k=0;k<maska[r].length;k++)if(maska[r].charAt(k)==='s'&&N.m[r][k])N.m[r][k].spava=true;
   }
   function ucitaj(i){
-    var d=NIVOI[i],vise=Math.min(3,krug-1),k;
+    var d=NIVOI[i],vise=Math.max(0,Math.min(3,krug-1,MAXR-3-d.polje.length)),k; // у каснијем кругу грозд је дебљи, али изнад црте остају бар три слободна реда
     N={d:d,t:0,par:0,pomakY:0,m:[],stanje:'igra',st:0,krajT:1.5,cekaj:0,posle:false,hitaca:0,niz:0,mir:0,bafer:0,odIgre:0,
       let:null,sad:null,sled:null,zam:0,dosao:0,
       nisan:{ugao:Math.PI/2,vidi:!dodir,otkaz:false},drzi:{},
@@ -1019,7 +1019,7 @@
     faza='kraj';
     var bili={};
     tabla('<h2>Сви мехурићи су пукли!</h2><div class="u-svi">'+NIVOI.map(function(d){var z=Igre.zitelj(d.zitelj);if(!z||bili[z.ime])return '';bili[z.ime]=1;return '<img src="'+Igre.slika(z.br)+'" alt="'+esc(z.ime)+'" title="'+esc(z.ime)+'" width="96" height="96">';}).join('')+'</div><div class="u-redovi"><p class="u-red">Поени: <b>'+poeni+'</b>.'+(poeni>=P.naj?' То ти је најбоље до сада!':' Најбоље до сада: '+P.naj+'.')+'</p>'+
-      '<p class="t-sitno u-red">У следећем кругу грозд је за један ред дебљи.</p></div>'+
+      '<p class="t-sitno u-red">У следећем кругу грозд је дебљи.</p></div>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="krug">Још један круг</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','kraj');
   }
   function krajIgre(){
