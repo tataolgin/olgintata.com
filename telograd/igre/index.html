@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Играј се у Телограду</title>
-<meta name="description" content="Шест игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Лавиринт Доњег града и Зидање Скела. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
+<meta name="description" content="Седам игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Лавиринт Доњег града, Зидање Скела и Мехурићи у Меховима. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
 <link rel="canonical" href="https://olgintata.com/telograd/igre/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="Играј се у Телограду">
-<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Лавиринт Доњег града и Зидање Скела. Шест игрица из Телограда.">
+<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Лавиринт Доњег града, Зидање Скела и Мехурићи у Меховима. Седам игрица из Телограда.">
 <meta property="og:url" content="https://olgintata.com/telograd/igre/">
 <meta property="og:image" content="https://olgintata.com/assets/img/og.jpg">
 <meta name="theme-color" content="#e4f2fb">
@@ -78,6 +78,11 @@
       <a class="plakat pl-skele" href="#skele">
         <span class="pl-slika" aria-hidden="true"></span>
         <span class="pl-tekst"><strong>Зидање Скела</strong><span>Сложи беле каменчиће и сазидај нову кост.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
+      <a class="plakat pl-mehurici" href="#mehurici">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Мехурићи у Меховима</strong><span>Нишани и споји три мехурића исте боје.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
     </div>
@@ -202,6 +207,23 @@
   </div>
 </div>
 
+<!-- Мехурићи у Меховима -->
+<div class="prikaz igra" id="p-mehurici" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="b-stanje"><h1>Мехурићи у Меховима</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren b-teren" id="b-teren">
+    <div class="sto" id="b-sto">
+      <div class="polje" id="b-polje">
+        <canvas id="b-platno" width="360" height="540" role="img" aria-label="Поље игре: грозд обојених мехурића у Меховима, мех којим се нишани и зрнца на Црвеној линији"></canvas>
+        <div class="u-ploca" id="b-ploca" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -231,6 +253,7 @@
 <script src="crvena-linija.js"></script>
 <script src="lavirint.js"></script>
 <script src="skele.js"></script>
+<script src="mehurici.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>

@@ -354,6 +354,46 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #s-ploca.u-uvod .u-preskoci{bottom:1rem}
 }
 
+/* ---------- Мехурићи у Меховима ---------- */
+/* Табле су исте као у игрици „Уз мердевине” (класе u-). Нишани се по самом пољу, па испод њега нема команди; поље је на високом екрану више (од 2:3 до 9:16). */
+#p-mehurici{height:100vh;height:100svh;min-height:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.b-teren{display:grid;grid-template:"sto" minmax(0,1fr)/minmax(0,1fr);align-items:center;touch-action:none}
+#b-sto{grid-area:sto;align-self:stretch;margin:.1rem .5rem .5rem}
+#b-polje{background:#f8d8d1;touch-action:none}
+.b-teren:not(.dodir) #b-platno{cursor:crosshair}
+.u-ploca.u-meni #b-odakle{margin-top:.5rem}
+/* Избор лика не сме да се превиди: изнад сличица стоји питање, а кад се табла појави, сличице једна за другом поскоче. */
+.b-izbor{margin-top:.7rem}
+.b-ko{display:block;font:800 1.08rem var(--naslovi);color:var(--noc)}
+#b-ploca .b-izbor .u-likovi{margin-top:.3rem}
+#b-ploca.u-meni .u-likovi button{animation:b-mahni .55s cubic-bezier(.3,1.5,.5,1) .6s both}
+#b-ploca.u-meni .u-likovi button+button{animation-delay:.85s}
+@keyframes b-mahni{0%,100%{transform:none}40%{transform:translateY(-.4rem) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#b-ploca.u-meni .u-likovi button{animation:none}}
+/* Питање заузима један ред, па на нижем екрану опис игре не стаје, а на најнижем ни опис команди (он је и у уводу првог нивоа). */
+@media (max-height:700px){#b-ploca.u-meni .u-opis{display:none}}
+@media (orientation:portrait) and (max-height:580px){#b-ploca.u-meni .u-komande{display:none}}
+#b-ploca .t-nov{display:inline-block;margin:.35rem 0 0;padding:.05rem .7rem;border-radius:99px;background:var(--lampa);font-size:.9rem;font-weight:700}
+@media (max-width:400px){#b-stanje h1{font-size:1rem}}
+.pl-mehurici .pl-slika{background:#f8d8d1 url("../../assets/img/telograd/igra-mehurici.webp") 50% 100%/cover;border-bottom:2px solid var(--noc)}
+/* Избор нивоа на положеном телефону: табла је шира, а име изабраног нивоа иде преко целе табле. */
+@media (orientation:landscape) and (max-height:480px){
+  #b-ploca.u-meni{width:min(94vw,37rem)}
+  #b-ploca.u-meni .b-izbor{grid-row:2;margin-top:.2rem}
+  .u-ploca.u-meni #b-odakle{grid-column:1/-1;margin-top:.25rem}
+}
+/* Најмањи положени телефони (екран нижи од 340px): табле су ситније и збијеније, да дугме стане без клизања. */
+@media (orientation:landscape) and (max-height:340px){
+  #b-ploca{padding:.45rem .9rem .65rem}
+  #b-ploca h2{font-size:1.12rem}
+  #b-ploca p{margin-top:.22rem;font-size:.92rem;line-height:1.28}
+  #b-ploca.u-uvod .u-redovi{font-size:.9rem;line-height:1.26}
+  #b-ploca .t-dugmad{margin-top:.4rem}
+  #b-ploca .dugme{min-height:2.4rem;font-size:1rem}
+  #b-ploca .u-zitelj{width:4.6rem;height:4.6rem}
+  #b-ploca.u-uvod .u-preskoci{bottom:1rem}
+}
+
 /* ---------- Зраци на крају ---------- */
 .prasak{position:absolute;left:50%;top:50%;z-index:6;pointer-events:none}
 .prasak i{position:absolute;width:12px;height:64px;margin:-32px -6px;border-radius:9px;background:var(--b);opacity:0;animation:zrak 1.25s var(--k) cubic-bezier(.15,.7,.3,1)}

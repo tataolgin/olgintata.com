@@ -140,7 +140,7 @@ section{padding:56px 0}
 /* игрице, испод мапе */
 .igre-naslov{font-size:clamp(24px,3vw,30px);margin:44px 0 16px}
 .igre{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
-@media (min-width:1000px){.igre{grid-template-columns:1fr 1fr}} /* игрице иду по две у реду */
+@media (min-width:1000px){.igre{grid-template-columns:1fr 1fr}.igra:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 9px)}} /* игрице иду по две у реду, а последња без пара стоји у средини */
 .igra{display:grid;grid-template-columns:minmax(120px,40%) 1fr;align-items:center;min-height:148px;border:2px solid #f6c96b55;border-radius:22px;overflow:hidden;text-decoration:none;background:radial-gradient(90% 90% at 25% 40%,#7a3418 0%,#4a2130 55%,#231a3f 100%);transition:transform .15s,border-color .15s}
 .igra:hover{transform:translateY(-3px);border-color:var(--zlato)}
 .igra-slika{align-self:stretch;overflow:hidden;position:relative}
@@ -347,6 +347,10 @@ footer b{color:#fff}
       <a class="igra" href="igre/#skele">
         <span class="igra-slika"><img src="../assets/img/telograd/igra-skele.webp" width="680" height="904" loading="lazy" alt="" style="object-position:50% 66%"></span>
         <span class="igra-tekst"><b>Зидање Скела</b>Сложи беле каменчиће и сазидај нову кост.</span>
+      </a>
+      <a class="igra" href="igre/#mehurici">
+        <span class="igra-slika"><img src="../assets/img/telograd/igra-mehurici.webp" width="680" height="904" loading="lazy" alt="" style="object-position:50% 100%"></span>
+        <span class="igra-tekst"><b>Мехурићи у Меховима</b>Нишани и споји три мехурића исте боје.</span>
       </a>
     </div>
   </div>
