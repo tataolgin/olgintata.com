@@ -115,6 +115,20 @@ var Igre=(function(){
     d.innerHTML=h;gde.appendChild(d);setTimeout(function(){d.remove();},1700);
   }
 
+  /* ---------- тежина аркадних игрица ---------- */
+  // „Лако” је игра каква је и била, па њен успех остаје где је и записан (P.pr, P.zv, P.naj), а свака тежа верзија има свој, у P.tz.
+  // P је запис једне игрице у pamti, а P.tez тежина изабрана у њој: 0 лако, 1 средње, 2 тешко.
+  var TEZINE=['Лако','Средње','Тешко'];
+  function uspeh(P,t){
+    if(!t)return P;
+    if(!P.tz)P.tz={};
+    var u=P.tz[t]=P.tz[t]||{};u.pr=u.pr||{};u.zv=u.zv||{};u.naj=u.naj||0;return u;
+  }
+  function izborTezine(t){ // ред од три дугмета на табли за избор нивоа; клик хвата игрица, по data-tezina
+    return '<div class="u-tezina" role="group" aria-label="Колико тешко?">'+TEZINE.map(function(ime,i){
+      return '<button type="button" data-tezina="'+i+'" aria-pressed="'+(i===(t||0))+'">'+ime+'</button>';}).join('')+'</div>';
+  }
+
   /* ---------- албум ---------- */
   function upoznao(z){if(pamti.album.indexOf(z.br)<0){pamti.album.push(z.br);sacuvaj();return true;}return false;}
   function poznat(z){return pamti.album.indexOf(z.br)>=0;}
@@ -174,6 +188,6 @@ var Igre=(function(){
     return '<div class="izbor-red" role="group" aria-label="'+esc(ime)+'"><span>'+esc(ime)+'</span><div>'+vrednosti.map(function(v){
       return '<button type="button" aria-pressed="'+(v[0]===izabrano)+'" data-v="'+v[0]+'">'+v[1]+'</button>';}).join('')+'</div></div>';
   }
-  return{pamti:pamti,sacuvaj:sacuvaj,$:$,esc:esc,promesaj:promesaj,mirno:mirno,zitelji:zitelji,zitelj:zitelj,slika:slika,opis:opis,zvuk:zvuk,zraci:zraci,
+  return{pamti:pamti,TEZINE:TEZINE,uspeh:uspeh,izborTezine:izborTezine,sacuvaj:sacuvaj,$:$,esc:esc,promesaj:promesaj,mirno:mirno,zitelji:zitelji,zitelj:zitelj,slika:slika,opis:opis,zvuk:zvuk,zraci:zraci,
     upoznao:upoznao,poznat:poznat,igre:igre,izbor:izbor,slobodno:slobodno,kreni:kreni};
 })();
