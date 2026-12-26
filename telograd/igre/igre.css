@@ -263,18 +263,35 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #c-ploca.u-meni .u-opis{display:none}
   #c-ploca.u-meni .u-nivoi{max-width:19.3rem} /* кругови остају велики као на ужој табли */
 }
-@media (min-width:700px) and (min-height:481px) and (max-height:620px){
+@media (min-width:700px) and (min-height:481px) and (max-height:640px){
   #c-ploca.u-meni .u-likovi img{width:2.8rem;height:2.8rem}
   #c-ploca.u-meni .u-tezina{margin-top:.5rem}
   #c-ploca.u-meni .u-tezina+.u-nivoi{margin-top:.5rem}
   #c-ploca.u-meni .t-dugmad{margin-top:.6rem}
 }
+/* Још нижи прозор на рачунару или положен мали таблет (висина 481–600px): ликови су лево, а тежина и нивои десно, као на положеном телефону,
+   само што остају наслов и ред о командама. Редови мреже су задати, да сваки део остане на свом месту. */
+@media (orientation:landscape) and (min-height:481px) and (max-height:600px){
+  #c-ploca.u-meni{display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:center;width:min(94vw,37rem)}
+  #c-ploca.u-meni h2{grid-column:1/-1;grid-row:1}
+  #c-ploca.u-meni .u-likovi{grid-column:1;grid-row:2/4;margin-top:0}
+  #c-ploca.u-meni .u-likovi img{width:3.2rem;height:3.2rem}
+  #c-ploca.u-meni .u-tezina{grid-column:2;grid-row:2;width:100%;margin-top:.5rem}
+  #c-ploca.u-meni .u-tezina+.u-nivoi{grid-column:2;grid-row:3;margin-top:.5rem}
+  #c-ploca.u-meni .u-nivoi{gap:.3rem;max-width:calc(var(--kol,6)*2.6rem)}
+  #c-ploca.u-meni .u-nivoi button{width:min(2.3rem,calc((100% - (var(--kol,6) - 1)*.3rem)/var(--kol,6)))}
+  #c-ploca.u-meni #c-odakle{grid-column:1/-1;grid-row:4}
+  #c-ploca.u-meni .u-komande{grid-column:1/-1;grid-row:5}
+  #c-ploca.u-meni p{margin-top:.35rem}
+  #c-ploca.u-meni .t-dugmad{grid-column:1/-1;grid-row:6;margin-top:.55rem}
+  #c-ploca.u-kraj{width:min(92vw,30rem)} /* завршна табла: шира, па наслов и дугмад стају у по један ред */
+}
 /* Избор нивоа на малом усправном телефону: нивоа је више од 24, па дугмад стоје у четири реда. Без описа игре и збијеније, да „Крени” стане без клизања. */
-@media (orientation:portrait) and (max-height:700px){
+@media (orientation:portrait) and (max-height:740px){
   #c-ploca.u-meni .u-opis{display:none}
   #c-ploca.u-meni .u-likovi{margin-top:.5rem}
 }
-@media (orientation:portrait) and (max-height:600px){
+@media (orientation:portrait) and (max-height:660px){
   #c-ploca.u-meni h2{font-size:1.2rem}
   #c-ploca.u-meni .u-likovi img{width:2.8rem;height:2.8rem}
   #c-ploca.u-meni .u-tezina{margin-top:.45rem}
@@ -282,6 +299,16 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #c-ploca.u-meni .u-nivoi{margin-top:.5rem;gap:.3rem}
   #c-ploca.u-meni p{margin-top:.35rem}
   #c-ploca.u-meni .t-dugmad{margin-top:.5rem}
+}
+/* Још нижи усправан екран (телефон са траком прегледача, око 560–600px): лик је у једном реду, сличица лево и име десно. */
+@media (orientation:portrait) and (max-height:600px){
+  #c-ploca.u-meni .u-likovi button{display:flex;align-items:center;justify-content:center;gap:.4rem;width:auto;min-width:7.2rem;padding:.3rem .8rem .3rem .4rem}
+  #c-ploca.u-meni .u-likovi img{width:2.3rem;height:2.3rem;margin:0}
+  #c-ploca.u-kraj .u-svi img{width:1.5rem;height:1.5rem} /* завршна табла: мање сличице житеља, да стане и реченица о следећој тежини */
+}
+/* Испод 560px нема реда о командама (да је један додир један корак, каже и табла пред ниво), да „Крени” стане без клизања. */
+@media (orientation:portrait) and (max-height:560px){
+  #c-ploca.u-meni .u-komande{display:none}
 }
 /* Најмањи положени телефони (екран нижи од 340px): табле су ситније и збијеније, да дугме стане без клизања. */
 @media (orientation:landscape) and (max-height:340px){
@@ -293,6 +320,26 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #c-ploca .dugme{min-height:2.4rem;font-size:1rem}
   #c-ploca .u-zitelj{width:4.6rem;height:4.6rem}
   #c-ploca.u-uvod .u-preskoci{bottom:1rem}
+}
+/* Низак положен телефон (до 365px, на пример кад прегледач покаже своју траку): на избору нивоа „Крени” стоји лево, испод ликова, а не у свом реду.
+   Тако табла са редом тежина стаје без клизања и на ниском екрану. Име нивоа остаје последњи ред, преко целе табле. */
+@media (orientation:landscape) and (max-height:365px){
+  #c-ploca.u-meni .u-likovi{grid-column:1;align-self:start;margin-top:.9rem} /* колона мора бити задата: ликови и дугме деле исто поље мреже */
+  #c-ploca.u-meni .t-dugmad{grid-column:1;grid-row:2/4;align-self:end;margin:0 0 .9rem}
+}
+/* Завршна табла на тако ниском екрану: шира и са мањим сличицама житеља, да стану у два реда и кад последњи пасус има две реченице. */
+@media (orientation:landscape) and (max-height:310px){
+  #c-ploca.u-kraj{width:min(94vw,37rem)}
+  #c-ploca.u-kraj .u-svi img{width:1.7rem;height:1.7rem}
+}
+/* Још нижи (до 300px: положен телефон са обе траке, системском и прегледачевом): кругови нивоа су мало мањи и ближи. */
+@media (orientation:landscape) and (max-height:300px){
+  #c-ploca.u-meni{padding-bottom:.5rem}
+  #c-ploca.u-meni .u-nivoi{margin-top:.25rem;gap:.25rem}
+  #c-ploca.u-meni .u-nivoi button{width:min(2rem,calc((100% - (var(--kol,6) - 1)*.25rem)/var(--kol,6)))}
+  #c-ploca.u-meni .t-dugmad{margin-bottom:.5rem}
+  #c-ploca.u-uvod{padding-bottom:.45rem} /* најдужи увод (нивои 7 и 19) је на 280px клизио за неколико тачака */
+  #c-ploca.u-uvod .t-dugmad{margin-top:.2rem}
 }
 
 /* ---------- Зидање Скела ---------- */
