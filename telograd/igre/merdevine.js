@@ -1967,17 +1967,20 @@
   }
 
   /* ---------- ток игре ---------- */
-  var radi=false,proslo=0,ost=0;
+  var radi=false,ceka=false,proslo=0,ost=0;
+  // Слика се тражи само ако већ није затражена: пауза и наставак у истој слици иначе оставе две петље које обе цртају.
+  function trazi(){if(ceka)return;ceka=true;requestAnimationFrame(okvir);}
   function okvir(t){
+    ceka=false;
     if(!radi)return;
     if(prikaz.hidden||document.hidden){pauza();return;}
     try{
       ost=Math.min(.1,ost+Math.min(.05,(t-proslo)/1000));proslo=t;
       while(ost>=KORAK&&radi){korak(KORAK);ost-=KORAK;}
       crtaj();
-    }finally{if(radi)requestAnimationFrame(okvir);} // следећа слика се тражи и кад ова не успе: једна грешка не сме да заустави целу игру
+    }finally{if(radi)trazi();} // следећа слика се тражи и кад ова не успе: једна грешка не сме да заустави целу игру
   }
-  function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;requestAnimationFrame(okvir);}
+  function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;trazi();}
   function stani2(){radi=false;T.levo=T.desno=T.gore=T.dole=false;skokTrazen=0;crtajKrst();}
 
   function crtajStanje(){
