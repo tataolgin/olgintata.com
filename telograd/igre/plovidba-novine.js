@@ -13,7 +13,7 @@ Igre.plovidbaNovine=function(A){
   var RASTE=1.2;              // 29: на колико секунди мехур стрпљења порасте за један
   var STIZE=2.6;              // 30: колико секунди гласник трчи до врха поља
   var MASU=['Мехови','Бубрићи','Адреналин','Инсулин','Памтиша','Мелатонин','Чепићи','Мајстор Такт','Метлари','Гутачи','Грелин','Ига','Капетан Кортизол','Серотонин']; // 32: ко маше са обала
-  function prviPut(){return A.krug===1&&!A.P.pr[A.N.d.id];}
+  function prviPut(){return A.krug===1&&!A.P.pr[A.N.d.id]&&!A.U.pr[A.N.d.id];}
   function savet(tekst){if(prviPut())natpis(W/2,122,tekst,2.6,1.05,'#fff');} // кратак савет уз новину која није ствар на путу
   function savet2(tekst){if(prviPut())natpis(W/2,160,tekst,2.8,1.05,'#fff');}
   function font(g,v){g.font='800 '+v+'px '+A.FONT;}

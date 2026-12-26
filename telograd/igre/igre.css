@@ -175,6 +175,9 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-meni .u-likovi{grid-row:2/4}
   .u-ploca.u-meni .u-nivoi{margin-top:.4rem;gap:.3rem;max-width:calc(var(--kol,6)*2.5rem)}
   .u-ploca.u-meni .u-nivoi button{width:min(2.2rem,calc((100% - (var(--kol,6) - 1)*.3rem)/var(--kol,6)));font-size:1rem}
+  .u-ploca.u-meni .u-tezina{grid-column:2;grid-row:2;width:100%;margin-top:.1rem} /* тежина и нивои су десно од ликова, једно испод другог */
+  .u-ploca.u-meni .u-tezina button{min-height:1.9rem;font-size:.95rem}
+  .u-ploca.u-meni .u-tezina+.u-nivoi{grid-column:2;grid-row:3}
   .u-ploca.u-meni #u-odakle{margin-top:.25rem}
   .u-ploca.u-meni .t-dugmad{grid-column:1/-1;margin-top:.55rem}
   /* на ниском екрану табла пред ниво је шира, а пасуси збијенији, да и најдужи увод стане без клизања */
@@ -184,6 +187,10 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-uvod .u-preskoci{position:absolute;right:1.1rem;bottom:1.35rem;margin:0}
 }
 @media (max-height:600px){.u-ploca.u-meni .u-opis{display:none}.u-ploca.u-meni .u-likovi{margin-top:.5rem}.u-ploca.u-meni .u-likovi img{width:3.2rem;height:3.2rem}}
+.u-tezina{display:flex;justify-content:center;gap:.4rem;max-width:18rem;margin:.7rem auto 0} /* колико тешко: лако, средње или тешко */
+.u-tezina button{flex:1 1 0;min-height:2.2rem;padding:.1rem .2rem .15rem;border:2px solid var(--nebo-jako);border-radius:99px;background:var(--papir);color:var(--noc);font:800 1rem var(--naslovi);cursor:pointer}
+.u-tezina button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
+.u-tezina+.u-nivoi{margin-top:.7rem}
 .u-nivoi{--kol:var(--kol6,6);display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0;max-width:calc(var(--kol,6)*2.9rem)}
 @media (max-height:700px){.u-nivoi{--kol:var(--kol4,6)}} /* на ниском екрану највише четири реда, да „Крени” стане */
 .u-nivoi button{position:relative;width:min(2.5rem,calc((100% - (var(--kol,6) - 1)*.4rem)/var(--kol,6)));height:auto;aspect-ratio:1/1;padding:0;border:2px solid var(--nebo-jako);border-radius:50%;background:var(--papir);color:var(--noc);font:800 1.1rem var(--naslovi);cursor:pointer}
@@ -372,7 +379,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 @keyframes nl-mahni{0%,100%{transform:none}40%{transform:translateY(-.4rem) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#nl-ploca.u-meni .u-likovi button{animation:none}}
 /* Питање заузима један ред, па на нижем екрану опис игре не стаје, а на најнижем ни опис команди (он је и у уводу нивоа). */
-@media (max-height:700px){#nl-ploca.u-meni .u-opis{display:none}}
+@media (max-height:760px){#nl-ploca.u-meni .u-opis{display:none}}
 @media (orientation:portrait) and (max-height:580px){#nl-ploca.u-meni .u-komande{display:none}}
 /* Исечак велике мапе Телограда на табли пред ниво: одакле се креће и куда се плови. На ниском екрану га нема, да дугме стане без клизања. */
 /* табла пред ниво: слика места са ког се креће и места у које се стиже; табла на крају: слика места и житељ преко њене ивице */
@@ -405,7 +412,8 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 /* Прва табла на положеном телефону: табла је шира, а име нивоа иде преко целе табле. */
 @media (orientation:landscape) and (max-height:480px){
   #nl-ploca.u-meni{width:min(94vw,37rem)}
-  #nl-ploca.u-meni .nl-izbor{grid-row:2;margin-top:.2rem}
+  #nl-ploca.u-meni h2{display:none} /* исто име већ стоји у траци на врху */
+  #nl-ploca.u-meni .nl-izbor{grid-row:2/4;margin-top:.2rem}
   #nl-ploca.u-meni .u-nivoi{width:100%} /* у мрежи табле би се иначе скупили на најмању меру, па би кругови били премали за прст */
   .u-ploca.u-meni #nl-odakle{grid-column:1/-1;margin-top:.25rem}
 }
