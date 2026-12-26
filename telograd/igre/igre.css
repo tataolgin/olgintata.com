@@ -209,6 +209,9 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-srca{display:inline-flex;gap:.22rem}
 .u-srca i{width:1.05rem;height:1.05rem;background:#ff5d73;clip-path:path("M8.4 15.6C3.2 11.4 0.6 8.6 0.6 5.3 0.6 2.9 2.4 1.2 4.6 1.2c1.5 0 2.9.8 3.8 2.1.9-1.3 2.3-2.1 3.8-2.1 2.2 0 4 1.7 4 4.1 0 3.3-2.6 6.1-7.8 10.3z")}
 .u-srca i.nema{background:rgba(255,247,230,.25)}
+/* на телефону и петоцифрени поени морају да оставе места за дугме звука */
+@media (max-width:430px){#p-merdevine .nazad{padding-right:.3rem}#u-stanje{column-gap:.5rem;font-size:.84rem}#u-stanje b{font-size:.92rem}}
+@media (max-width:374px){#p-merdevine .nazad{padding-right:0}#u-stanje{column-gap:.4rem;font-size:.72rem}#u-stanje b{font-size:.78rem}#u-stanje .u-stani{width:1.8rem;height:1.8rem}#u-stanje .u-srca{gap:.1rem}}
 .krst,.skok{align-self:center;touch-action:none !important;-webkit-tap-highlight-color:transparent}
 .krst{grid-area:krst;position:relative;width:8.8rem;height:8.8rem;margin:0 0 .8rem .9rem;border-radius:50%;background:rgba(255,247,230,.08)}
 .krst i{position:absolute;width:35%;height:35%;display:grid;place-items:center;border-radius:14px;background:rgba(255,247,230,.14);border:2px solid rgba(255,247,230,.6)}
