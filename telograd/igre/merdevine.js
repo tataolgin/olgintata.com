@@ -8,25 +8,29 @@
   var c=platno.getContext('2d');
   var W=360,H=480,KORAK=1/120;
   var TEZA=560,HOD=80,SKOK=171,PENJ=66,SRCA=3;
-  var BRZO=5,BRZE=2.1; // плава муња: колико секунди траје залет и колико пута је лик бржи
-  var GUTAC=7; // колико секунди Гутач остаје уз лика кад Трубач затруби
-  var RAMPA=[2.6,1.9]; // рампа: колико секунди је дигнута, па колико спуштена
-  var SKOKV=300,VELIK=6; // скок великог лика (цео спрат) и колико секунди траје талас раста
+  var BRZE=2.1; // плава муња: колико пута је лик бржи
+  var SKOKV=300; // скок великог лика (цео спрат)
   var ODSKOK=306; // брзина којом Гутач одбаци лика: довољно за један спрат и још мало
-  var KRH=.8; // колико секунди двопек издржи пошто лик стане на њега
   var PRVI_DEO=32; // толико нивоа има Први део; остали су у Другом
   var OPNA=ODSKOK,OPNA2=418; // Бубањ у Пумпи: опна баца један спрат, а велика опна два
   var MISIC=[1.6,.7]; // мишић: колико секунди мирује, па колико траје стезање или опуштање
-  var ISKRA=84; // колико је брза искра која низ живац путује до лифта
-  var SIJA=2.2,TAMA=1.6; // Памтишин албум: колико секунди чврсте слике светле, па колико се чека до следећег пута
+  // Колико је тешко: „Лако” је игра каква је и била, а „Средње” и „Тешко” имају своје бројеве.
+  // prepreke: колико пута су брже; cesto: колико пута је краћа пауза између две (преко оног што треба за скок, види cesce); naprave: колико пута су бржи лифтови, чамци и траке;
+  // а у секундама: zastita после поготка, krh (колико двопек издржи), sija и tama (Памтишин албум: колико чврсте слике светле, па колико се чека),
+  // zalet, gutac и rast (колико трају муња, Гутач уз лика и талас раста), rampa (дигнута, па спуштена). klima (колико зуб издржи под ликом) и strp (колико се чека на клацкалици). iskra и trka су брзине искре низ живац и гласника у трци.
+  var MERE=[
+    {prepreke:1,cesto:1,naprave:1,zastita:3.2,krh:.8,sija:2.2,tama:1.6,zalet:5,gutac:7,rast:6,rampa:[2.6,1.9],iskra:84,trka:1,klima:.9,strp:1.5},
+    {prepreke:1.18,cesto:1.6,naprave:1.13,zastita:2.7,krh:.73,sija:1.5,tama:2.6,zalet:4.2,gutac:6,rast:5,rampa:[2.3,2.2],iskra:93,trka:1.12,klima:1.1,strp:2},
+    {prepreke:1.38,cesto:2.5,naprave:1.27,zastita:2.2,krh:.66,sija:1,tama:3.6,zalet:3.5,gutac:5,rast:4,rampa:[2,2.5],iskra:102,trka:1.24,klima:1.3,strp:2.5}];
   var JAMA=34; // колико је дубока јама кроз коју иде Гутач
-  var KLIMA=.9; // Млечни зуби: колико секунди зуб издржи под ликом пре него што испадне
-  var STRP=1.5,KDUG=62,KVIS=36,TEG=11; // Клацкалица: колико се чека на доњем крају, пола дужине даске, висина стуба и величина тега
+  var KDUG=62,KVIS=36,TEG=11; // Клацкалица: пола дужине даске, висина стуба и величина тега
   var OKRET=.9; // Атеље наопачке: колико траје окретање слике
   var LAKA=330,SKAKAC=186; // велике перле падају спорије и одскоче увек исто, до изнад главе
   var LIK={plavka:{ime:'Плавка',stigao:'Плавка је стигла',ostao:'Плавка је остала'},mracko:{ime:'Мрачко',stigao:'Мрачко је стигао',ostao:'Мрачко је остао'}};
   if(!LIK[P.lik])P.lik='plavka';
   P.pr=P.pr||{};P.zv=P.zv||{}; // по имену нивоа: пређен, и пређен са свим звездицама
+  if(P.tz&&typeof P.tz!=='object')P.tz={};
+  if(!MERE[P.tez])P.tez=0; // изабрана тежина; свака има свој успех, а успех уз „Лако” је онај који је записан и пре њих
 
   /* ---------- нивои ---------- */
   // podovi: [лево, десно, висина горње ивице]. merdevine: [x, горе, доле]. zvezde: [x, y].
@@ -405,11 +409,11 @@
     // zubi: [лево, десно, под, докле нарасте стални зуб, 1 ако нарасте до спрата изнад и затвори рупу у њему]
     ,{id:'zubi',ime:'Млечни зуби',telo:'зуби, у устима',zitelj:'Зидари',
      uvod:['Млечних зуба има двадесет. Отприлике између шесте и дванаесте године испадну, а на њихово место изађу стални.','Стани на млечни зуб: заклимаће се и испасти, а стални ће нарасти испод тебе и подићи те! Успут прескочи коцке шећера.'],
-     podovi:[[0,360,452],[0,288,380],[332,360,380],[0,24,308],[68,360,308],[0,286,236],[0,18,164],[62,196,164],[240,360,164],[100,296,96]],
+     podovi:[[0,360,452],[0,288,380],[332,360,380],[0,24,308],[68,360,308],[0,258,236],[0,18,164],[62,196,164],[240,360,164],[100,296,96]],
      merdevine:[],
-     zubi:[[118,152,452,426],[288,332,452,380,1],[176,210,380,354],[24,68,380,308,1],[180,214,308,282],[304,340,308,256],[18,62,236,164,1],[196,240,236,164,1],[296,340,164,96,1]],
+     zubi:[[118,152,452,426],[288,332,452,380,1],[176,210,380,354],[24,68,380,308,1],[180,214,308,282],[276,312,308,256],[18,62,236,164,1],[196,240,236,164,1],[296,340,164,96,1]],
      start:[30,452],cilj:[130,96],
-     zvezde:[[80,438],[135,372],[230,438],[310,340],[193,300],[110,366],[46,268],[110,294],[197,228],[322,196],[240,222],[120,222],[90,150],[218,124],[270,150],[318,56],[200,82]],
+     zvezde:[[80,438],[135,372],[230,438],[310,340],[193,300],[110,366],[46,268],[110,294],[197,228],[294,196],[240,222],[120,222],[90,150],[218,124],[270,150],[318,56],[200,82]],
      izvori:[{x:352,y:308,smer:-1,vrsta:['secer'],otvor:true,prvi:7,svakih:[8.5,10.5],brz:[42,52]},{x:8,y:164,smer:1,vrsta:['secer'],otvor:true,prvi:5,svakih:[8.5,10.5],brz:[42,52]}]}
     // klackalice: [место стуба, под, који крај је доле док на дасци нема никога: -1 леви, 1 десни]
     ,{id:'klackalica',ime:'Клацкалица',telo:'мозак',zitelj:'Серотонин',
@@ -432,6 +436,29 @@
      zvezde:[[180,438],[100,438],[20,366],[120,366],[230,366],[200,294],[340,280],[90,294],[60,222],[150,222],[280,222],[140,150],[220,150],[85,136]],
      izvori:[{x:150,y:164,smer:-1,vrsta:['mrva'],otvor:true,prvi:3,svakih:[7,9],brz:[42,52]},{x:210,y:164,smer:1,vrsta:['mrva'],otvor:true,prvi:7,svakih:[7,9],brz:[42,52]}]}
   ];
+  // Нивои у којима брже није исто што и теже: памћење, ред, светло, мостови и скокови. По имену нивоа, прво за „Средње”, па за „Тешко”.
+  // Шта овде пише, стаје на место истог поља у нивоу; jos су додатни извори препрека.
+  var SVOJE={
+    ipsilon:[{ipsilonke:[[150,452],[40,380],[320,308],[160,308],[40,236],[200,236],[130,164]]},{ipsilonke:[[150,452],[40,380],[160,308],[40,236],[320,164]]}],
+    leptir:[{vatra:[4.8,1,3.9]},{vatra:[4,1,4.4]}],
+    kicma:[{setaci:[[180,236,'iskra',32,150,212],[190,96,'iskra',36,130,222]]},{setaci:[[180,236,'iskra',38,150,212],[190,96,'iskra',44,130,222],[180,452,'iskra',34,136,222]]}],
+    tiha:[{jos:[{x:8,y:236,smer:1,vrsta:['trun'],otvor:true,prvi:4,svakih:[5,6.4],brz:[52,62]}]},
+      {jos:[{x:8,y:236,smer:1,vrsta:['trun'],otvor:true,prvi:3,svakih:[4.4,5.8],brz:[52,62]},{x:8,y:380,smer:1,vrsta:['trun'],otvor:true,prvi:5,svakih:[4.4,5.8],brz:[52,62]}]}],
+    jahanje:[{jos:[{x:8,y:100,smer:1,vrsta:['uljez'],otvor:true,prvi:4,svakih:[8,10],brz:[42,52]}]},
+      {jos:[{x:8,y:100,smer:1,vrsta:['uljez'],otvor:true,prvi:4,svakih:[7,9],brz:[42,52]}],setaci:[[200,452,'uljez',30,120,280]]}],
+    peron:[{mrak:[6.6,.5,1.6]},{mrak:[7.6,.5,1.4]}],
+    zvonca:[{red:[0,1,2,1,0]},{red:[0,1,2,1,0,2]}],
+    stanica:[{doba:[4.8,1.5]},{doba:[4.1,1.3]}],
+    zagrljaj:[{podovi:[[0,360,452],[0,360,380],[0,160,308],[194,360,308],[0,360,236],[0,180,164],[214,360,164],[0,360,96]]},
+      {podovi:[[0,360,452],[0,180,380],[214,360,380],[0,160,308],[194,360,308],[0,150,236],[184,360,236],[0,180,164],[214,360,164],[0,360,96]]}],
+    siska:[{lampa:[1.9,.7,1.7]},{lampa:[1.6,.65,1.9]}],
+    trake:[{smene:[3.8,1]},{smene:[3.2,.9]}],
+    album:[{album:[[380,60,300,7,2,1],[308,60,300,7,3,-1],[236,60,300,7,3,1],[164,60,300,7,3,-1]]},{album:[[380,60,300,7,3,1],[308,60,300,7,3,-1],[236,60,300,7,3,1],[164,60,300,7,3,-1]]}],
+    klackalica:[{setaci:[[120,452,'iskra',28,80,196],[150,236,'iskra',28,70,190],[250,96,'iskra',28,172,290]]},
+      {setaci:[[120,452,'iskra',28,80,200],[180,380,'iskra',28,130,184],[210,308,'iskra',28,190,310],[150,236,'iskra',28,60,192],[250,96,'iskra',28,164,290]]}],
+    naopacke:[{podovi:[[0,360,452],[0,128,364],[168,360,364],[0,98,276],[138,224,276],[264,360,276],[0,360,188]],sociva:[[104,452],[250,364],[70,364],[298,276]]},
+      {podovi:[[0,360,452],[0,126,364],[170,360,364],[0,97,276],[140,222,276],[266,360,276],[0,360,188]],sociva:[[104,452],[230,452],[250,364],[70,364],[181,276],[300,276]]}]
+  };
   var BOJE3=[['#f2b400','#7a5200'],['#3f7ae0','#12306e'],['#e0455a','#6d1320'],['#b9b4a8','#5a564c']]; // кључеви и врата
   var CB3=[['#e8576a','#7a1626','Црвена!'],['#58b56a','#1d5a2b','Зелена!'],['#4f86de','#17336e','Плава!']]; // мостови и дугмад у Атељеу
   var CEVB=['#f2b400','#2d63c8','#c8283c','#2f9644','#7a3db8','#e8681a']; // цеви у Главној пошти
@@ -440,9 +467,10 @@
   /* ---------- стање игре ---------- */
   var faza='meni';            // meni, uvod, igra, pauza, vrh, kraj
   var nivo=0,krug=1,poeni=0,poeniNaPocetku=0,srca=SRCA,skupljeno=0;
-  var odNivoa=0; // ниво од ког се креће: први који још није пређен
-  while(odNivoa<NIVOI.length-1&&P.pr[NIVOI[odNivoa].id])odNivoa++;
-  if(P.pr[NIVOI[odNivoa].id])odNivoa=0;
+  function uspeh(){return Igre.uspeh(P,P.tez);} // пређени нивои (pr), нивои са свим звездицама (zv) и најбољи резултат (naj) за изабрану тежину
+  function prviNepredjen(od,kraj){var pr=uspeh().pr;for(var i=od;i<kraj;i++)if(!pr[NIVOI[i].id])return i;return od;}
+  var odNivoa=prviNepredjen(0,NIVOI.length); // ниво од ког се креће: први који још није пређен
+  var birano=false; // да ли је играч сам изабрао ниво
   var N=null,I=null;          // текући ниво и играч
   var raz=1,pozadina=null,slike={},mrak=null;
   var T={levo:false,desno:false,gore:false,dole:false},skokTrazen=0;
@@ -457,12 +485,13 @@
     return null;
   }
   function ucitaj(i){
-    var d=NIVOI[i];
-    N={d:d,t:0,prepreke:[],cestice:[],natpisi:[],
+    var d=NIVOI[i],sv=P.tez&&SVOJE[d.id],m=MERE[P.tez],pd=d;
+    if(P.tez){d={};for(var pa in pd)d[pa]=pd[pa];if(sv){sv=sv[P.tez-1];for(pa in sv)d[pa]=sv[pa];if(d.jos)d.izvori=d.izvori.concat(d.jos);}d.setaci=(d.setaci||[]).concat(josSetaca(d,P.tez));}
+    N={d:d,mera:m,t:0,prepreke:[],cestice:[],natpisi:[],
       podovi:d.podovi.map(function(p){return typeof p[3]==='string'&&p[3].charAt(0)==='b'?{x1:p[0],x2:p[1],y:p[2],boja:+p[3].charAt(1),ima:+p[3].charAt(1)===d.boja0}:p[3]==='krh'?{x1:p[0],x2:p[1],y:p[2],krh:true,ima:true,puca:0,nema:0}:p[3]?{x1:p[0],x2:p[1],y:p[2],kad:p[3],ima:p[3]==='dan'}:{x1:p[0],x2:p[1],y:p[2]};}),
       merdevine:d.merdevine.map(function(m){return{x:m[0],y1:m[1],y2:m[2],nema:!!d.gradja};}), // у нивоу са грађом мердевине тек треба склопити
       zvezde:d.zvezde.map(function(z,j){return{x:z[0],y:z[1],ima:true,f:j*1.7};}),
-      izvori:d.izvori.map(function(z){var k={};for(var a in z)k[a]=z[a];k.ceka=z.prvi;k.mah=0;k.br=0;return k;})};
+      izvori:d.izvori.map(function(z){var k={};for(var a in z)k[a]=z[a];k.ceka=m.cesto===1?z.prvi:z.prvi/1.4;k.mah=0;k.br=0;return k;})};
     // Памтишин албум: од сваког реда неке слике су само нацртане. Оне иду на крај списка подова, да лик на споју две слике стане на чврсту.
     N.album=(d.album||[]).map(function(a,j){var n=a[3],s=(a[2]-a[1])/n,l=samoSlike(n,a[4]),r={y:a[0],x1:a[1],x2:a[2],ulaz:a[5],pl:[],sija:0,ceka:.3,naucen:false};
       for(var q=0;q<n;q++)r.pl.push({x1:a[1]+q*s,x2:a[1]+(q+1)*s,y:a[0],ima:true,album:true,lazna:l.indexOf(q)>=0,slika:(q+j*3)%8,pala:0});
@@ -482,7 +511,7 @@
     for(var pr=0;pr<N.podovi.length;pr++)N.podovi.forEach(function(f){N.podovi.forEach(function(q){
       if(q!==f&&q.y===f.y&&q.x1<=f.rx2+.5&&q.x2>=f.rx1-.5){f.rx1=Math.min(f.rx1,q.rx1);f.rx2=Math.max(f.rx2,q.rx2);}});});
     (d.liftovi||[]).forEach(function(k,j){N.podovi.push({x1:k[0],x2:k[1],y:k[2],lift:true,camac:true,yD:k[2],yG:k[3],brz:40,smer:-1,ceka:1.6+j*.5,dx:0,dy:0});});
-    (d.trake||[]).forEach(function(k){N.podovi.forEach(function(f){if(f.y===k[0]&&f.x1===k[1])f.traka=k[2];});});
+    (d.trake||[]).forEach(function(k){N.podovi.forEach(function(f){if(f.y===k[0]&&f.x1===k[1])f.traka=k[2]*m.naprave;});});
     (d.camci||[]).forEach(function(k){
       var od=131,dok=229,x=k[3]?dok-k[1]:od;
       N.podovi.push({x1:x,x2:x+k[1],y:k[0],camac:true,od:od,dok:dok,brz:k[2],smer:k[3]?-1:1,ceka:1.2,dx:0});});
@@ -515,7 +544,7 @@
     N.ko=0;N.zastoj=0;N.par=null;N.uhvaceno=0;I.velik=0;I.raz=1;
     // Трка: три Сита гласника иду истим путем, сваки својом брзином (ход, пењање, величина, боја)
     N.ced=d.cedulje?{nosi:false,predato:0}:null;
-    N.trkaci=(d.trka?[[18,60,48,10,'#f2994a'],[36,50,40,8.2,'#6fcf97'],[54,40,32,6.6,'#56ccf2']]:[]).map(function(k,j){return{x:k[0],y:d.start[1],hod:k[1],penj:k[2],r:k[3],boja:k[4],st:'tlo',m:null,stigao:0,smer:1,korak:j*2};});N.stiglo=0;
+    N.trkaci=(d.trka?[[18,60,48,10,'#f2994a'],[36,50,40,8.2,'#6fcf97'],[54,40,32,6.6,'#56ccf2']]:[]).map(function(k,j){return{x:k[0],y:d.start[1],hod:k[1]*m.trka,penj:k[2]*m.trka,r:k[3],boja:k[4],st:'tlo',m:null,stigao:0,smer:1,korak:j*2};});N.stiglo=0;
     N.munje=(d.munje||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});I.brzo=0;
     N.gradja=(d.gradja||[]).map(function(k){return{x:k[0],y:k[1],ima:true};});N.nosi=false;
     N.trube=(d.trube||[]).map(function(k){return{x:k[0],y:k[1],ceka:0};});I.gutac=0;
@@ -530,6 +559,30 @@
       N.par.pod=podNa(N.par.x,N.par.y);}
     skupljeno=0;pozadina=null;
     [d.zitelj,d.izvorZitelj].forEach(function(ime){if(ime)slikaZitelja(ime);});
+  }
+  // Теже верзије имају и препреке које шетају тамо-амо: Средње највише једну, Тешко највише три.
+  // Свака шета по најдужем делу реда на ком нема мердевина, дугмади ни справа, а почетак и циљ остају слободни.
+  function josSetaca(d,t){
+    if(d.hvataj||d.tiho||d.bezSetaca||!d.izvori.length&&!d.roj)return [];
+    var v=d.izvori.length?d.izvori[0].vrsta[0]:'iskra',o=[],smeta=[];if(v==='skakac')v='perla';
+    d.merdevine.forEach(function(m){smeta.push([m[0]-16,m[0]+16,m[1]],[m[0]-16,m[0]+16,m[2]]);});
+    ['dugmad','zvona','ploce','lampe','opne','odskok','trube','ipsilonke','talasi','munje','vrata','rampe','kljucevi','gradja','kapi'].forEach(function(k){(d[k]||[]).forEach(function(q){
+      if(k==='opne'||k==='odskok')smeta.push([q[0]-12,q[1]+12,q[2]]);else smeta.push([q[0]-18,q[0]+18,q[1]]);});});
+    (d.cevi||[]).forEach(function(q){smeta.push([q[0]-20,q[0]+20,q[1]],[q[2]-20,q[2]+20,q[3]]);});
+    (d.zivci||[]).forEach(function(q){smeta.push([q.dugme[0]-20,q.dugme[0]+20,q.dugme[1]],[q.lift[0]-10,q.lift[1]+10,q.lift[2]],[q.lift[0]-10,q.lift[1]+10,q.lift[3]]);});
+    (d.zubi||[]).concat(d.misici||[],d.liftovi||[]).forEach(function(q){smeta.push([q[0]-10,q[1]+10,q[2]],[q[0]-10,q[1]+10,q[3]]);});
+    (d.setaci||[]).forEach(function(q){smeta.push([q[4]-20,q[5]+20,q[1]]);});
+    d.izvori.forEach(function(q){smeta.push([q.x-46,q.x+46,q.y]);});
+    (d.trake||[]).forEach(function(q){smeta.push([0,W,q[0]]);});
+    if(d.cedulje)[d.cedulje.uzmi,d.cedulje.predaj].forEach(function(q){smeta.push([q[0]-24,q[0]+24,q[1]]);});
+    [d.start,d.start2,d.cilj].forEach(function(q,i){if(q)smeta.push([q[0]-(i<2?80:40),q[0]+(i<2?80:40),q[1]]);});
+    d.podovi.forEach(function(f){
+      if(f[3]!==undefined)return;
+      var x=f[0]+12,kraj=f[1]-12,s=smeta.filter(function(q){return Math.abs(q[2]-f[2])<2&&q[1]>f[0]&&q[0]<f[1];}).sort(function(a,b){return a[0]-b[0];}),naj=[0,0];
+      s.concat([[kraj,kraj]]).forEach(function(q){if(q[0]-x>naj[1]-naj[0])naj=[x,Math.min(q[0],kraj)];x=Math.max(x,q[1]);});
+      if(naj[1]-naj[0]>=64)o.push([naj[1]-naj[0],f[2],naj]);});
+    o.sort(function(a,b){return b[0]-a[0]||a[1]-b[1];});
+    return o.slice(0,t===1?1:3).map(function(q,j){var a=q[2][0],b=Math.min(q[2][1],a+130);return[(a+b)/2,q[1],v,28,a,b];});
   }
   function samoSlike(n,k){ // које слике у реду су само нацртане: никад две једна до друге, јер скок прелази једну
     var o;do{o=[];for(var i=0;i<n;i++)if(o[o.length-1]!==i-1&&Math.random()<k/n+.15)o.push(i);}while(o.length!==k);
@@ -550,9 +603,13 @@
   }
 
   /* ---------- један корак игре ---------- */
-  function brzina(){return 1+(krug-1)*.14;}
+  // Сваки круг је мало бржи од претходног. На тежим верзијама мање, јер је у њима све већ брже, а скок остаје исти.
+  function brzina(){return P.tez?1+Math.min(krug-1,3)*.06:1+(krug-1)*.14;}
+  // Краћа пауза између препрека, али никад краћа од dno секунди: толико треба да се једна прескочи и дочека следећа.
+  function cesce(t,dno){var c=N.mera.cesto;return c===1?t:dno+(t-dno)/c;}
+  function brzinaNaprava(){return brzina()*N.mera.naprave;}
   function novaPrepreka(z){
-    var v=z.vrsta[z.br++%z.vrsta.length],r=v==='kamen'?izmedju(6.6,8.2):v==='skakac'?7.4:6.2,b=izmedju(z.brz[0],z.brz[1])*brzina();
+    var v=z.vrsta[z.br++%z.vrsta.length],r=v==='kamen'?izmedju(6.6,8.2):v==='skakac'?7.4:6.2,b=izmedju(z.brz[0],z.brz[1])*brzina()*N.mera.prepreke;
     var o=[];for(var i=0;i<8;i++)o.push(izmedju(.84,1.08));
     var h={vrsta:v,x:z.x,y:z.y-r,r:r,brz:b,smer:z.smer,vy:0,pod:podNa(z.x,z.y),ugao:0,oblik:o,preskocen:false,boja:BOJE[Math.floor(Math.random()*7)],udar:1};
     if(z.otvor)h.raste=0;
@@ -625,7 +682,7 @@
     var r=N.d.roj,i;
     N.roj.ceka-=dt;
     if(N.roj.ceka<=0){
-      N.roj.ceka=izmedju(r.svakih[0],r.svakih[1])/brzina();
+      N.roj.ceka=cesce(izmedju(r.svakih[0],r.svakih[1])/brzina(),1.1);
       var mojPod=I.pod||I.saPoda,y=mojPod&&r.sine.indexOf(mojPod.y)>=0&&Math.random()<.55?mojPod.y:r.sine[Math.floor(Math.random()*r.sine.length)];
       if(!N.najave.some(function(n){return n.y===y;})){
         N.najave.push({y:y,smer:Math.random()<.5?1:-1,t:1.15,jos:Math.random()<.3+krug*.08?2:1,razmak:0});
@@ -636,7 +693,7 @@
       if(n.t<=0){
         n.razmak-=dt;
         if(n.razmak<=0){
-          N.prepreke.push({vrsta:'iskra',plav:r.plav,juri:true,x:n.smer>0?-8:W+8,y:n.y-7.5,r:6,brz:r.brz*brzina(),smer:n.smer,pod:podNa(180,n.y),ugao:0,preskocen:false,udar:1});
+          N.prepreke.push({vrsta:'iskra',plav:r.plav,juri:true,x:n.smer>0?-8:W+8,y:n.y-7.5,r:6,brz:r.brz*brzina()*N.mera.prepreke,smer:n.smer,pod:podNa(180,n.y),ugao:0,preskocen:false,udar:1});
           n.jos--;n.razmak=.44;}
         if(n.jos<=0)N.najave.splice(i,1);
       }
@@ -727,7 +784,7 @@
     if(skokTrazen>0)skokTrazen-=dt;
   }
   function pogodak(){
-    srca--;I.osam=1.15;I.neranjiv=3.2;I.vx=0;I.vg=0;Igre.zvuk('jao');crtajStanje();
+    srca--;I.osam=1.15;I.neranjiv=N.mera.zastita;I.vx=0;I.vg=0;Igre.zvuk('jao');crtajStanje();
     for(var i=0;i<6;i++)N.cestice.push({x:I.x,y:I.y-30,vx:izmedju(-50,50),vy:izmedju(-90,-30),t:0,zivi:.7,vrsta:'zv'});
   }
   function dodaj(koliko,x,y){poeni+=koliko;N.natpisi.push({x:x,y:y,t:0,tekst:'+'+koliko});crtajStanje();}
@@ -758,15 +815,15 @@
   // Шишарка-кула: 0 лампа је угашена, 1 трепери (упалиће се), 2 светли.
   function lampa(l){var d=N.d.lampa,t=(N.t+l.f)%(d[0]+d[1]+d[2]);return t<d[0]?0:t<d[0]+d[1]?1:2;}
   // Ваздушна капија: ветар дува час на једну, час на другу страну (удах, па издах).
-  function vetar(){return N.d.vetar?N.d.vetar*Math.sin(N.t*Math.PI*2/9.5):0;}
+  function vetar(){return N.d.vetar?N.d.vetar*N.mera.naprave*Math.sin(N.t*Math.PI*2/9.5):0;}
   /* ---------- справе Другог дела ---------- */
   var PAD=2.9; // колико траје пад гомиле и уљеза
   // Плоча која се креће горе-доле и носи лика. Кад крене навише кроз под на ком лик стоји, понесе и њега.
   function korakPloce(f,dt){
     var y=f.y;
-    if(f.jast)y+=f.brz*brzina()*dt;
+    if(f.jast)y+=f.brz*brzinaNaprava()*dt;
     else if(f.misic){
-      var p=2*(MISIC[0]+MISIC[1]),u=(N.t*brzina()/p+f.faza)%1*p,k;
+      var p=2*(MISIC[0]+MISIC[1]),u=(N.t*brzinaNaprava()/p+f.faza)%1*p,k;
       if(u<MISIC[0])k=0;else if(u<MISIC[0]+MISIC[1])k=(u-MISIC[0])/MISIC[1];else if(u<p-MISIC[1])k=1;else k=(p-u)/MISIC[1];
       f.k=k*k*(3-2*k);f.trza=u<MISIC[0]&&u>MISIC[0]-.4;y=f.yD-(f.yD-f.yG)*f.k;
     }else if(f.radi==='trza'){f.ceka-=dt;if(f.ceka<=0)f.radi='gore';}
@@ -794,7 +851,7 @@
     N.zivci.forEach(function(z){
       var l=z.lift,tu=I.stanje==='tlo'&&!I.slavi&&I.osam<=0;
       if(tu&&z.s<0&&l.radi==='dole'&&Math.abs(I.y-z.y)<1&&Math.abs(I.x-z.x)<9){z.s=0;Igre.zvuk('iskra');N.natpisi.push({x:z.x,y:z.y-52,t:0,tekst:'Искра!'});}
-      if(z.s>=0){z.s+=ISKRA*dt;
+      if(z.s>=0){z.s+=N.mera.iskra*dt;
         if(z.s>=z.ceo){z.s=-1;l.radi='trza';l.ceka=.4;Igre.zvuk('budi');
           for(var i=0;i<6;i++)N.cestice.push({x:(l.x1+l.x2)/2,y:l.y-4,vx:izmedju(-55,55),vy:izmedju(-80,-10),t:0,zivi:.5,vrsta:'zv'});}}
       else if(tu&&l.radi==='dole'&&!(N.savetT>0)&&Math.abs(I.y-l.y)<1&&I.x>l.x1+8&&I.x<l.x2-8){N.savetT=3;N.natpisi.push({x:stegni((l.x1+l.x2)/2,60,W-60),y:l.y-56,t:0,tekst:'Треба искра!'});}
@@ -804,7 +861,7 @@
   function korakBubnja(dt){
     N.opne.forEach(function(o){o.t+=dt;});
     if(I.slavi)return;
-    N.bub-=dt*brzina();
+    N.bub-=dt*brzinaNaprava();
     if(N.bub>0)return;
     N.bub+=N.d.bubanj;Igre.zvuk('bubanj');
     N.opne.forEach(function(o){
@@ -821,7 +878,7 @@
     N.album.forEach(function(r){
       r.pl.forEach(function(f){if(f.pala>0&&f.pala<1)f.pala=Math.min(1,f.pala+dt*1.8);});
       if(r.naucen)return;
-      if(r.sija>0){r.sija-=dt;if(r.sija<=0){r.sija=0;r.ceka=TAMA;}}
+      if(r.sija>0){r.sija-=dt;if(r.sija<=0){r.sija=0;r.ceka=N.mera.tama;}}
       if(I.stanje!=='tlo'||I.slavi||Math.abs(I.y-r.y)>1)return;
       var f=I.pod;
       if(f.album){
@@ -829,7 +886,7 @@
         f.ima=false;f.pala=.01;I.stanje='vazduh';I.vy=0;I.vx=0;I.vg=0;I.saPoda=null;I.pod=null;I.uVazduhu=0;
         Igre.zvuk('krc');N.natpisi.push({x:stegni(I.x,46,W-46),y:I.y-60,t:0,tekst:'Само слика!'});
       }else if(r.ulaz<0?I.x<r.x1:I.x>r.x2){
-        if(!r.sija){r.ceka-=dt;if(r.ceka<=0){r.sija=SIJA/brzina();Igre.zvuk('budi');}}
+        if(!r.sija){r.ceka-=dt;if(r.ceka<=0){r.sija=N.mera.sija/brzina();Igre.zvuk('budi');}}
       }else{
         r.naucen=true;r.sija=0;Igre.zvuk('par');dodaj(100,I.x,I.y-46);
         r.pl.forEach(function(q){q.ima=true;q.lazna=false;q.pala=0;for(var i=0;i<2;i++)N.cestice.push({x:izmedju(q.x1,q.x2),y:q.y,vx:izmedju(-30,30),vy:izmedju(-80,-30),t:0,zivi:.6,vrsta:'zv'});});
@@ -883,7 +940,7 @@
         if(!z.trese)return;
         if(!z.klima||Math.floor(z.klima*3)!==Math.floor((z.klima+dt)*3))Igre.zvuk('krc');
         z.klima+=dt;
-        if(z.klima<KLIMA)return;
+        if(z.klima<N.mera.klima)return;
         z.st='raste';z.trese=false;p.ima=true;p.y=p.yPre=z.yD;I.pod=p;Igre.zvuk('hop');dodaj(50,I.x,I.y-46);
         N.ispali.push({x:(z.x1+z.x2)/2,y:z.yD,w:z.x2-z.x1,vx:(z.x1+z.x2)/2<W/2?46:-46,vy:-150,t:0});
         N.natpisi.push({x:stegni(I.x,46,W-46),y:I.y-62,t:0,tekst:'Испао!'});
@@ -908,7 +965,7 @@
     if(t.st==='visi'){
       var ceka=na&&f.dole*(I.x-f.px)>KDUG*.45&&Math.abs(f.u-mir)<.05&&!I.slavi&&I.osam<=0;
       if(ceka&&!I.ide)f.strp+=dt;else if(!(I.stanje==='vazduh'&&I.saPoda===f))f.strp=Math.max(0,f.strp-dt*2);
-      if(f.strp>=STRP){f.strp=0;t.st='pada';t.vy=0;Igre.zvuk('krc');N.natpisi.push({x:stegni(I.x,60,W-60),y:I.y-58,t:0,tekst:'Стрпљење!'});}
+      if(f.strp>=N.mera.strp){f.strp=0;t.st='pada';t.vy=0;Igre.zvuk('krc');N.natpisi.push({x:stegni(I.x,60,W-60),y:I.y-58,t:0,tekst:'Стрпљење!'});}
     }else if(t.st==='pada'){
       t.vy+=TEZA*dt;t.y+=t.vy*dt;
       if(t.y>=daska(f,t.x)-TEG){t.st='lezi';t.t=0;Igre.zvuk('tup');prasina(t.x,daska(f,t.x),5);}
@@ -919,7 +976,7 @@
     // тежина са обе стране стуба; празна даска се полако врати на своје место
     m=na?mir*.3-(I.x-f.px)/KDUG:mir*.8;
     if(t.st==='lezi')m+=f.dole*2.2;
-    f.v+=(stegni(m*1.25,-1.9,1.9)-f.v)*Math.min(1,dt*9);
+    f.v+=(stegni(m*1.25*N.mera.naprave,-1.9,1.9)-f.v)*Math.min(1,dt*9);
     var u=stegni(f.u+f.v*dt,-1,1);
     if(Math.abs(u)===1){if(Math.abs(f.u)<1&&Math.abs(f.v)>.5){if(na||Math.abs(I.x-f.px)<120)Igre.zvuk('tup');}f.v=0;}
     f.u=u;
@@ -978,7 +1035,7 @@
       if(kf.puca>0||(I.pod===kf&&I.stanje==='tlo')){
         if(!kf.puca)Igre.zvuk('krc');
         kf.puca+=dt*brzina();
-        if(kf.puca>=KRH){kf.ima=false;kf.nema=3.4;Igre.zvuk('tup');
+        if(kf.puca>=N.mera.krh){kf.ima=false;kf.nema=3.4;Igre.zvuk('tup');
           for(var km=0;km<7;km++)N.cestice.push({x:izmedju(kf.x1+3,kf.x2-3),y:kf.y+4,vx:izmedju(-24,24),vy:izmedju(-40,10),t:0,zivi:.6,vrsta:'mr'});}}
     }
     if(I.stanje==='tlo'&&I.pod&&I.pod.krh&&!I.pod.ima){I.stanje='vazduh';I.vy=0;I.saPoda=null;I.pod=null;I.uVazduhu=0;}
@@ -986,13 +1043,13 @@
     if(!I.slavi&&!N.pad)N.izvori.forEach(function(z){
       if(z.red!==undefined&&!N.album[z.red].naucen)return;
       z.ceka-=w*tm;if(z.mah>0)z.mah-=w*2.2;
-      if(z.ceka<=0){novaPrepreka(z);z.ceka=izmedju(z.svakih[0],z.svakih[1])/brzina();}
+      if(z.ceka<=0){novaPrepreka(z);z.ceka=cesce(izmedju(z.svakih[0],z.svakih[1])/brzina(),1.1);}
     });
     for(var b=0;b<N.podovi.length;b++){var f=N.podovi[b];if(!f.camac)continue;
       f.dx=0;f.yPre=f.y;
       if(f.lift){ // балончић иде горе-доле између два пода и на оба краја мало сачека
         if(f.ceka>0){f.ceka-=dt;continue;}
-        var dy=f.smer*f.brz*brzina()*dt;
+        var dy=f.smer*f.brz*brzinaNaprava()*dt;
         if(f.y+dy<=f.yG){dy=f.yG-f.y;f.smer=1;f.ceka=1.25;}else if(f.y+dy>=f.yD){dy=f.yD-f.y;f.smer=-1;f.ceka=1.25;}
         f.y+=dy;if(I.pod===f)I.y=f.y;
         continue;}
@@ -1000,7 +1057,7 @@
       if(f.klac){korakKlackalice(f,dt);continue;}
       if(f.zub)continue;
       if(f.ceka>0){f.ceka-=dt;continue;}
-      f.dx=f.smer*f.brz*brzina()*dt;
+      f.dx=f.smer*f.brz*brzinaNaprava()*dt;
       if(f.x2+f.dx>=f.dok){f.dx=f.dok-f.x2;f.smer=-1;f.ceka=.9;}else if(f.x1+f.dx<=f.od){f.dx=f.od-f.x1;f.smer=1;f.ceka=.9;}
       f.x1+=f.dx;f.x2+=f.dx;
       if(I.pod===f)I.x+=f.dx;}
@@ -1020,7 +1077,7 @@
         if(pog||kp.y>=kp.yD-4){
           for(var kc=0;kc<5;kc++)N.cestice.push({x:kp.x,y:pog?kp.y:kp.yD-2,vx:izmedju(-34,34),vy:izmedju(-62,-18),t:0,zivi:.4,vrsta:'kp'});
           if(Math.abs(kp.x-I.x)<110&&Math.abs(kp.yD-I.y)<80)Igre.zvuk('kap');
-          kp.stanje='ceka';kp.t=kp.per-1.5;
+          kp.stanje='ceka';kp.t=cesce(kp.per,1.6)-1.5;
           if(pog)pogodak();}}
     }
     // Надбубрежне куле: ко стане на своју плочу, отвори другоме врата и преда му ред
@@ -1057,7 +1114,7 @@
     if(I.brzo>0)I.brzo-=dt;
     for(var mu=0;mu<N.munje.length;mu++){var mj=N.munje[mu];
       if(mj.ceka>0){mj.ceka-=dt;continue;}
-      if(!I.slavi&&Math.abs(mj.x-I.x)<13&&Math.abs(mj.y-20-(I.y-18))<24){mj.ceka=BRZO+2;I.brzo=BRZO;Igre.zvuk('uzbuna');N.natpisi.push({x:mj.x,y:mj.y-48,t:0,tekst:'Залет!'});}}
+      if(!I.slavi&&Math.abs(mj.x-I.x)<13&&Math.abs(mj.y-20-(I.y-18))<24){mj.ceka=N.mera.zalet+2;I.brzo=N.mera.zalet;Igre.zvuk('uzbuna');N.natpisi.push({x:mj.x,y:mj.y-48,t:0,tekst:'Залет!'});}}
     // Скеле у изградњи: лик узме свежањ дасака и однесе га до места за мердевине
     for(var gi=0;gi<N.gradja.length;gi++){var gd=N.gradja[gi];
       if(gd.ima&&!N.nosi&&!I.slavi&&Math.abs(gd.x-I.x)<13&&Math.abs(gd.y-I.y)<24){gd.ima=false;N.nosi=true;Igre.zvuk('zvezda');N.natpisi.push({x:gd.x,y:gd.y-46,t:0,tekst:'Грађа!'});}}
@@ -1068,7 +1125,7 @@
     if(I.gutac>0)I.gutac-=dt;
     for(var tr=0;tr<N.trube.length;tr++){var tb=N.trube[tr];
       if(tb.ceka>0){tb.ceka-=dt;continue;}
-      if(!I.slavi&&Math.abs(tb.x-I.x)<13&&Math.abs(tb.y-20-(I.y-18))<24){tb.ceka=GUTAC+5;I.gutac=GUTAC;Igre.zvuk('truba');N.natpisi.push({x:tb.x,y:tb.y-48,t:0,tekst:'Гутач стиже!'});}}
+      if(!I.slavi&&Math.abs(tb.x-I.x)<13&&Math.abs(tb.y-20-(I.y-18))<24){tb.ceka=N.mera.gutac+5;I.gutac=N.mera.gutac;Igre.zvuk('truba');N.natpisi.push({x:tb.x,y:tb.y-48,t:0,tekst:'Гутач стиже!'});}}
     // Ипсилонке: лик их скупља (највише три) и троши на уљеза који га дотакне
     for(var yi=0;yi<N.ips.length;yi++){var ip=N.ips[yi];
       if(ip.ceka>0){ip.ceka-=dt;continue;}
@@ -1079,7 +1136,7 @@
     for(var ti=0;ti<N.talasi.length;ti++){var ta=N.talasi[ti];
       if(ta.ceka>0){ta.ceka-=dt;continue;}
       if(!I.slavi&&I.stanje!=='cev'&&Math.abs(ta.x-I.x)<13&&Math.abs(ta.y-20-(I.y-18))<24){
-        ta.ceka=4;I.velik=VELIK;Igre.zvuk('odskok');N.natpisi.push({x:ta.x,y:ta.y-50,t:0,tekst:'Растеш!'});
+        ta.ceka=4;I.velik=N.mera.rast;Igre.zvuk('odskok');N.natpisi.push({x:ta.x,y:ta.y-50,t:0,tekst:'Растеш!'});
         for(var tc=0;tc<6;tc++)N.cestice.push({x:ta.x,y:ta.y-20,vx:izmedju(-50,50),vy:izmedju(-80,-10),t:0,zivi:.5,vrsta:'ul'});}}
     // Звонца: звони оно које лик дотакне; ако је на реду, ред иде даље, а ако није, креће испочетка
     for(var zi=0;zi<N.zvona.length;zi++){var zv=N.zvona[zi],kod=!I.slavi&&I.stanje!=='cev'&&Math.abs(zv.x-I.x)<13&&Math.abs(zv.y-30-(I.y-18))<24;
@@ -1115,7 +1172,7 @@
     if(I.neranjiv>0)I.neranjiv-=w;
     for(var gi=0;gi<N.odskok.length;gi++)if(N.odskok[gi].t<1)N.odskok[gi].t+=dt;
     for(var vo=0;vo<N.vrata.length;vo++){var vv=N.vrata[vo];
-      if(vv.rampa){var bila=vv.otv;vv.otv=(N.t+vv.f)%(RAMPA[0]+RAMPA[1])<RAMPA[0];vv.k+=((vv.otv?1:0)-vv.k)*Math.min(1,dt*9);
+      if(vv.rampa){var bila=vv.otv;vv.otv=(N.t+vv.f)%(N.mera.rampa[0]+N.mera.rampa[1])<N.mera.rampa[0];vv.k+=((vv.otv?1:0)-vv.k)*Math.min(1,dt*9);
         if(bila!==vv.otv&&Math.abs(vv.y-I.y)<40&&Math.abs(vv.x-I.x)<140)Igre.zvuk(vv.otv?'okret':'tup');}
       else if(vv.otv&&vv.k<1)vv.k=Math.min(1,vv.k+dt*1.6);}
     var i,h;
@@ -2312,7 +2369,7 @@
       if(z.ceo&&z.st!=='gotov'){ // рупа у спрату изнад: испрекидана ивица показује где ће зуб стићи
         g.setLineDash([3,4]);g.strokeStyle='rgba(140,47,74,.55)';g.lineWidth=1.3;zaobljen(g,z.x1+2,z.yG+1,w-4,13,5);g.stroke();g.setLineDash([]);}
       if(z.st==='mlecni'){
-        var u=z.klima/KLIMA,dr=z.trese?Math.sin(t*34)*(.05+u*.1):0,sk=Math.abs(Math.sin(t*3.4+z.f))*3;
+        var u=z.klima/N.mera.klima,dr=z.trese?Math.sin(t*34)*(.05+u*.1):0,sk=Math.abs(Math.sin(t*3.4+z.f))*3;
         if(!z.trese){g.fillStyle='rgba(255,236,150,.55)';g.beginPath();g.ellipse(x,z.yD-2,w*.66,9+Math.sin(t*4+z.f),0,0,7);g.fill();}
         g.save();g.translate(x,z.yD+14);g.rotate(dr);
         zubLik(g,0,-18-u*2,w-3,18,'#fffdf4','#8a7a8c',false);liceZuba(g,0,-10.4-u*2,w*.17,z.trese);
@@ -2346,7 +2403,7 @@
       g.restore();
       if(!na&&q.st==='visi'){var sk=Math.abs(Math.sin(t*3.2+f.px))*3,ky=daska(f,kx);g.fillStyle='#2f7a43';g.beginPath();g.moveTo(kx,ky-12-sk);g.lineTo(kx+6,ky-20-sk);g.lineTo(kx-6,ky-20-sk);g.closePath();g.fill();}
       // тег: месингани, са прстеном који показује колико још треба чекати
-      if(f.strp>0){g.strokeStyle='rgba(44,55,104,.25)';g.lineWidth=4;krug2(g,q.x+mrd,q.y,TEG+6);g.stroke();g.strokeStyle='#2f9644';g.beginPath();g.arc(q.x+mrd,q.y,TEG+6,-Math.PI/2,-Math.PI/2+Math.PI*2*f.strp/STRP);g.stroke();}
+      if(f.strp>0){g.strokeStyle='rgba(44,55,104,.25)';g.lineWidth=4;krug2(g,q.x+mrd,q.y,TEG+6);g.stroke();g.strokeStyle='#2f9644';g.beginPath();g.arc(q.x+mrd,q.y,TEG+6,-Math.PI/2,-Math.PI/2+Math.PI*2*f.strp/N.mera.strp);g.stroke();}
       g.fillStyle='#e8a800';g.strokeStyle='#5a3a00';g.lineWidth=1.7;
       g.beginPath();g.moveTo(q.x+mrd-4,q.y-TEG+3);g.lineTo(q.x+mrd-4,q.y-TEG);g.quadraticCurveTo(q.x+mrd,q.y-TEG-5,q.x+mrd+4,q.y-TEG);g.lineTo(q.x+mrd+4,q.y-TEG+3);g.stroke();
       g.beginPath();g.moveTo(q.x+mrd-7,q.y-TEG+3);g.lineTo(q.x+mrd+7,q.y-TEG+3);g.quadraticCurveTo(q.x+mrd+11,q.y,q.x+mrd+11,q.y+TEG);g.lineTo(q.x+mrd-11,q.y+TEG);g.quadraticCurveTo(q.x+mrd-11,q.y,q.x+mrd-7,q.y-TEG+3);g.closePath();g.fill();g.stroke();
@@ -2464,7 +2521,7 @@
       // отворен албум на почетку реда: круг показује колико је остало до следећег светла
       var ax=r.ulaz<0?14:W-14,ay=r.y-50,na=I.pod&&!I.pod.album&&(r.ulaz<0?I.x<r.x1:I.x>r.x2);
       g.fillStyle='#171c44';krug2(g,ax,ay,12);g.fill();g.fillStyle=r.sija>0?'#ffd34d':'#fff8e6';krug2(g,ax,ay,10);g.fill();
-      if(na&&!r.sija){g.fillStyle='rgba(255,196,60,.8)';g.beginPath();g.moveTo(ax,ay);g.arc(ax,ay,10,-Math.PI/2,-Math.PI/2+Math.PI*2*stegni(1-r.ceka/TAMA,0,1));g.closePath();g.fill();}
+      if(na&&!r.sija){g.fillStyle='rgba(255,196,60,.8)';g.beginPath();g.moveTo(ax,ay);g.arc(ax,ay,10,-Math.PI/2,-Math.PI/2+Math.PI*2*stegni(1-r.ceka/N.mera.tama,0,1));g.closePath();g.fill();}
       g.fillStyle='#8a3d5c';g.strokeStyle='#3a1426';g.lineWidth=1.1;g.lineJoin='round';g.beginPath();g.moveTo(ax,ay-3.4);g.lineTo(ax+6.6,ay-5);g.lineTo(ax+6.6,ay+3.6);g.lineTo(ax,ay+5.2);g.lineTo(ax-6.6,ay+3.6);g.lineTo(ax-6.6,ay-5);g.closePath();g.fill();g.stroke();
       g.strokeStyle='#ffe9c4';g.beginPath();g.moveTo(ax,ay-3);g.lineTo(ax,ay+4.6);g.stroke();
     });
@@ -2594,7 +2651,7 @@
       if(!f.krh)return;
       var w=f.x2-f.x1;
       if(!f.ima){var nar=1-Math.min(1,f.nema/.5);g.setLineDash([3,4]);g.strokeStyle='rgba(122,74,28,'+(.35+nar*.5)+')';g.lineWidth=1.3;zaobljen(g,f.x1+1.5,f.y,w-3,9,2.5);g.stroke();g.setLineDash([]);return;}
-      var k=f.puca/KRH,dx=f.puca?Math.sin(t*70+f.x1)*1.1*k:0,dy=f.puca?k*1.5:0;
+      var k=f.puca/N.mera.krh,dx=f.puca?Math.sin(t*70+f.x1)*1.1*k:0,dy=f.puca?k*1.5:0;
       g.fillStyle=f.puca?'#dcae6a':'#f0cb86';g.strokeStyle='#7a4a1c';g.lineWidth=1.5;zaobljen(g,f.x1+1.5+dx,f.y+dy,w-3,9,2.5);g.fill();g.stroke();
       g.fillStyle='rgba(122,74,28,.5)';for(var x=f.x1+8;x<f.x2-5;x+=8){krug2(g,x+dx,f.y+3+dy,.8);g.fill();krug2(g,x+4+dx,f.y+6.2+dy,.8);g.fill();}
       if(f.puca){g.strokeStyle='#5a3210';g.lineWidth=1.2;g.lineJoin='round';g.beginPath();g.moveTo(f.x1+w*.3+dx,f.y+dy);g.lineTo(f.x1+w*.42+dx,f.y+4+dy);g.lineTo(f.x1+w*.34+dx,f.y+9+dy);
@@ -2742,7 +2799,7 @@
     // врата и кључеви
     for(i=0;i<N.vrata.length;i++){var vt=N.vrata[i],bj=BOJE3[vt.b];
       if(vt.rampa){ // пругаста рампа која се увлачи у греду изнад себе
-        var rv=48-vt.k*38,rt=(N.t+vt.f)%(RAMPA[0]+RAMPA[1]),uskoro=vt.otv&&rt>RAMPA[0]-.7;
+        var rv=48-vt.k*38,rt=(N.t+vt.f)%(N.mera.rampa[0]+N.mera.rampa[1]),uskoro=vt.otv&&rt>N.mera.rampa[0]-.7;
         g.save();g.beginPath();zaobljen(g,vt.x-4.5,vt.y-48,9,rv,2.5);g.clip();
         for(var rs=-1;rs<8;rs++){g.fillStyle=rs%2?'#fff':'#e23d4f';g.beginPath();g.moveTo(vt.x-6,vt.y-48+rs*9+6);g.lineTo(vt.x+6,vt.y-48+rs*9);g.lineTo(vt.x+6,vt.y-48+rs*9+9);g.lineTo(vt.x-6,vt.y-48+rs*9+15);g.closePath();g.fill();}
         g.restore();
@@ -2805,7 +2862,7 @@
       if(I.brzo>0){ // залет: цртице ветра иза лика и плава црта изнад главе
         if(I.ide||I.stanje==='vazduh'){g.strokeStyle='rgba(61,155,255,.75)';g.lineWidth=2;g.lineCap='round';
           for(var bz=0;bz<3;bz++){var bzy=I.y-8-bz*10,bzx=I.x-I.smer*(13+((t*90+bz*7)%12));g.beginPath();g.moveTo(bzx,bzy);g.lineTo(bzx-I.smer*9,bzy);g.stroke();}}
-        g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-52,26,5,2.5);g.fill();g.fillStyle='#3d9bff';zaobljen(g,I.x-12,I.y-51,24*Math.max(0,I.brzo)/BRZO,3,1.5);g.fill();}
+        g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-52,26,5,2.5);g.fill();g.fillStyle='#3d9bff';zaobljen(g,I.x-12,I.y-51,24*Math.max(0,I.brzo)/N.mera.zalet,3,1.5);g.fill();}
       if(N.ced&&N.ced.nosi)cedulja(g,I.x,I.y-46,1); // цедуља коју лик носи
       if(N.nosi)svezanj(g,I.x,I.y-44+(I.stanje==='tlo'&&I.ide?Math.sin(I.hod*2)*1:0)); // свежањ дасака на глави
       if(I.gutac>0&&(I.gutac>1.4||Math.floor(t*9)%2)){ // Гутач уз лика: велики, бео и мек; пред одлазак трепери
@@ -2815,8 +2872,8 @@
         g.closePath();g.fill();g.stroke();
         g.fillStyle='#171c44';krug2(g,gx-3.4+I.smer*2,gy-2.5,1.6);g.fill();krug2(g,gx+3.4+I.smer*2,gy-2.5,1.6);g.fill();
         g.beginPath();g.ellipse(gx+I.smer*2,gy+4,3.6,2.6+Math.abs(Math.sin(t*8))*1.6,0,0,7);g.fill();
-        g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-52,26,5,2.5);g.fill();g.fillStyle='#fff';zaobljen(g,I.x-12,I.y-51,24*Math.max(0,I.gutac)/GUTAC,3,1.5);g.fill();}
-      if(I.velik>0){g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-62,26,5,2.5);g.fill();g.fillStyle='#4fc45e';zaobljen(g,I.x-12,I.y-61,24*I.velik/VELIK,3,1.5);g.fill();}
+        g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-52,26,5,2.5);g.fill();g.fillStyle='#fff';zaobljen(g,I.x-12,I.y-51,24*Math.max(0,I.gutac)/N.mera.gutac,3,1.5);g.fill();}
+      if(I.velik>0){g.fillStyle='#171c44';zaobljen(g,I.x-13,I.y-62,26,5,2.5);g.fill();g.fillStyle='#4fc45e';zaobljen(g,I.x-12,I.y-61,24*I.velik/N.mera.rast,3,1.5);g.fill();}
     }
     if(N.d.mrak){ // мрак преко свега, са светлим круговима око лика, звездица, труња и циља
       if(!mrak||mrak.width!==platno.width||mrak.height!==platno.height){mrak=document.createElement('canvas');mrak.width=platno.width;mrak.height=platno.height;}
@@ -2950,34 +3007,40 @@
     tabla('<h2>Уз мердевине</h2><p class="u-opis">Попни се кроз Телоград, спрат по спрат. Прескочи све што се котрља и скупи звездице.</p>'+
       '<div class="u-likovi" role="group" aria-label="Ко се пење?">'+['plavka','mracko'].map(function(k){
         return '<button type="button" data-lik="'+k+'" aria-pressed="'+(P.lik===k)+'"><img src="'+likSlika(k)+'" alt="" width="240" height="240"><b>'+LIK[k].ime+'</b></button>';}).join('')+'</div>'+
+      Igre.izborTezine(P.tez)+
       '<div class="u-delovi" role="group" aria-label="Део игре">'+['Први део','Други део'].map(function(ime,k){return '<button type="button" data-deo="'+k+'" aria-pressed="'+(k===deo(odNivoa))+'">'+ime+'</button>';}).join('')+'</div>'+
       '<div class="u-nivoi" id="u-nivoi" role="group" aria-label="Од ког нивоа?"></div>'+
       '<p class="t-sitno" id="u-odakle">'+odakle()+'</p>'+
-      '<p class="t-sitno u-komande">'+(dodir?'Стрелице су лево, а скок десно.':'Стрелице: ходање и мердевине. Размак: скок.')+(P.naj?' Најбоље до сада: <b>'+P.naj+'</b>.':'')+'</p>'+
+      '<p class="t-sitno u-komande">'+(dodir?'Стрелице су лево, а скок десно.':'Стрелице: ходање и мердевине. Размак: скок.')+'<span id="u-naj"></span></p>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="nova">Крени</button></div>','meni');
     dugmadNivoa();
   }
   // Нивоа има више него што на мали екран стане одједном, па су подељени: Први део има 32, а остали су у Другом.
   function deo(i){return i<PRVI_DEO?0:1;}
   function dugmadNivoa(){
-    var k=deo(odNivoa),od=k?PRVI_DEO:0,niz=NIVOI.slice(od,k?NIVOI.length:PRVI_DEO),m=ploca.querySelector('#u-nivoi'),redova=Math.ceil(niz.length/6);
-    m.style.setProperty('--kol6',Math.ceil(niz.length/Math.min(5,redova)));m.style.setProperty('--kol4',Math.ceil(niz.length/Math.min(4,redova)));
+    var u=uspeh(),k=deo(odNivoa),od=k?PRVI_DEO:0,niz=NIVOI.slice(od,k?NIVOI.length:PRVI_DEO),m=ploca.querySelector('#u-nivoi'),redova=Math.ceil(niz.length/6);
+    m.style.setProperty('--kol6',Math.ceil(niz.length/Math.min(5,redova)));m.style.setProperty('--kol4',Math.ceil(niz.length/Math.min(4,redova)));m.style.setProperty('--kol3',Math.ceil(niz.length/Math.min(3,redova)));
     m.innerHTML=niz.map(function(d,j){var i=od+j;
-      return '<button type="button" data-nivo="'+i+'" aria-pressed="'+(i===odNivoa)+'"'+(P.zv[d.id]?' class="presao sve"':P.pr[d.id]?' class="presao"':'')+' aria-label="Ниво '+(i+1)+', '+esc(d.ime)+(P.zv[d.id]?', пређен са свим звездицама':P.pr[d.id]?', пређен':'')+'">'+(i+1)+'</button>';}).join('');
+      return '<button type="button" data-nivo="'+i+'" aria-pressed="'+(i===odNivoa)+'"'+(u.zv[d.id]?' class="presao sve"':u.pr[d.id]?' class="presao"':'')+' aria-label="Ниво '+(i+1)+', '+esc(d.ime)+(u.zv[d.id]?', пређен са свим звездицама':u.pr[d.id]?', пређен':'')+'">'+(i+1)+'</button>';}).join('');
     ploca.querySelectorAll('[data-deo]').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.deo===k);});
+    ploca.querySelectorAll('[data-tezina]').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.tezina===P.tez);});
     ploca.querySelector('#u-odakle').innerHTML=odakle();
+    ploca.querySelector('#u-naj').innerHTML=u.naj?' Најбоље до сада: <b>'+u.naj+'</b>.':'';
   }
   function izaberi(i){odNivoa=nivo=i;ucitaj(i);crtaj();dugmadNivoa();}
   function izaberiDeo(k){ // први ниво тог дела који још није пређен
     if(k===deo(odNivoa))return;
-    var od=k?PRVI_DEO:0,kraj=k?NIVOI.length:PRVI_DEO,i=od;while(i<kraj-1&&P.pr[NIVOI[i].id])i++;
-    izaberi(P.pr[NIVOI[i].id]?od:i);
+    izaberi(k?prviNepredjen(PRVI_DEO,NIVOI.length):prviNepredjen(0,PRVI_DEO));
+  }
+  function izaberiTezinu(t){ // свака тежина има своје звездице; ако ниво није изабран руком, нуди се први који у њој још није пређен
+    if(t===P.tez)return;
+    P.tez=t;Igre.sacuvaj();izaberi(birano?odNivoa:prviNepredjen(0,NIVOI.length));
   }
   function odakle(){var d=NIVOI[odNivoa];return 'Ниво '+(odNivoa+1)+': <b>'+esc(d.ime)+'</b> ('+esc(d.telo)+')';}
   function uvod(){
     stani2();faza='uvod';ucitaj(nivo);srca=SRCA;poeniNaPocetku=poeni;crtajStanje();crtaj();
     var d=N.d;
-    tabla('<p class="u-nivo">'+(deo(nivo)?'Други део · ниво ':'Ниво ')+(nivo+1)+(krug>1?' · круг '+krug:'')+'</p><h2>'+esc(d.ime)+' <small>('+esc(d.telo)+')</small></h2>'+
+    tabla('<p class="u-nivo">'+(deo(nivo)?'Други део · ниво ':'Ниво ')+(nivo+1)+(P.tez?' · '+Igre.TEZINE[P.tez]:'')+(krug>1?' · круг '+krug:'')+'</p><h2>'+esc(d.ime)+' <small>('+esc(d.telo)+')</small></h2>'+
       '<p class="u-redovi">'+d.uvod.map(function(r){return '<span class="u-red">'+esc(r)+'</span>';}).join(' ')+'</p>'+
       '<p class="t-sitno u-preskoci">'+(dodir?'Додир: прескочи':'Размак: прескочи')+'</p>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="igraj">Крени</button></div>','uvod');
@@ -2988,13 +3051,13 @@
     stani2();faza='pauza';
     tabla('<h2>Пауза</h2><div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="nastavi">Настави</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','pauza');
   }
-  function rekord(){if(poeni>P.naj){P.naj=poeni;Igre.sacuvaj();return true;}return false;}
+  function rekord(){var u=uspeh();if(poeni>u.naj){u.naj=poeni;Igre.sacuvaj();return true;}return false;}
   function vrh(){
     stani2();faza='vrh';
     var d=N.d,z=Igre.zitelj(d.zitelj),sve=skupljeno===N.zvezde.length,bonus=300+srca*100+(sve?200:0);
     poeni+=bonus;crtajStanje();
     var nov=z?Igre.upoznao(z):false,poslednji=nivo===NIVOI.length-1;
-    P.pr[d.id]=1;if(sve)P.zv[d.id]=1;if(nivo+1>P.dokle)P.dokle=nivo+1;Igre.sacuvaj();
+    var u=uspeh();u.pr[d.id]=1;if(sve)u.zv[d.id]=1;if(!P.tez&&nivo+1>P.dokle)P.dokle=nivo+1;Igre.sacuvaj();
     rekord();crtaj();Igre.zraci(polje);if(poslednji||nivo===PRVI_DEO-1)Igre.zvuk('kraj');
     tabla((z?'<img class="u-zitelj" src="'+Igre.slika(z.br)+'" alt="" width="192" height="192">':'')+
       '<div class="u-redovi"><div class="u-red"><p class="u-nivo">'+(d.klinovi?'Гомила је пала, а уљеза више нема!':(N.par?'Плавка и Мрачко су стигли':LIK[P.lik].stigao)+' до врха!')+'</p>'+
@@ -3005,13 +3068,13 @@
   function dalje(){
     if(nivo<NIVOI.length-1){nivo++;uvod();return;}
     faza='kraj';
-    tabla('<h2>Цео Телоград је иза тебе!</h2><div class="u-svi">'+NIVOI.map(function(d,i){var z=Igre.zitelj(d.zitelj),vec=NIVOI.slice(0,i).some(function(p){return p.zitelj===d.zitelj;});return z&&!vec?'<img src="'+Igre.slika(z.br)+'" alt="'+esc(z.ime)+'" title="'+esc(z.ime)+'" width="96" height="96">':'';}).join('')+'</div><div class="u-redovi"><p class="u-red">Поени: <b>'+poeni+'</b>.'+(poeni>=P.naj?' То ти је најбоље до сада!':' Најбоље до сада: '+P.naj+'.')+'</p>'+
+    tabla('<h2>Цео Телоград је иза тебе!</h2><div class="u-svi">'+NIVOI.map(function(d,i){var z=Igre.zitelj(d.zitelj),vec=NIVOI.slice(0,i).some(function(p){return p.zitelj===d.zitelj;});return z&&!vec?'<img src="'+Igre.slika(z.br)+'" alt="'+esc(z.ime)+'" title="'+esc(z.ime)+'" width="96" height="96">':'';}).join('')+'</div><div class="u-redovi"><p class="u-red">Поени: <b>'+poeni+'</b>.'+(poeni>=uspeh().naj?' То ти је најбоље до сада!':' Најбоље до сада: '+uspeh().naj+'.')+'</p>'+
       '<p class="t-sitno u-red">У следећем кругу све се котрља брже.</p></div>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="krug">Још један круг</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','kraj');
   }
   function krajIgre(){
     stani2();faza='kraj';rekord();crtaj();
-    tabla('<h2>'+LIK[I&&I.lik||P.lik].ostao+' без срца</h2><p>Поени: <b>'+poeni+'</b>. Најбоље до сада: '+P.naj+'.</p>'+
+    tabla('<h2>'+LIK[I&&I.lik||P.lik].ostao+' без срца</h2><p>Поени: <b>'+poeni+'</b>. Најбоље до сада: '+uspeh().naj+'.</p>'+
       '<div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="opet">Пробај поново</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','kraj');
   }
   ploca.addEventListener('click',function(e){
@@ -3019,8 +3082,9 @@
     if(!b){if(performance.now()-tablaOd<400)return; // прст који је још на командама не сме да прескочи таблу која се тек појавила
       if(redoviTeku())redoviSvi();else napred();return;}
     if(b.dataset.lik){P.lik=b.dataset.lik;Igre.sacuvaj();if(I)I.lik=P.lik;if(N&&N.par)N.par.lik=P.lik==='plavka'?'mracko':'plavka';ploca.querySelectorAll('[data-lik]').forEach(function(x){x.setAttribute('aria-pressed',x===b);});crtaj();return;}
-    if(b.dataset.nivo){izaberi(+b.dataset.nivo);var isti=ploca.querySelector('[data-nivo="'+odNivoa+'"]');if(isti&&!dodir)isti.focus({preventScroll:true});return;}
-    if(b.dataset.deo){izaberiDeo(+b.dataset.deo);return;}
+    if(b.dataset.tezina){izaberiTezinu(+b.dataset.tezina);return;}
+    if(b.dataset.nivo){birano=true;izaberi(+b.dataset.nivo);var isti=ploca.querySelector('[data-nivo="'+odNivoa+'"]');if(isti&&!dodir)isti.focus({preventScroll:true});return;}
+    if(b.dataset.deo){birano=true;izaberiDeo(+b.dataset.deo);return;}
     var sta=b.dataset.sta;
     if(e.detail===0&&performance.now()-redTaster<600)return; // размак је већ обрађен на тастатури, па не сме да „кликне” и дугме
     if(sta==='nova'){nivo=odNivoa;krug=1;poeni=0;uvod();}
