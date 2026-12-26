@@ -7,7 +7,7 @@
   var prikaz=$('p-slagalice'),teren=$('sl-teren'),dno=$('sl-dno'),vrh=$('sl-vrh'),scena=$('sl-scena'),ploca=$('sl-ploca'),stEl=$('sl-stanje'),
       krajEl=$('sl-kraj'),lid=$('sl-lid'),savet=$('sl-savet'),linija=$('sl-linija'),mapaEl=$('sl-mt'),lik=$('sl-lik'),likImg=lik.querySelector('img'),balon=$('sl-balon');
   var cd=dno.getContext('2d'),cv=vrh.getContext('2d'),cs=scena.getContext('2d');
-  var PUT='../../assets/img/telograd/slagalice/',LIK='../../assets/img/telograd/lik-',FONT='"Shantell Sans","Golos Text",sans-serif';
+  var PUT='../../assets/img/telograd/slagalice/',LIK='../../assets/img/telograd/lik-',BELKA='../../assets/img/telograd/belka-',FONT='"Shantell Sans","Golos Text",sans-serif';
 
   // Слике. vis је висина слике према ширини (положена .75, усправна 1.34). Свака има три величине, по дужој страни:
   // <id>.webp (2400), <id>-m.webp (1200) и <id>-s.webp (480). album је полица у избору слике.
@@ -526,10 +526,10 @@
   }
 
   /* ---------- шта се памти ---------- */
-  var KLJUC='telograd-slagalice',pam={slika:'pumpa',n:12,okr:false,igre:{},gotovo:{},savet:0,senka:true,mapa:{},likSavet:0};
+  var KLJUC='telograd-slagalice',pam={slika:'pumpa',n:12,okr:false,igre:{},gotovo:{},savet:0,senka:true,mapa:{},likSavet:0,gom:false,gomSavet:0};
   try{var staro=JSON.parse(localStorage.getItem(KLJUC));if(staro)Object.keys(pam).forEach(function(k){if(k in staro)pam[k]=staro[k];});}catch(e){}
   ['igre','gotovo','mapa'].forEach(function(k){if(!pam[k]||typeof pam[k]!=='object')pam[k]={};}); // оштећен запис не сме да заустави игру
-  pam.okr=pam.okr===true;if(BROJEVI.indexOf(pam.n)<0)pam.n=12;pam.savet=+pam.savet||0;pam.senka=pam.senka!==false;pam.likSavet=+pam.likSavet||0;
+  pam.okr=pam.okr===true;if(BROJEVI.indexOf(pam.n)<0)pam.n=12;pam.savet=+pam.savet||0;pam.senka=pam.senka!==false;pam.likSavet=+pam.likSavet||0;pam.gom=pam.gom===true;pam.gomSavet=+pam.gomSavet||0;
   function cuvaj(){try{localStorage.setItem(KLJUC,JSON.stringify(pam));}catch(e){}}
   function kljuc(id,n,okr){return id+'|'+n+(okr?'|o':'');}
 
@@ -540,7 +540,7 @@
   function delova(n){var j=n%10,d=n%100;return j===1&&d!==11?'део':j>=2&&j<=4&&(d<12||d>14)?'дела':'делова';}
   function zv(n){Igre.zvuk(n);}
   var DIGNI=[[494,0,.04,.035]],SPUST=[[196,0,.05,.04]],OKRET=[[587,0,.05,.05],[740,.045,.07,.05]],POMOC=[[880,0,.08,.05],[1175,.08,.16,.05]],
-      SECI=[[220,0,.04,.05],[175,.05,.05,.05],[262,.11,.05,.04]],SREDI=[[392,0,.06,.04],[523,.06,.09,.04]];
+      SECI=[[220,0,.04,.05],[175,.05,.05,.05],[262,.11,.05,.04]],SREDI=[[392,0,.06,.04],[523,.06,.09,.04]],MESAJ=[[262,0,.05,.05],[330,.06,.05,.05],[247,.12,.05,.05],[349,.18,.08,.05]];
   function skljoc(n){var f=Math.pow(2,n/6);return[[150,0,.05,.09],[660*f,.012,.05,.08],[990*f,.05,.11,.07]];}
   function iskok(i){var f=[392,494,587,659,784,988,1175][i%7];return[[f,0,.14,.08],[f*2,.02,.1,.03]];}
   var brojGresaka=0;
@@ -764,6 +764,7 @@
   }
   // leteci: делови долете на своја места; uredno: без насумичног помераја, сваком месту најближи део („Среди”).
   function razbacaj(leteci,uredno){
+    if(G.gom){gomila(leteci,G.delovi.filter(function(d){return !d.tu;}).sort(function(){return Math.random()-.5;}));return;}
     var sl=G.delovi.filter(function(d){return !d.tu;}),n=sl.length,cx=T.x+T.w/2,cy=T.y+T.h/2,md=Math.hypot(W,H),r,m,i,j,d,p,naj,nd,q,tesno,ax,ay,hx,hy;
     if(!n)return;
     r=mesta(n);m=r.m;
@@ -782,6 +783,141 @@
       posalji(d,ogr(p[0]+(Math.random()-.5)*ax,hx,Math.max(hx,W-hx)),ogr(p[1]+(Math.random()-.5)*ay,hy,Math.max(hy,H-hy)),leteci?i:-1,n);
     }
   }
+
+  /* ---------- „Гомила”: делови један преко другог ----------
+     Слаже се одозго надоле: сваки следећи део иде испод већ постављених, и то само на место где од њега остаје да вири
+     довољно велик комад. Зато ниједан део не може да буде сасвим сакривен, колико год да их има. Шта вири рачуна се на
+     грубој мрежи поља преко целог стола (поље је деветина дела). Ако место понестане, гомила се шири, а тек онда смањују делови. */
+  function gomMoze(n){return n>=odGomile();}
+  function odGomile(){return mali()?12:24;}
+  // Тачке унутар дела (у његовим мерама), на размаку мањем од поља мреже: њима се део „утисне” у мрежу.
+  function tackeDela(d){
+    if(d.uz)return d.uz;
+    var k=G.u/13,o=[],x,y,a=G.cw/2+G.mU,b=G.ch/2+G.mU;
+    for(y=-b;y<=b;y+=k)for(x=-a;x<=a;x+=k)if(pc.isPointInPath(d.put,x*1000,y*1000))o.push(x,y);
+    return d.uz=o;
+  }
+  function mrezaStola(s){
+    var q=Math.max(2,G.u*T.w*s/9),k=Math.ceil(W/q)+2,r=Math.ceil(H/q)+2;
+    // koliko: страница најмањег квадрата који мора да вири: трећина дела, а кад су делови ситни (за прст још раније) скоро половина
+    return{q:q,k:k,r:r,br:0,p:new Uint8Array(k*r),t:new Int32Array(k*r),v:new Uint8Array(k*r),koliko:(prst()?24:14)/q>3?4:3};
+  }
+  function prst(){return !(window.matchMedia&&window.matchMedia('(pointer:fine)').matches);}
+  // Поља која би део заузео на месту x,y под углом u, у размери s. Траг (M.t) памти чија су поља, па нема двоструких.
+  function polja(M,d,x,y,u,s){
+    var t=tackeDela(d),co=Math.cos(u)*s*T.w/M.q,si=Math.sin(u)*s*T.w/M.q,x0=x/M.q+1,y0=y/M.q+1,i,a,b,o=[],j,z=++M.br;
+    o.x0=o.y0=1e9;o.x1=o.y1=-1;o.z=z;
+    for(i=0;i<t.length;i+=2){
+      a=Math.floor(x0+t[i]*co-t[i+1]*si);b=Math.floor(y0+t[i]*si+t[i+1]*co);
+      if(a<1||b<1||a>=M.k||b>=M.r)continue;
+      j=b*M.k+a;if(M.t[j]===z)continue;
+      M.t[j]=z;o.push(j);if(a<o.x0)o.x0=a;if(a>o.x1)o.x1=a;if(b<o.y0)o.y0=b;if(b>o.y1)o.y1=b;
+    }
+    return o;
+  }
+  // Шта од управо израчунатих поља види ко гледа одозго (нису под већ постављеним деловима): највећи цео квадрат и удео.
+  function viri(M,o){
+    var K=M.k,v=M.v,a,b,j,m=0,n=0,q;
+    for(b=o.y0;b<=o.y1;b++)for(a=o.x0;a<=o.x1;a++){
+      j=b*K+a;if(M.t[j]!==o.z||M.p[j]){v[j]=0;continue;}
+      n++;q=1+Math.min(a>o.x0?v[j-1]:0,b>o.y0?v[j-K]:0,a>o.x0&&b>o.y0?v[j-K-1]:0);v[j]=q;if(q>m)m=q;
+    }
+    return{kv:m,deo:o.length?n/o.length:0};
+  }
+  function vidiSe(M,w){return w.kv>=M.koliko&&w.deo>=.16;}
+  // Слободно место за гомилу: оно у које она стаје са највећим деловима; места поред којих нема лика имају предност.
+  function gomZona(pov){
+    var gap=rubT+10,L=T.x-gap,D=W-(T.x+T.w+gap),Gr=T.y-gap,Do=H-(T.y+T.h+gap),z=[],naj=null;
+    z.push([3,3,L-3,H-6],[W-D,3,D-3,H-6],[3,3,W-6,Gr-3],[3,H-Do,W-6,Do-3]);
+    z.forEach(function(q){
+      var lx=LK.x+LK.v/2,ly=LK.y+LK.v/2,ima=!lik.hidden&&lx>q[0]&&lx<q[0]+q[2]&&ly>q[1]&&ly<q[1]+q[3],m=Math.min(q[2],q[3]),A=.75*q[2]*q[3]-(ima?LK.v*LK.v*1.6:0),o;
+      if(m<30||A<=0)return;
+      o=Math.min(1,Math.sqrt(A*1.9/pov),m/((Math.max(G.cw,G.ch)+.7*G.u)*T.w))+(ima?0:.04)+A/pov*.001;
+      if(!naj||o>naj.o)naj={o:o,z:q,s:Math.min(1,Math.sqrt(A*1.9/pov))};
+    });
+    return naj||{z:[3,H*.6,W-6,H*.4-6],s:.6};
+  }
+  // sl: делови који иду на гомилу, од горњег ка доњем. Остали већ леже на столу и остају где јесу.
+  function gomila(leteci,sl){
+    var n=sl.length,D=Math.max(G.cw,G.ch),ost,Z,s,M,red=null,i,d,cx,cy,am,bm,hx,hy,r,k;
+    if(!n)return;
+    ost=G.red.filter(function(d){return !d.tu&&sl.indexOf(d)<0;});
+    Z=gomZona(n*G.cw*G.ch*T.w*T.w);cx=Z.z[0]+Z.z[2]/2;cy=Z.z[1]+Z.z[3]/2;
+    for(s=ogr(Z.s,.4,1);;s*=.94){
+      hx=((G.okr?D:G.cw)/2+.34*G.u)*T.w*s+3;hy=((G.okr?D:G.ch)/2+.34*G.u)*T.w*s+3; // цео део остаје на столу
+      am=Math.max(4,Z.z[2]/2-hx);bm=Math.max(4,Z.z[3]/2-hy);
+      r=Math.sqrt(n*G.cw*G.ch/2.1)*T.w*s*.5; // почетна величина: око два дела један преко другог
+      red=slozi(false);
+      if(red)break;
+      if(s<.36){red=slozi(true);break;}
+    }
+    G.ms=s;G.hr={x:cx,y:cy,a:Math.min(r,am)+hx,b:Math.min(r,bm)+hy};
+    G.red=G.red.filter(function(d){return d.tu;}).concat(red.map(function(q){return q.d;}).reverse(),ost);
+    for(i=0;i<n;i++){k=red[n-1-i];d=k.d;d.ms=s;d.nag=k.nag;d.ugom=true;posalji(d,k.x,k.y,leteci?i:-1,n);}
+
+    function slozi(silom){
+      var o=[],i,j,k,d,x,y,nag,f,p,w,naj,a,b;
+      M=mrezaStola(s);
+      for(i=ost.length-1;i>=0;i--)utisni(M,polja(M,ost[i],ost[i].x,ost[i].y,ost[i].cu,ost[i].cs));
+      for(i=0;i<n;i++){
+        d=sl[i];naj=null;a=Math.min(r,am);b=Math.min(r,bm);
+        for(k=0;k<26;k++){
+          do{x=Math.random()*2-1;y=Math.random()*2-1;}while(Math.pow(Math.abs(x),2.6)+Math.pow(Math.abs(y),2.6)>1);
+          x=cx+x*a;y=cy+y*b;nag=(Math.random()-.5)*.7;
+          if(pored(x,y,G.u*T.w*s*.42))continue;
+          p=polja(M,d,x,y,d.k*PI/2+nag,s);w=viri(M,p);
+          f=vidiSe(M,w)?2-Math.abs(w.deo-.55):w.kv/99; // најбоље је да вири отприлике пола
+          if(!naj||f>naj.f)naj={d:d,x:x,y:y,nag:nag,f:f,p:p};
+          if(f>1.75)break;
+        }
+        if(!naj||naj.f<1){
+          if(r<Math.max(am,bm)){r*=1.07;i--;continue;} // нема где да вири: гомила се шири, а делови испод иду даље од средине
+          if(!silom)return null;
+          naj=naj||{d:d,x:cx,y:cy,nag:0,p:[]};
+        }
+        utisni(M,naj.p);o.push(naj);
+      }
+      return o;
+    }
+  }
+  function utisni(M,p){for(var j=0;j<p.length;j++)M.p[p[j]]=1;}
+  // Који делови на столу више не вире (kao: део који се управо спушта, са замишљеним местом).
+  function sakriveni(kao,x,y,s,oko){
+    var M=mrezaStola(G.ms||1),i,d,p,w,o=[],on;
+    for(i=G.red.length-1;i>=0;i--){
+      d=G.red[i];if(d.tu)continue;on=d===kao;
+      if(oko&&Math.hypot((on?x:d.leti?d.leti.x1:d.x)-x,(on?y:d.leti?d.leti.y1:d.y)-y)>oko)continue;
+      p=polja(M,d,on?x:d.leti?d.leti.x1:d.x,on?y:d.leti?d.leti.y1:d.y,d.cu,on?s:d.cs);w=viri(M,p);
+      if(!vidiSe(M,w))o.push(d);
+      utisni(M,p);
+    }
+    return o;
+  }
+  // Спуштен део не сме да поклопи други тако да се овај више не види: тада склизне у страну, до најближег места где нико не страда.
+  function mimo(d,x,y,s){
+    var R=G.u*T.w*s,oko=Math.max(G.cw,G.ch)*T.w*4.5,m=Math.min(G.cw,G.ch)*T.w*.3,pre=sakriveni(d,-1e4,-1e4,s,0),tab=naTabli(x,y),i,n,r,a,nx,ny;
+    function smeta(nx,ny){return sakriveni(d,nx,ny,s,oko).some(function(k){return k!==d&&pre.indexOf(k)<0;});}
+    if(!smeta(x,y))return null;
+    for(r=.25;r<9;r+=.25){
+      n=Math.max(8,Math.round(r*8));
+      for(i=0;i<n;i++){
+        a=i/n*2*PI+r*3;nx=x+Math.cos(a)*r*R;ny=y+Math.sin(a)*r*R;
+        if(nx<m||ny<m||nx>W-m||ny>H-m||(!tab&&naTabli(nx,ny))||pored(nx,ny,m*1.25*s))continue;
+        if(!smeta(nx,ny))return[nx,ny];
+      }
+    }
+    return null;
+  }
+  function naTabli(x,y){var mx=G.cw*T.w*.3,my=G.ch*T.w*.3;return x>T.x-mx&&x<T.x+T.w+mx&&y>T.y-my&&y<T.y+T.h+my;}
+  function uGomili(x,y){var h=G.hr;return !!h&&Math.pow(Math.abs(x-h.x)/h.a,2.6)+Math.pow(Math.abs(y-h.y)/h.b,2.6)<1;}
+  // „Промешај”: делови који су још на гомили слажу се изнова, а они који су били испод иду горе. Издвојени остају где јесу.
+  function promesaj(){
+    var sl=G.red.filter(function(d){return !d.tu&&d.ugom;}),n;
+    if(sl.length<2)sl=G.red.filter(function(d){return !d.tu;}); // гомиле више нема: праве је сви преостали
+    n=sl.length;pom=null;
+    sl=sl.map(function(d,i){return{d:d,r:i+Math.random()*n*.5};}).sort(function(a,b){return a.r-b.r;}).map(function(q){return q.d;});
+    gomila(true,sl);
+  }
   function posalji(d,x,y,i,n){
     d.cs=d.ms;d.cd=0;d.cu=d.k*PI/2+d.nag;
     if(i<0||mirno){d.x=x;d.y=y;d.s=d.cs;d.ug=d.cu;d.diz=0;d.leti=null;}
@@ -790,12 +926,12 @@
   }
 
   /* ---------- почетак игре ---------- */
-  function nova(sl,n,okr,nastavak){
+  function nova(sl,n,okr,nastavak){ // начин („Гомила” или поређани делови) се чита из pam.gom
     var t=mreza(n,sl.vis),kl=kljuc(sl.id,n,okr),sac=nastavak?pam.igre[kl]:null,ova;
     if(nosim)pusti(true);
     krajZatvori();mapaZatvori();
     if(sac&&(!Array.isArray(sac.tu)||sac.tu.length>=n))sac=null;
-    ova=G={sl:sl,vis:sl.vis,n:n,K:t[0],R:t[1],okr:okr,kl:kl,seme:sac?sac.seme:Math.floor(Math.random()*2147483647),img:null,red:[],uvod:null,niz:0,zadnji:0,cista:0,gotova:false};
+    ova=G={sl:sl,vis:sl.vis,n:n,K:t[0],R:t[1],okr:okr,gom:pam.gom&&gomMoze(n),hr:null,kl:kl,seme:sac?sac.seme:Math.floor(Math.random()*2147483647),img:null,red:[],uvod:null,niz:0,zadnji:0,cista:0,gotova:false};
     iseci(G);
     if(sac)sac.tu.forEach(function(i){if(G.delovi[i])G.delovi[i].tu=true;});
     else pam.igre[kl]={seme:G.seme,tu:[]};
@@ -1059,10 +1195,11 @@
     d.cu=d.k*PI/2;d.nag=0;zv(OKRET);trazi();
   }
   function spusti(d){
-    var mx=G.cw*T.w*.3,my=G.ch*T.w*.3,m=Math.min(G.cw,G.ch)*T.w*.3,x=ogr(d.x,m,W-m),y=ogr(d.y,m,H-m),p=pored(x,y,m*1.25*d.ms);
+    var m=Math.min(G.cw,G.ch)*T.w*.3,x=ogr(d.x,m,W-m),y=ogr(d.y,m,H-m),p=pored(x,y,m*1.25*d.ms);
     if(p){x=ogr(p[0],m,W-m);y=ogr(p[1],m,H-m);}
-    d.cs=d.x>T.x-mx&&d.x<T.x+T.w+mx&&d.y>T.y-my&&d.y<T.y+T.h+my?1:d.ms; // на табли део остаје у пуној величини
+    d.cs=naTabli(d.x,d.y)?1:d.ms; // на табли део остаје у пуној величини
     d.cd=0;d.cu=d.k*PI/2;
+    if(G.gom){p=mimo(d,x,y,d.cs);if(p){x=p[0];y=p[1];}d.ugom=uGomili(x,y);}
     if(x!==d.x||y!==d.y)d.leti={x0:d.x,y0:d.y,x1:x,y1:y,t:0,T:.18,luk:0,na:null};
     zv(SPUST);
   }
@@ -1077,7 +1214,7 @@
     bljes.push({d:d,t:0});iskre(h[0],h[1],G.u*T.w);zv(skljoc(G.niz));
     if(pom&&pom.d===d)pom=null;
     if(samoIvice&&!ostaloIvica())samoIvice=false;
-    if(!savet.hidden){savet.hidden=true;pam.savet=Math.max(pam.savet,G.okr?2:1);cuvaj();}
+    if(!savet.hidden){savet.hidden=true;if(G.gom&&pam.gomSavet<1)pam.gomSavet=1;else pam.savet=Math.max(pam.savet,G.okr?2:1);cuvaj();}
     osvezi();
     if(pam.likSavet<2&&broj()===2&&G.n>2){ // у прве две игре лик се сам јави
       pam.likSavet++;cuvaj();reci(pam.senka?'Ја ти показујем слику. Додирни ме за тежу игру.':'Сакрио сам слику. Додирни ме и Плавка ће је вратити.',6);
@@ -1089,6 +1226,7 @@
   var IK={slika:'<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
     ivice:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
     sredi:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',
+    mesaj:'<path d="M3 7h3.5c5 0 6 10 11 10H21M18 14l3 3-3 3M3 17h3.5c1.8 0 3-1.2 4-3M13.4 10c1-1.8 2.3-3 4.1-3H21M18 4l3 3-3 3"/>',
     pomoc:'<path d="M9.5 17.5h5M10.5 20.5h3M8.3 14A6 6 0 1 1 15.7 14c-.8.8-1.2 1.6-1.2 2.5h-5c0-.9-.4-1.7-1.2-2.5z"/>',
     izbor:'<path d="M4 7h16M4 12h16M4 17h16"/>'};
   function dug(sta,ime,opis){
@@ -1099,7 +1237,7 @@
     likOsvezi();
     if(!G||!G.img||stanje==='kraj'||stanje==='ucitava'||stanje==='mapa'){stEl.innerHTML='<h1>Слагалице</h1>';linija.style.width='0';return;}
     stEl.innerHTML='<span class="sl-mera" id="sl-mera"></span><span class="sl-dugmad">'+dug('slika','Слика','Погледај целу слику')+
-      (G.K>2&&G.R>2?dug('ivice','Ивице','Покажи само делове са ивице'):'')+dug('sredi','Среди','Поређај делове око табле')+
+      (G.K>2&&G.R>2?dug('ivice','Ивице','Покажи само делове са ивице'):'')+(G.gom?dug('mesaj','Промешај','Промешај гомилу'):dug('sredi','Среди','Поређај делове око табле'))+
       dug('pomoc','Помоћ','Покажи где иде један део')+dug('izbor','Избор','Избор слагалице')+'</span>';
     osvezi();
   }
@@ -1118,6 +1256,7 @@
     if(sta==='slika')lidPokazi(lid.hidden);
     else if(sta==='ivice'){samoIvice=!samoIvice&&ostaloIvica();prljavo=true;osvezi();trazi();}
     else if(sta==='sredi'){if(nosim)pusti(true);razbacaj(true,true);zv(SREDI);trazi();}
+    else if(sta==='mesaj'){if(nosim)pusti(true);promesaj();zv(MESAJ);trazi();}
     else if(sta==='pomoc')pomozi();
   });
   function lidPokazi(da){
@@ -1136,13 +1275,14 @@
   }
   // Помоћ: један део и његово место на табли засветле. Бира се део уз већ сложене, или са ивице.
   function pomozi(){
-    var naj=null,nb=-1;
+    var naj=null,nb=-1,h;
     G.delovi.forEach(function(d){if(d.tu||d.leti||(samoIvice&&!d.rub))return;var b=Math.random()*.6+(d.rub?.8:0)+susedi(d)*1.2;if(b>nb){nb=b;naj=d;}});
     if(!naj)return;
     pom={d:naj,t:0};G.red.splice(G.red.indexOf(naj),1);G.red.push(naj);prljavo=true;zv(POMOC);trazi();
+    if(G.gom){h=mimo(naj,naj.x,naj.y,naj.cs);if(h)naj.leti={x0:naj.x,y0:naj.y,x1:h[0],y1:h[1],t:0,T:.18,luk:0,na:null};} // део је сада на врху: ако је поклопио други, склизне
   }
   function savetPokazi(){
-    var t=G.okr?(pam.savet<2?'Додирни део да се окрене, па га превуци на његово место.':''):(pam.savet<1?'Превуци део на његово место. Кад је близу, сам шкљоцне.':'');
+    var t=G.gom&&pam.gomSavet<1?'Подигни део и види шта је испод.':G.okr?(pam.savet<2?'Додирни део да се окрене, па га превуци на његово место.':''):(pam.savet<1?'Превуци део на његово место. Кад је близу, сам шкљоцне.':'');
     savet.textContent=t;savet.hidden=!t;savetMesto();
   }
   function savetMesto(){savet.style.left=(T.x+T.w/2)+'px';savet.style.top=(T.y+T.h-8)+'px';savet.style.maxWidth=Math.max(120,T.w-16)+'px';} // савет стоји на табли, не преко делова
@@ -1190,7 +1330,7 @@
     var id=G.sl.id,kl=G.n+(G.okr?'o':'');
     pam.gotovo[id]=pam.gotovo[id]||{};pam.gotovo[id][kl]=(pam.gotovo[id][kl]||0)+1;delete pam.igre[G.kl];cuvaj();
     G.gotova=true;pom=null;samoIvice=false;lidPokazi(false);savet.hidden=true;
-    kraj(G.sl,{n:G.n,okr:G.okr},kuca(zadnji));
+    kraj(G.sl,{n:G.n,okr:G.okr,gom:G.gom},kuca(zadnji));
   }
   // igra: шта је управо сложено (или null кад се слика само гледа из избора); odakle: место последњег дела.
   function kraj(sl,igra,odakle,nazad){
@@ -1214,7 +1354,7 @@
     var sl=S.sl,ig=S.igra,h='<h2>'+esc(sl.ime)+'</h2><p>'+esc(sl.recenica)+'</p>',d='',teza,naMapu;
     if(ig){
       teza=sledeca(ig.n);naMapu=!!sl.mapa&&!pam.mapa[sl.id]; // сложено место још није на мапи Телограда
-      h+='<p class="t-sitno">Сложено: '+ig.n+' '+delova(ig.n)+(ig.okr?', са окретањем':'')+'.</p>';
+      h+='<p class="t-sitno">Сложено: '+ig.n+' '+delova(ig.n)+(ig.okr?', са окретањем':'')+(ig.gom?', са гомиле':'')+'.</p>';
       if(naMapu)d+='<button type="button" class="dugme dugme-glavno" data-sta="mapa">Стави на мапу</button>';
       if(teza)d+='<button type="button" class="dugme'+(naMapu?'':' dugme-glavno')+'" data-sta="teza" data-n="'+teza+'">Сложи '+teza+' '+delova(teza)+'</button>';
       if(!naMapu)d+='<button type="button" class="dugme'+(teza?'':' dugme-glavno')+'" data-sta="opet">Још једном</button>';
@@ -1427,10 +1567,10 @@
     alat();
   }
   function meni(isti){ // isti: избор је већ на екрану, само се освежава
-    var sl=izabrana(),tez=tezine(),n=pam.n,got=pam.gotovo[sl.id]||{},sac,uToku,h;
+    var sl=izabrana(),tez=tezine(),n=pam.n,got=pam.gotovo[sl.id]||{},sac,uToku,h,gom;
     if(tez.indexOf(n)<0)n=pam.n=tez[tez.length-1];
     sac=pam.igre[kljuc(sl.id,n,pam.okr)];uToku=sac&&sac.tu&&sac.tu.length;
-    stanje='meni';
+    stanje='meni';gom=pam.gom&&gomMoze(n);
     h='<h2>Слагалице</h2>'+
       '<div class="sl-kutija'+(sl.vis>1?' sl-uspr':'')+'">'+slicica(sl)+'<span><b>'+esc(sl.ime)+'</b><small>'+esc(sl.telo)+'</small><button type="button" class="tiho sl-druga" data-sta="polica">Друга слика</button></span></div>'+
       '<p class="sl-pitanje" id="sl-pitanje">Колико делова?</p><div class="sl-tezine" role="group" aria-labelledby="sl-pitanje">'+
@@ -1439,6 +1579,9 @@
         return '<button type="button" data-n="'+t+'" aria-pressed="'+(t===n)+'" aria-label="'+opis+'" class="'+(zvz?'sl-zv':'')+(u&&u.tu&&u.tu.length?' sl-pola':'')+'">'+t+'</button>';
       }).join('')+'</div>'+
       '<button type="button" class="sl-okr" data-sta="okr" aria-pressed="'+pam.okr+'"><i aria-hidden="true"></i>Окретање делова</button>'+
+      // Белка: седи поред уредно поређаних делова, а кад је „Гомила” укључена, вири из ње. Клик мења једно у друго.
+      '<button type="button" class="sl-gom" data-sta="gom" aria-pressed="'+gom+'" aria-label="Гомила: делови један преко другог'+(gomMoze(n)?'':', од '+odGomile()+' '+delova(odGomile()))+'"><img src="'+BELKA+(gom?'gomila':'uredno')+'.webp" alt="" width="360" height="264">'+
+      '<span><b>'+(gom?'Гомила':'Поређани делови')+'</b><small>'+(gom?'Делови један преко другог':gomMoze(n)?'Додирни Белку за гомилу':'Гомила је од '+odGomile()+' '+delova(odGomile()))+'</small></span><i aria-hidden="true"></i></button>'+
       '<p class="sl-opis">'+(pam.okr?'Делови стижу окренути. Додирни део и он се окрене.':'Превуци део на његово место и он шкљоцне.')+'</p>'+
       '<div class="t-dugmad">'+(uToku?'<button type="button" class="dugme dugme-glavno" data-sta="nastavi">Настави ('+sac.tu.length+' од '+n+')</button>':
         '<button type="button" class="dugme dugme-glavno" data-sta="kreni">Сложи</button>')+'</div>'+
@@ -1447,6 +1590,13 @@
     ploca.className='u-ploca sl-ploca'+(isti?'':' sl-novo');ploca.innerHTML=h;ploca.hidden=false;
     teren.classList.toggle('sl-meni',!!(G&&G.img));
     alat();
+  }
+  // Настављена слагалица: ако је у избору промењен начин, делови који су на столу пређу на гомилу или се поређају.
+  function nacin(){
+    var gom=pam.gom&&gomMoze(G.n);
+    if(gom===G.gom)return;
+    G.gom=gom;savet.hidden=true;
+    if(!G.uvod||G.uvod.pusteno){razbacaj(true,false);savetPokazi();}
   }
   function nastavi(){
     ploca.hidden=true;teren.classList.remove('sl-meni');
@@ -1461,7 +1611,12 @@
     else if(sta==='mapa'){if(nosim)pusti(true);mapaOtvori();}
     else if(b.dataset.n){pam.n=+b.dataset.n;cuvaj();meni(true);f=ploca.querySelector('[data-n="'+pam.n+'"]');if(f)f.focus();}
     else if(sta==='okr'){pam.okr=!pam.okr;cuvaj();meni(true);f=ploca.querySelector('.sl-okr');if(f)f.focus();}
-    else if(sta==='nastavi'){if(G&&G.img&&!G.gotova&&G.kl===kljuc(sl.id,pam.n,pam.okr))nastavi();else nova(sl,pam.n,pam.okr,true);}
+    else if(sta==='gom'){
+      if(pam.gom&&gomMoze(pam.n))pam.gom=false;
+      else{pam.gom=true;if(!gomMoze(pam.n))pam.n=odGomile();} // премало делова за гомилу: узима се први број од ког она има смисла
+      cuvaj();meni(true);zv(pam.gom?MESAJ:SREDI);f=ploca.querySelector('.sl-gom');if(f){f.classList.add('sl-skok');f.focus();}
+    }
+    else if(sta==='nastavi'){if(G&&G.img&&!G.gotova&&G.kl===kljuc(sl.id,pam.n,pam.okr)){nacin();nastavi();}else nova(sl,pam.n,pam.okr,true);}
     else if(sta==='kreni')nova(sl,pam.n,pam.okr,false);
     else if(sta==='gledaj'){if(nosim)pusti(true);kraj(sl,null,null,'');}
     else if(sta==='meni')meni();
@@ -1672,6 +1827,7 @@
     m=Math.min(G.cw,G.ch)*T.w*.3;
     if(cekaju)G.delovi.forEach(function(d){var h;if(!d.tu){h=kuca(d);d.x=h[0];d.y=h[1];}});
     else if(bioLezi!==lezi||!st.w)razbacaj(false,false);
+    else if(G.gom&&(Math.abs(T.w-st.w)>1||Math.abs(T.x-st.x)>1||Math.abs(T.y-st.y)>1))gomilaMere(st,m);
     else G.delovi.forEach(function(d){
       var p;if(d.tu)return;
       d.x=ogr(T.x+(d.x-st.x)/st.w*T.w,m,W-m);d.y=ogr(T.y+(d.y-st.y)/st.w*T.w,m,H-m);
@@ -1683,6 +1839,17 @@
       if(!img||G!==ova||img===G.img||img.naturalWidth<=G.img.naturalWidth)return;
       G.img=img;G.delovi.forEach(function(d){d.sp=[];});praviTablu(!!(G.uvod&&!G.uvod.pusteno&&G.uvod.novo));trazi();
     });
+  }
+  // Гомила после промене величине: издвојени делови се помере са столом, а гомила се сложи изнова, са истим деловима на врху.
+  function gomilaMere(st,m){
+    var sl=G.red.filter(function(d){return !d.tu&&d.ugom;}).reverse();
+    G.red.forEach(function(d){
+      if(d.tu||d.ugom)return;
+      d.x=ogr(T.x+(d.x-st.x)/st.w*T.w,m,W-m);d.y=ogr(T.y+(d.y-st.y)/st.w*T.w,m,H-m);
+      var p=pored(d.x,d.y,m*1.25*d.ms);if(p){d.x=ogr(p[0],m,W-m);d.y=ogr(p[1],m,H-m);}
+    });
+    gomila(false,sl);
+    if(sakriveni(null,0,0,1,0).length)gomila(false,G.red.filter(function(d){return !d.tu;}).reverse());
   }
   function meri(){
     var w=teren.clientWidth,h=teren.clientHeight,ng,bioLezi=lezi,st={x:T.x,y:T.y,w:T.w};
