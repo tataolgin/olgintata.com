@@ -36,7 +36,38 @@ var Igre=(function(){
   }
 
   /* ---------- звук: неколико тонова, без фајлова ---------- */
-  var ac=null;
+  // Прегледач ток звука прекине кад се рачунар закључа или успава, кад страна дуго стоји или кад звук узме друга апликација.
+  // Стање је тада 'interrupted' или и даље 'running', али се ништа не чује, а resume() не помаже увек.
+  // Зато се после сваког таквог одсуства, на први додир, клик или тастер, прави нов ток звука. (Без додира прегледач не да да звук крене.)
+  var ac=null,acOd=0,acMera=null,acStar=false,dirnuto=0;
+  function sat(){return performance.now();}
+  function noviTok(){
+    var star=ac;
+    ac=new (window.AudioContext||window.webkitAudioContext)();acOd=sat();acMera=null;acStar=false;
+    if(star)setTimeout(function(){try{var c=star.close();if(c&&c.catch)c.catch(function(){});}catch(e){}},600); // стари ток доврши свој тон
+  }
+  function nastavi(){try{var r=ac.resume();if(r&&r.catch)r.catch(function(){});}catch(e){}}
+  // Ток који тврди да ради, а сат му стоји, не чује се.
+  function tokStoji(){
+    var t=sat(),c=ac.currentTime;
+    if(!acMera){acMera=[t,c];return false;}
+    var proslo=(t-acMera[0])/1000;if(proslo<.4)return false;
+    var stoji=c-acMera[1]<proslo*.5;acMera=[t,c];return stoji;
+  }
+  function probudi(){
+    var t=sat(),dugo=t-dirnuto>30000;dirnuto=t;
+    if(!pamti.zvuk)return;
+    try{
+      if(!ac){noviTok();return;}
+      var mlad=t-acOd<1500; // тек направљен ток још креће, њега само подсети
+      if(!mlad&&(acStar||dugo||ac.state!=='running'||tokStoji()))noviTok();
+      else if(ac.state!=='running')nastavi();
+    }catch(e){}
+  }
+  function ostari(){acStar=true;}
+  ['pointerdown','pointerup','touchend','keydown','click'].forEach(function(d){window.addEventListener(d,probudi,{capture:true,passive:true});});
+  ['blur','pagehide','pageshow'].forEach(function(d){window.addEventListener(d,ostari);});
+  document.addEventListener('visibilitychange',ostari);
   function ton(f,kad,traje,jacina){
     var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+kad;
     o.type='triangle';o.frequency.value=f;
@@ -56,8 +87,8 @@ var Igre=(function(){
   function zvuk(ime){
     if(!pamti.zvuk)return;
     try{
-      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-      if(ac.state==='suspended')ac.resume();
+      if(!ac)noviTok();
+      if(ac.state!=='running'){nastavi();if(sat()-acOd>1500)return;} // прекинут ток не сме да скупља тонове, па да их после пусти све одједном
       NOTE[ime].forEach(function(n){ton(n[0],n[1],n[2],n[3]);});
     }catch(e){}
   }
