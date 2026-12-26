@@ -55,13 +55,216 @@
     slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
       ['klupa',.03,[.6092,.38419,.3908,.24632],[.60824,.38235,.39176,.24877]],
       ['devojcice',.05,[0,.35294,.33716,.40625],[0,.35172,.33812,.40931]],
-      ['trenerica',.075,[.35776,.25184,.40709,.56801],[.35632,.25,.409,.57108]]]}];
+      ['trenerica',.075,[.35776,.25184,.40709,.56801],[.35632,.25,.409,.57108]]]},
+   {id:'kapija',album:'grad',ime:'Капија и Перон',telo:'око',vis:.75,mapa:[.32087,.00750,.33482,.18750],
+    recenica:'Капија се у мраку рашири, а на светлу скупи, па на Перон стигне таман колико треба светлости.',
+    rub:.08,zivo:{sloj:'zenica',vrsta:'siri'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['kamen',.03,[.24425,.1978,.58621,.8022],[.2433,.19658,.58812,.80342]],
+      ['zenica',.055,[.48467,.43407,.08908,.25824],[.48372,.43223,.091,.26129]],
+      ['stene',.075,[.0,.65873,1.0,.34127],[.0,.65812,1.0,.34188]]]},
+   {id:'cepici',album:'grad',ime:'Чепићи',telo:'чепићи, у оку',vis:.75047,mapa:[.62388,.02167,.29743,.16667],
+    recenica:'Чепићи имају три тима, Црвени, Зелени и Плави, а мозак од њихових звонаца слаже све боје.',
+    rub:.0802064,zivo:{sloj:'blizu',vrsta:'skace'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['krug',.03,[.17999,.0,.58305,1.0],[.17912,.0,.58525,1.0]],
+      ['okolo',.044,[.21302,.26098,.50551,.41768],[.21169,.25976,.50766,.42073]],
+      ['blizu',.058,[.32025,.32561,.34035,.46707],[.31992,.32439,.34195,.46951]],
+      ['deca',.078,[.37003,.37927,.21781,.62073],[.36973,.37805,.21935,.62195]]]},
+   {id:'atelje',album:'grad',ime:'Атеље и Ваздушна капија',kratko:'Атеље и нос',telo:'мозак и нос',vis:.75047,mapa:[.04743,.14375,.29743,.16667],
+    recenica:'Кроз Ваздушну капију ваздух улази у тело, а у Атељеу мозак слаже слику коју видиш.',
+    rub:.0802064,zivo:{sloj:'cistaci',vrsta:'skace'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['nos',.03,[.0,.39939,.48492,.60061],[.0,.39878,.48563,.60122]],
+      ['atelje',.034,[.52034,.28049,.47966,.71951],[.51916,.27927,.48084,.72073]],
+      ['slika',.06,[.62709,.53415,.17233,.27256],[.62644,.53293,.17433,.27439]],
+      ['cistaci',.07,[.25945,.72317,.27908,.27683],[.25862,.72195,.28065,.27805]],
+      ['sat',.085,[.76065,.59512,.23935,.40488],[.75958,.5939,.24042,.4061]]]},
+   {id:'stanica',album:'grad',ime:'Главна станица',telo:'хипоталамус, у мозгу',vis:.75,mapa:[.16741,.24500,.33482,.18750],
+    recenica:'Главна станица је мала као бадем, а пази на сан, глад, жеђ и топлоту.',
+    rub:.08,zivo:{sloj:'leptir',vrsta:'siri',kol:.03},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['leptir',.012,[.72989,.17582,.27011,.28388],[.72893,.1746,.27107,.28694]],
+      ['desno',.026,[.5364,.18681,.24377,.55495],[.53544,.18559,.24521,.55678]],
+      ['toranj',.042,[.36973,.0,.20163,1.0],[.36877,.0,.20307,1.0]],
+      ['levo',.052,[.18391,.42063,.26293,.57937],[.18295,.42002,.26437,.57998]],
+      ['zir',.06,[.73755,.29121,.26245,.44567],[.73659,.28938,.26341,.44811]],
+      ['kucica',.075,[.0,.71123,.25048,.28877],[.0,.71062,.25096,.28938]]]},
+   {id:'gornji',album:'grad',ime:'Горњи град',telo:'мозак',vis:.75,mapa:[.55246,.25000,.42411,.23750],
+    recenica:'У Горњем граду се мисли и памти, па он од свих органа троши највише шећера.',
+    rub:.0799342,zivo:{sloj:'lampa',vrsta:'njise',oko:[.6825,.4087],kol:.2},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['zid',.036,[.36303,.0,.63697,1.0],[.36207,.0,.63793,1.0]],
+      ['sisarka',.05,[.0,.0,.47462,.69475],[.0,.0,.4751,.69597]],
+      ['lampa',.06,[.66906,.39866,.02682,.08059],[.66858,.39805,.02874,.08181]],
+      ['strazar',.064,[.60441,.81074,.04693,.18926],[.60345,.80952,.04885,.19048]]]},
+   {id:'radionica',album:'grad',ime:'Велика радионица',telo:'јетра',vis:.75,mapa:[.62500,.47083,.31250,.17500],
+    recenica:'Велика радионица је највећа жлезда у телу и има стотину послова.',
+    rub:.0799107,zivo:{sloj:'jetra',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['strazar',.008,[.59531,.0,.06418,.26068],[.59483,.0,.06513,.26129]],
+      ['jetra',.038,[.23946,.0,.50623,.6685],[.23851,.0,.50766,.66911]],
+      ['prozor',.052,[.35489,.42369,.26533,.23626],[.35345,.42247,.26724,.23932]],
+      ['zbunje',.06,[.22941,.46093,.4545,.20757],[.22893,.46032,.45594,.20879]],
+      ['pluca',.064,[.0,.0,.31082,.29487],[.0,.0,.3113,.29548]],
+      ['kolibe',.085,[.18151,.75763,.27682,.24237],[.18103,.75702,.27778,.24298]]]},
+   {id:'mlin',album:'grad',ime:'Млин',telo:'желудац',vis:.75,mapa:[.39230,.54000,.33482,.18750],
+    recenica:'Млин меша и меље храну у кашу, па је мало по мало пушта даље, у црева.',
+    rub:.08,zivo:{sloj:'mlin',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['ostrva',.012,[.1863,.0,.4818,.29426],[.18582,.0,.48372,.29548]],
+      ['mlin',.044,[.29262,.4536,.44397,.36996],[.29215,.45299,.4454,.37118]],
+      ['kolibe',.05,[.72557,.46764,.27443,.26435],[.7251,.46642,.2749,.26618]],
+      ['crevo',.055,[.0,.46459,.43774,.53541],[.0,.46398,.4387,.53602]],
+      ['kula',.078,[.0,.52747,.23515,.47253],[.0,.52625,.23563,.47375]],
+      ['most',.085,[.67625,.79487,.32375,.20513],[.67529,.79365,.32471,.20635]]]},
+   {id:'brda',album:'grad',ime:'Бубрежна брда',telo:'бубрези',vis:.75,mapa:[.09487,.58125,.44643,.25000],
+    recenica:'Бубрежна брда чисте крв, а од онога што телу не треба праве мокраћу.',
+    rub:.08,zivo:{sloj:'kule',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['kicma',.012,[.40613,.0,.1954,.61233],[.40517,.0,.19732,.61294]],
+      ['brda',.03,[.0,.3083,1.0,.6917],[.0,.30647,1.0,.69353]],
+      ['kule',.052,[.19732,.0,.57088,.56105],[.19636,.0,.5728,.56166]],
+      ['cev',.068,[.57423,.57143,.17864,.42857],[.5728,.57021,.18103,.42979]],
+      ['kost',.085,[.0,.72344,.2567,.27656],[.0,.72161,.25766,.27839]]]},
+   {id:'donji',album:'grad',ime:'Доњи град',telo:'црева',vis:.75,mapa:[.30971,.77083,.40179,.22500],
+    recenica:'Доњи град је најдужи део Телограда: ту се храна разлаже и улази у крв.',
+    rub:.0798611,zivo:{sloj:'drugari',vrsta:'skace'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['zdenac',.02,[.5,.0,.32519,.49023],[.49904,.0,.32759,.49206]],
+      ['cev',.036,[.17625,.0,.35057,.3663],[.17529,.0,.35249,.36752]],
+      ['kuce',.046,[.25814,.33516,.74186,.45604],[.25766,.33455,.74234,.45788]],
+      ['klupa',.058,[.47031,.51648,.52969,.20879],[.46935,.51526,.53065,.21123]],
+      ['drugari',.076,[.51772,.57875,.32902,.12759],[.51628,.57753,.33142,.13065]],
+      ['kuca',.085,[.73707,.73565,.11063,.26435],[.73563,.73382,.11303,.26618]]]},
+   {id:'skele',album:'grad',ime:'Скеле',telo:'кости',vis:.75,mapa:[.64286,.73750,.35714,.20000],
+    recenica:'Скеле носе цело тело и чувају калцијум, а у њиховој средини рађају се крвна зрнца.',
+    rub:.0800781,zivo:{sloj:'tocak',vrsta:'vrti'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['most',.008,[.0,.0,.45163,.29792],[.0,.0,.45307,.29915]],
+      ['kuce',.02,[.0,.50366,.39847,.16545],[.0,.50305,.39943,.16728]],
+      ['kapija',.024,[.25,.0,.3046,.47192],[.24904,.0,.30651,.47253]],
+      ['tocak',.038,[.3683,.2326,.13266,.20757],[.36782,.23077,.1341,.21001]],
+      ['kost',.046,[.49186,.30464,.28305,.69536],[.49138,.30403,.28448,.69597]],
+      ['skele',.064,[.42241,.47436,.32088,.52564],[.42146,.47375,.3228,.52625]],
+      ['stena',.085,[.62308,.0,.37692,1.0],[.62261,.0,.37739,1.0]]]},
+   {id:'tackica',album:'zivotinje',ime:'Тачкица и Ема',telo:'оцелот и слепи миш',vis:.74667,
+    recenica:'Ема у мраку више види ушима него очима, а Тачкица се добро пење и плива.',
+    rub:.08,zivo:{sloj:'mis',vrsta:'lebdi'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['deca',.02,[.65757,.32414,.34243,.24877],[.65709,.32353,.34291,.25]],
+      ['ocelot',.045,[.43774,.66912,.1341,.15074],[.43678,.66789,.13602,.15319]],
+      ['mis',.07,[.0,.33088,.5067,.3076],[.0,.32966,.50766,.31005]],
+      ['lisce',.085,[.0,.70221,1.0,.29779],[.0,.70098,1.0,.29902]]]},
+   {id:'bela',album:'zivotinje',ime:'Бела и Мила',telo:'коњ и крава',vis:.74667,
+    recenica:'Коњ види скоро у круг, а кад дрема, стоји на ногама и не падне.',
+    rub:.08,zivo:{sloj:'konj',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['drveta',.012,[.7658,.0,.2342,.40686],[.76437,.0,.23563,.40809]],
+      ['ograda',.035,[.0,.42647,.40709,.34926],[.0,.42525,.40805,.35172]],
+      ['krava',.055,[.63745,.4473,.18343,.19118],[.63697,.44608,.18487,.19363]],
+      ['konj',.065,[.46264,.44485,.19492,.22059],[.46169,.44363,.19732,.22304]],
+      ['drvo',.085,[.0,.0,.31034,.356],[.0,.0,.3113,.35662]]]},
+   {id:'smrcko',album:'zivotinje',ime:'Шмрцко и сова',telo:'јеж и сова',vis:.74667,
+    recenica:'Сова окрене главу скоро до леђа, а јеж пред зиму једе више него икад.',
+    rub:.08,zivo:{sloj:'sova',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['kucica',.014,[.23851,.0,.34531,.53431],[.23755,.0,.34674,.53554]],
+      ['ograda',.026,[.56753,.58578,.43247,.41422],[.56705,.58456,.43295,.41544]],
+      ['sanduk',.034,[.18247,.59007,.23659,.23039],[.18199,.58824,.23755,.23284]],
+      ['merdevine',.044,[.48372,.47917,.1159,.3174],[.48276,.47794,.11782,.31985]],
+      ['jez',.056,[.29741,.71507,.1159,.28493],[.29693,.71446,.11686,.28554]],
+      ['sova',.066,[.59148,.28676,.09818,.25551],[.591,.28554,.09962,.25735]],
+      ['orasi',.085,[.0,.0,.39847,.30882],[.0,.0,.39943,.31005]]]},
+   {id:'orao',album:'zivotinje',ime:'Орао над језером',telo:'орао крсташ',vis:.74667,
+    recenica:'Орао кружи у топлом ваздуху и пење се, а да не замахне крилима.',
+    rub:.08,zivo:{sloj:'orao',vrsta:'lebdi'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['levo',.03,[.0,.0,.38075,.72978],[.0,.0,.38123,.73039]],
+      ['desno',.03,[.62835,.0,.37165,.67463],[.62739,.0,.37261,.67525]],
+      ['deda',.052,[.20977,.41238,.1796,.58762],[.20881,.41176,.18199,.58824]],
+      ['masa',.062,[.36207,.53431,.11015,.46569],[.36111,.53309,.11207,.46691]],
+      ['orao',.085,[.39943,.0,.2318,.28125],[.39847,.0,.23372,.28186]]]},
+   {id:'lepko',album:'zivotinje',ime:'Жаба Кре-Кре',telo:'жаба и лептири',vis:.75,
+    recenica:'Жаба најбоље види оно што се мрда, а језик јој је бржи од трептаја.',
+    rub:.0800514,zivo:{sloj:'zaba',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['golubarnik',.012,[.19013,.0,.21264,.46337],[.18966,.0,.2136,.46398]],
+      ['paradajz',.02,[.0,.39866,.34052,.23565],[.0,.39805,.341,.23687]],
+      ['curice',.036,[.4842,.32173,.30268,.42186],[.48372,.32112,.30364,.42369]],
+      ['kamen',.044,[.25335,.70635,.21121,.29365],[.25287,.70574,.21264,.29426]],
+      ['zaba',.056,[.30077,.63919,.13266,.15629],[.29981,.63858,.1341,.15751]],
+      ['leptiri',.07,[.44109,.58913,.13602,.16789],[.44061,.58852,.13697,.16972]],
+      ['plot',.085,[.0,.62821,1.0,.37179],[.0,.62759,1.0,.37241]]]},
+   {id:'vuk',album:'zivotinje',ime:'Вук у снегу',telo:'вук',vis:.75,
+    recenica:'Вук чује миша и испод снега, па скочи увис и зарони предњим шапама.',
+    rub:.0800514,zivo:{sloj:'vuk',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['fenjeri',.02,[.48994,.18498,.51006,.17766],[.48946,.18437,.51054,.17949]],
+      ['sto',.035,[.70642,.50611,.29358,.23138],[.70594,.50549,.29406,.23321]],
+      ['belka',.048,[.61973,.4475,.11207,.2906],[.61877,.44689,.11398,.29304]],
+      ['plavka',.054,[.44588,.37302,.18295,.35409],[.44444,.37241,.18582,.35531]],
+      ['vuk',.072,[.14511,.31013,.31418,.47253],[.14464,.30891,.31513,.47497]],
+      ['krzno',.088,[.0,.76435,1.0,.23565],[.0,.76313,1.0,.23687]]]},
+   {id:'kapica',album:'zivotinje',ime:'Капица у блату',telo:'капибара и кајман',vis:.75,
+    recenica:'Капибари су очи, уши и ноздрве при врху главе, па из воде вире као перископ.',
+    rub:.0798611,zivo:{sloj:'kapibara',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['kuca',.012,[.0,.0,.4114,.66484],[.0,.0,.41188,.66545]],
+      ['krokodili',.026,[.48563,.51709,.27299,.12759],[.48467,.51648,.2749,.12943]],
+      ['momak',.03,[.16954,.31807,.16954,.40232],[.16858,.31746,.17146,.40415]],
+      ['krokodil',.045,[.54502,.62088,.45498,.13309],[.54406,.62027,.45594,.13431]],
+      ['most',.05,[.0,.49817,.49856,.50183],[.0,.49695,.49904,.50305]],
+      ['kapibara',.064,[.70833,.61355,.13506,.15385],[.70785,.61172,.13602,.15629]],
+      ['trska',.085,[.76245,.71306,.23755,.28694],[.76149,.71184,.23851,.28816]]]},
+   {id:'roda',album:'zivotinje',ime:'Роде у гнезду',telo:'рода',vis:.75,
+    recenica:'Одрасла рода скоро нема глас, па се поздравља клепетањем кљуна.',
+    rub:.0798611,zivo:{sloj:'roda',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['gnezdo',.02,[.17577,.43529,.63649,.56471],[.17529,.43468,.63793,.56532]],
+      ['rode',.036,[.19684,.28571,.43678,.34249],[.19636,.28449,.43774,.34554]],
+      ['deca',.056,[.31178,.3895,.39368,.2674],[.31034,.38828,.39559,.26984]],
+      ['roda',.076,[.55987,.0,.27969,.63919],[.55843,.0,.28161,.6398]]]},
+   {id:'mostovi',album:'gimnastika',ime:'Мостови',telo:'цело тело у луку',vis:.74667,
+    recenica:'У мосту тело стоји на рукама и ногама, а стомак гледа у плафон.',
+    rub:.08,zivo:{sloj:'most',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['balkon',.008,[.48707,.0,.51293,.36152],[.48563,.0,.51437,.36275]],
+      ['klupa',.026,[.64751,.35846,.35249,.22059],[.64655,.35662,.35345,.22304]],
+      ['dalji',.036,[.20115,.40931,.4454,.22488],[.20019,.40809,.44732,.22794]],
+      ['dalji2',.05,[.71552,.54779,.28448,.18137],[.71456,.54657,.28544,.18382]],
+      ['ana',.068,[.4387,.57475,.36542,.42525],[.43774,.57353,.36686,.42647]],
+      ['most',.082,[.0,.60294,.36159,.39706],[.0,.60172,.36207,.39828]]]},
+   {id:'pingvin',album:'gimnastika',ime:'Пингвин на степенику',telo:'ноге и равнотежа',vis:.74667,
+    recenica:'Маша силази низ степенике као пингвин, а Пуфница је чека.',
+    rub:.08,zivo:{sloj:'pas',vrsta:'dise'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['kucica',.012,[.1978,.0,.27059,.4185],[.19732,.0,.27203,.41912]],
+      ['merdevine',.028,[.4114,.37561,.12931,.33824],[.41092,.375,.13027,.33946]],
+      ['ana',.044,[.61925,.31924,.21456,.48407],[.61782,.31863,.21648,.48652]],
+      ['deca',.056,[.15326,.51164,.29262,.48836],[.1523,.51103,.29406,.48897]],
+      ['pas',.072,[.4751,.72059,.13985,.27941],[.47414,.71936,.14176,.28064]],
+      ['orasi',.085,[.0,.0,.28879,.25184],[.0,.0,.28927,.25245]]]},
+   {id:'skok',album:'gimnastika',ime:'Скок у шпагу',telo:'ноге и равнотежа',vis:.74667,
+    recenica:'У скоку се ноге рашире у ваздуху, као низак кров.',
+    rub:.08,zivo:{sloj:'trenerica',vrsta:'lebdi'},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['stepenice',.006,[.27299,.0,.53257,.36029],[.27203,.0,.53448,.36152]],
+      ['klupa',.03,[.26437,.31863,.2227,.16912],[.26341,.3174,.22414,.17157]],
+      ['trenerica',.06,[.54933,.0,.45067,.43566],[.54885,.0,.45115,.43627]],
+      ['cure',.082,[.54981,.51838,.45019,.48162],[.54885,.51716,.45115,.48284]]]},
+   {id:'kolut',album:'gimnastika',ime:'Колут уназад',telo:'леђа и равнотежа',vis:.74667,
+    recenica:'Кад се тело окреће, течност у уву мало касни, па нам се после заврти у глави.',
+    rub:.08,zivo:{sloj:'ana',vrsta:'njise',oko:[.5,.76]},
+    slojevi:[['tlo',-.02,[0,0,1,1],[0,0,1,1]],
+      ['stepenice',.006,[.5158,.24755,.12452,.28002],[.51533,.24632,.12548,.28186]],
+      ['galerija',.018,[.62021,.0,.37979,.69118],[.61973,.0,.38027,.6924]],
+      ['klupa',.032,[.73515,.52022,.26485,.15196],[.73467,.51838,.26533,.15441]],
+      ['trenerica',.046,[.22126,.29902,.09722,.42525],[.22031,.29779,.09866,.4277]],
+      ['masa',.064,[.6159,.53615,.16331,.2837],[.61494,.53554,.16475,.28554]],
+      ['ana',.08,[.3386,.50797,.23276,.28431],[.33812,.50735,.23372,.28676]]]}];
   var ALBUMI=[['grad','Телоград'],['zivotinje','Животиње'],['gimnastika','Гимнастика']];
-  // Места на мапи која још немају своју слику: [име, x, y] горњег левог угла, у уделима мапе. Сва места су иста величина као Велика пумпа.
-  // Оквири су привремени: коначни се одређују кад се за место направи слика (тада место добија mapa у SLIKE и брише се одавде).
-  var USKORO=[['Капија и Перон',.3275,.026],['Главна станица',.1625,.236],['Горњи град',.57,.266],['Велика радионица',.6175,.458],
-    ['Млин',.3925,.54],['Бубрежна брда',.1225,.636],['Доњи град',.3125,.806],['Скеле',.665,.766]];
-  var BROJEVI=[6,12,24,48,64]; // колико делова
+  var BROJEVI=[6,12,24,48,64,120]; // колико делова (на телефону до 24, а 120 само на рачунару: види tezine)
   // Мрежа за дати број делова: она у којој је део најближи квадрату (положена слика 6 = 3×2, усправна 6 = 2×3).
   function mreza(n,vis){
     var k,q,naj=null,nd=1e9;
@@ -834,7 +1037,7 @@
         }
         if(sve){S.faza=3;krajPokazi();}
       }
-    }else{ // слика живи: срце куца (два откуцаја у сваком такту, првих неколико се и чује), животиња дише, вежбачица се њише
+    }else{ // слика живи: срце куца (два откуцаја у сваком такту, првих неколико се и чује), животиња дише, вежбачица се њише, птица лебди, зеница се шири, точак се окреће
       S.otk+=dt;
       if(S.otk>=0&&!mirno&&sl.zivo&&sl.zivo.vrsta==='srce'){
         ph=(S.otk%1.12)/1.12;c=Math.floor(S.otk/1.12);
@@ -883,9 +1086,14 @@
         ziv=l.f===zi.sloj?zi.vrsta:'';ug=0;
         if(ziv==='srce'){s*=1+.05*S.puls;py=ly+lh*.92;}
         else if(ziv==='dise'&&dah){s*=1+.012*(1-Math.cos(dah*2.3));py=ly+lh*.97;} // расте од тла навише
-        else if(ziv==='njise'&&dah){ug=.04*Math.sin(dah*1.6)*Math.min(1,dah);px=lx+lw*(zi.oko?zi.oko[0]:.5);py=ly+lh*(zi.oko?zi.oko[1]:.95);}
+        else if(ziv==='siri'&&dah)s*=1+(zi.kol||.1)*Math.sin(dah*1.3)*Math.min(1,dah); // око своје средине, као зеница
+        else if(ziv==='lebdi'&&dah){lx+=fw*.006*Math.sin(dah*.9)*Math.min(1,dah);py-=fw*.011*Math.sin(dah*1.7)*Math.min(1,dah);ly-=fw*.011*Math.sin(dah*1.7)*Math.min(1,dah);}
+        else if(ziv==='skace'&&dah)ly-=fw*.012*Math.pow(Math.abs(Math.sin(dah*2.4)),1.4)*Math.min(1,dah);
+        else if(ziv==='njise'&&dah){ug=(zi.kol||.04)*Math.sin(dah*1.6)*Math.min(1,dah);px=lx+lw*(zi.oko?zi.oko[0]:.5);py=ly+lh*(zi.oko?zi.oko[1]:.95);}
         lx+=z*tx;ly+=z*ty;px+=z*tx;py+=z*ty;
-        if(ug){x.save();x.translate(px,py);x.rotate(ug);x.drawImage(l.img,lx-px,ly-py,lw,lh);x.restore();}
+        if(ziv==='vrti'&&dah){ // точак гледан искоса: окреће се као круг, па се спљошти на своју ширину
+          x.save();x.translate(px,py);x.scale(lw/lh,1);x.rotate(.9*Math.sin(dah*.55));x.scale(lh/lw,1);x.drawImage(l.img,-lw/2,-lh/2,lw,lh);x.restore();
+        }else if(ug){x.save();x.translate(px,py);x.rotate(ug);x.drawImage(l.img,lx-px,ly-py,lw,lh);x.restore();}
         else if(s!==1)x.drawImage(l.img,px+(lx-px)*s,py+(ly-py)*s,lw*s,lh*s);else x.drawImage(l.img,lx,ly,lw,lh);
         if(ziv==='srce'&&S.puls>.01){ // срце засија кад куцне
           px=-rb+zi.gde[0]*fw+z*tx;py=-rb+zi.gde[1]*fh+z*ty;hr=Math.max(1,lw*.8);
@@ -931,10 +1139,14 @@
     return !(window.matchMedia&&window.matchMedia('(pointer:fine)').matches);
   }
   function izabrana(){return SLIKE.filter(function(s){return s.id===pam.slika;})[0]||SLIKE[0];}
-  function tezine(){return BROJEVI.filter(function(n){return !mali()||n<=24;});}
+  // 120 делова тражи миш и велик прозор: на мањем би делови били ситни, а на столу не би било места да се разложе.
+  function velik(){
+    return window.innerWidth>=1000&&window.innerHeight>=600&&!!(window.matchMedia&&window.matchMedia('(pointer:fine)').matches);
+  }
+  function tezine(){var naj=mali()?24:velik()?120:64;return BROJEVI.filter(function(n){return n<=naj;});}
   function zapoceta(id,n){var a=pam.igre[kljuc(id,n,false)],b=pam.igre[kljuc(id,n,true)];return !!((a&&a.tu&&a.tu.length)||(b&&b.tu&&b.tu.length));}
   function sirS(sl){return sl.vis>1?Math.round(480/sl.vis):480;} // ширина сличице (-s)
-  function slicica(sl){return '<img src="'+PUT+sl.id+'-s.webp" alt="" width="'+sirS(sl)+'" height="'+Math.round(sirS(sl)*sl.vis)+'">';}
+  function slicica(sl){return '<img src="'+PUT+sl.id+'-s.webp" alt="" loading="lazy" decoding="async" width="'+sirS(sl)+'" height="'+Math.round(sirS(sl)*sl.vis)+'">';}
   // Полице са кутијама: Телоград (и мапа на коју се спуштају сложена места), Животиње, Гимнастика.
   // Звездице на кутији показују које су тежине сложене.
   function kutija(sl,tez){
@@ -944,16 +1156,19 @@
       slicica(sl)+'<b>'+esc(sl.ime)+'</b><span class="sl-zvz" aria-hidden="true">'+zz+'</span>'+(poc?'<em>започето</em>':'')+'</button>';
   }
   function polica(isti){
-    var tez=tezine(),st=mapaStanje(),h='<h2>Слагалице</h2><p class="sl-pitanje">Коју слику слажемо?</p><div class="sl-albumi">';
+    var tez=tezine(),st=mapaStanje(),ova,h='<h2>Слагалице</h2><p class="sl-pitanje">Коју слику слажемо?</p><div class="sl-albumi">';
     ALBUMI.forEach(function(a){
-      h+='<section class="sl-album"><h3 class="sl-alb">'+a[1]+'</h3><div class="sl-red">'+SLIKE.filter(function(s){return s.album===a[0];}).map(function(s){return kutija(s,tez);}).join('');
+      h+='<section class="sl-album"><h3 class="sl-alb">'+a[1]+'</h3><div class="sl-red">';
       if(a[0]==='grad')h+='<button type="button" class="sl-kut sl-uspr sl-kmapa" data-sta="mapa" aria-label="Мапа Телограда, на мапи '+st.na+' од '+st.sva+' места'+(st.ceka?', једно место чека да га спустиш':'')+'">'+
         '<img src="'+PUT+'telograd-s.webp" alt="" width="358" height="480"><b>Мапа</b><small>'+st.na+' од '+st.sva+' места</small>'+(st.ceka?'<em>чека те</em>':'')+'</button>';
+      h+=SLIKE.filter(function(s){return s.album===a[0];}).map(function(s){return kutija(s,tez);}).join('');
       h+='</div></section>';
     });
     h+='</div>';
     stanje='polica';
     ploca.className='u-ploca sl-ploca sl-polica'+(isti?'':' sl-novo');ploca.innerHTML=h;ploca.hidden=false;
+    ova=ploca.querySelector('.sl-ova');
+    if(ova&&ova.offsetTop+ova.offsetHeight>ploca.scrollTop+ploca.clientHeight)ploca.scrollTop=ova.offsetTop-(ploca.clientHeight-ova.offsetHeight)/2;
     teren.classList.toggle('sl-meni',!!(G&&G.img));
     alat();
   }
@@ -1002,20 +1217,22 @@
      Место чија је слика сложена постаје картон који дете само спусти на своје место на мапи.
      Мапа спава (затамњена је), а спуштена места су будна и светла. Шта је на мапи, памти се у pam.mapa.
      Додир на будно место отвара његову оживелу слику, а на место које још спава његову слагалицу. */
-  var MP={x:0,y:0,w:0,h:0,r:8,px:0,py:0,pz:0,pzh:0,img:null,m:[],d:null,t:0,talas:null,usk:null,ima:false,sve:false},MVIS=1.33929;
+  var MP={x:0,y:0,w:0,h:0,r:8,px:0,py:0,pz:0,pzh:0,img:null,m:[],d:null,t:0,talas:null,ima:false,sve:false},MVIS=1.33929;
   function mestaMape(){
-    var m=SLIKE.filter(function(s){return s.mapa;}).map(function(s){return{id:s.id,ime:s.ime,o:s.mapa,sl:s};});
-    USKORO.forEach(function(u,i){m.push({id:'u'+i,ime:u[0],o:[u[1],u[2],.33482,.1875],sl:null});});
-    return m;
+    return SLIKE.filter(function(s){return s.mapa;}).map(function(s){return{id:s.id,ime:s.ime,nat:s.kratko||s.ime,o:s.mapa,sl:s};}); // nat: натпис на мапи
   }
   function slozena(id){var q=pam.gotovo[id];return !!(q&&typeof q==='object'&&Object.keys(q).length);}
   function mapaStanje(){ // na: колико је места на мапи; ceka: сложено место које још није спуштено
     var m=mestaMape(),na=0,ceka=null;
-    m.forEach(function(p){if(!p.sl)return;if(pam.mapa[p.id])na++;else if(slozena(p.id)&&!ceka)ceka=p;});
+    m.forEach(function(p){if(pam.mapa[p.id])na++;else if(slozena(p.id)&&!ceka)ceka=p;});
     return{m:m,sva:m.length,na:na,ceka:ceka};
   }
   function mRect(p){return[MP.x+p.o[0]*MP.w,MP.y+p.o[1]*MP.h,p.o[2]*MP.w,p.o[3]*MP.h];}
-  function mestoPod(x,y){var i,q;for(i=0;i<MP.m.length;i++){q=mRect(MP.m[i]);if(x>=q[0]&&x<=q[0]+q[2]&&y>=q[1]&&y<=q[1]+q[3])return MP.m[i];}return null;}
+  function mestoPod(x,y){ // суседна места се мало преклапају: важи оно чијој је средини тачка ближа
+    var naj=null,nd=1.001;
+    MP.m.forEach(function(p){var q=mRect(p),d=Math.max(Math.abs(x-q[0]-q[2]/2)/q[2],Math.abs(y-q[1]-q[3]/2)/q[3])*2;if(d<nd){nd=d;naj=p;}});
+    return naj;
+  }
   function mapaMir(){ // величина картона док чека поред мапе
     var q=MP.d?mRect(MP.d.p):[0,0,MP.w*.335,MP.h*.1875];
     return ogr(Math.min(1.35,(MP.pz-10)/q[2],(MP.pzh-10)/q[3]),.6,1.35);
@@ -1039,7 +1256,7 @@
     else if(MP.sve)h+='<p>Цео Телоград је будан. Сва места су на мапи!</p>';
     else if(upravo)h+='<p>„'+esc(upravo.ime)+'” је на мапи и светли!</p>';
     else h+='<p>Сложи слику неког места, па га спусти на мапу. Тако се Телоград буди, место по место.</p>';
-    h+='<p class="t-sitno">На мапи: '+st.na+' од '+st.sva+' места.'+(st.m.some(function(q){return !q.sl;})?'<span class="sl-vise"> Места без имена стижу ускоро.</span>':'')+'</p>';
+    h+='<p class="t-sitno">На мапи: '+st.na+' од '+st.sva+' места.</p>';
     if(p)dg+='<button type="button" class="dugme" data-sta="sam">Спусти уместо мене</button>';
     dg+='<button type="button" class="dugme'+(p?'':' dugme-glavno')+'" data-sta="slike">Слике</button>';
     mapaEl.innerHTML=h+'<div class="t-dugmad">'+dg+'</div>';
@@ -1054,7 +1271,7 @@
     if(nosim)pusti(true);
     krajZatvori();
     stanje='mapa';ploca.hidden=true;teren.classList.remove('sl-meni');lidPokazi(false);savet.hidden=true;
-    MP.m=st.m;MP.d=null;MP.talas=null;MP.usk=null;MP.t=0;MP.ima=!!st.ceka;MP.sve=st.na===st.sva;
+    MP.m=st.m;MP.d=null;MP.talas=null;MP.t=0;MP.ima=!!st.ceka;MP.sve=st.na===st.sva;
     mapaTekst(st.ceka);mapaEl.hidden=false;alat();
     mapaMere();
     if(st.ceka)mapaDeo(st.ceka);
@@ -1063,7 +1280,7 @@
   }
   function mapaZatvori(){
     if(MP.d&&MP.d.nosi)try{vrh.releasePointerCapture(MP.d.id);}catch(_){}
-    MP.d=null;MP.talas=null;MP.usk=null;mapaEl.hidden=true;
+    MP.d=null;MP.talas=null;mapaEl.hidden=true;
     if(stanje==='mapa'){stanje='meni';vrh.style.cursor='';}
     prljavo=true;
   }
@@ -1079,8 +1296,7 @@
       }
     }
     m=mestoPod(p.x,p.y);if(!m)return;
-    if(!m.sl){MP.usk={p:m,t:0};trazi();}
-    else if(pam.mapa[m.id]){mapaZatvori();kraj(m.sl,null,null,'mapa');}
+    if(pam.mapa[m.id]){mapaZatvori();kraj(m.sl,null,null,'mapa');}
     else if(slozena(m.id)){if(!d||d.p!==m){MP.ima=true;mapaTekst(m);mapaMere();mapaDeo(m);trazi();}}
     else{pam.slika=m.id;cuvaj();mapaZatvori();meni();}
   }
@@ -1089,7 +1305,7 @@
     if(d&&d.nosi){if(e.pointerId===d.id){d.x=p.x+d.ux;d.y=p.y+d.uy;trazi();}return;}
     if(e.pointerType!=='mouse')return;
     q=d&&!d.leti?mRect(d.p):null;m=mestoPod(p.x,p.y);
-    vrh.style.cursor=q&&Math.abs(p.x-d.x)<q[2]*d.s/2+8&&Math.abs(p.y-d.y)<q[3]*d.s/2+8?'grab':m&&m.sl?'pointer':'';
+    vrh.style.cursor=q&&Math.abs(p.x-d.x)<q[2]*d.s/2+8&&Math.abs(p.y-d.y)<q[3]*d.s/2+8?'grab':m?'pointer':'';
   }
   // silom: картон се само спусти где јесте (прекинут додир), без шкљоцања на место.
   function mapaGore(e,silom){
@@ -1125,7 +1341,6 @@
       if(l&&l.t>=l.T){d.leti=null;mapaLegao();}
     }
     if(MP.talas){MP.talas.t+=dt;jos=true;if(MP.talas.t>1.3)MP.talas=null;}
-    if(MP.usk){MP.usk.t+=dt;jos=true;if(MP.usk.t>1.6)MP.usk=null;}
     return jos;
   }
   function natpis(c,t,x,y,f,jak,naj){ // име места на тамној плочици; naj: највећа ширина (на малој мапи слова се смање, а испод 7 тачака се не пише)
@@ -1136,7 +1351,7 @@
     c.fillStyle=jak?'#fff':'rgba(255,255,255,.88)';c.fillText(t,x,y);c.textAlign='start';
   }
   function crtajMapuDno(c){
-    var r=MP.r,im=MP.img,i,p,q,gr,IW,IH,f;
+    var r=MP.r,im=MP.img,i,gr,IW,IH,f;
     c.setTransform(g,0,0,g,0,0);
     for(i=0;i<6;i++){c.fillStyle='rgba(12,6,24,.075)';obl(c,MP.x-r-i*1.6,MP.y-r-i*1.6+5,MP.w+2*r+i*3.2,MP.h+2*r+i*3.2,r*.8+i*1.6);c.fill();}
     gr=c.createLinearGradient(MP.x-r,MP.y-r,MP.x+MP.w+r,MP.y+MP.h+r);gr.addColorStop(0,'#84505a');gr.addColorStop(1,'#4c2b3d');
@@ -1147,18 +1362,19 @@
     IW=im.naturalWidth;IH=im.naturalHeight;f=ogr(MP.w*.036,10,18);
     c.drawImage(im,MP.x,MP.y,MP.w,MP.h);
     if(!MP.sve){c.fillStyle='rgba(22,14,50,.68)';c.fillRect(MP.x,MP.y,MP.w,MP.h);} // град спава
-    for(i=MP.m.length-1;i>=0;i--){ // прво места која тек стижу, преко њих она која имају слику
-      p=MP.m[i];q=mRect(p);
-      if(p.sl&&pam.mapa[p.id]){ // будно место
-        if(!MP.sve)c.drawImage(im,p.o[0]*IW,p.o[1]*IH,p.o[2]*IW,p.o[3]*IH,q[0],q[1],q[2],q[3]);
-        c.strokeStyle='#fff4c7';c.lineWidth=2;c.strokeRect(q[0],q[1],q[2],q[3]);
-        natpis(c,p.ime,q[0]+q[2]/2,q[1]+q[3]-Math.min(f,q[3]*.2)*.6,f,true,q[2]*.96);
-      }else if(!MP.sve){
-        c.setLineDash(p.sl?[7,5]:[2,6]);c.strokeStyle=p.sl?'rgba(255,244,199,.9)':'rgba(255,244,199,.34)';c.lineWidth=p.sl?2:1.5;
-        obl(c,q[0]+1,q[1]+1,q[2]-2,q[3]-2,6);c.stroke();c.setLineDash([]);
-        if(p.sl)natpis(c,p.ime,q[0]+q[2]/2,q[1]+q[3]/2+Math.min(f,q[3]*.2)*.35,f,false,q[2]*.92);
-      }
-    }
+    if(!MP.sve)MP.m.forEach(function(p){ // прво слике будних места, па тек онда оквири и натписи, да их сусед не прекрије
+      var q=mRect(p);if(pam.mapa[p.id])c.drawImage(im,p.o[0]*IW,p.o[1]*IH,p.o[2]*IW,p.o[3]*IH,q[0],q[1],q[2],q[3]);
+    });
+    MP.m.forEach(function(p){
+      var q=mRect(p),bud=pam.mapa[p.id];
+      if(bud){c.strokeStyle='#fff4c7';c.lineWidth=2;c.strokeRect(q[0],q[1],q[2],q[3]);}
+      else{c.setLineDash([7,5]);c.strokeStyle='rgba(255,244,199,.62)';c.lineWidth=1.6;obl(c,q[0]+1,q[1]+1,q[2]-2,q[3]-2,6);c.stroke();c.setLineDash([]);}
+    });
+    MP.m.forEach(function(p){
+      var q=mRect(p),v=Math.min(f,q[3]*.2);
+      if(pam.mapa[p.id])natpis(c,p.nat,q[0]+q[2]/2,q[1]+q[3]-v*.6,f,true,q[2]*.96);
+      else natpis(c,p.nat,q[0]+q[2]/2,q[1]+q[3]/2+v*.35,f,false,q[2]*.92);
+    });
   }
   function crtajMapuVrh(c){
     var d=MP.d,q,a,w,h,deb,p;
@@ -1179,7 +1395,6 @@
       c.restore();
     }
     if(MP.talas){p=MP.talas;a=p.t/1.3;c.globalAlpha=Math.max(0,1-a)*.9;c.lineWidth=MP.w*.05*(1-.5*a);c.strokeStyle='#fff4c7';krug(c,p.x,p.y,a*MP.w*.6);c.stroke();c.globalAlpha=1;}
-    if(MP.usk){p=MP.usk;q=mRect(p.p);c.globalAlpha=ogr((1.6-p.t)*2.5,0,1);natpis(c,'Ускоро',q[0]+q[2]/2,q[1]+q[3]/2+5,ogr(MP.w*.038,11,18),true);c.globalAlpha=1;}
   }
   mapaEl.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b)return;
