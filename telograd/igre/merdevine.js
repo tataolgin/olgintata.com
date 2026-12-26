@@ -2977,7 +2977,13 @@
   function tabla(h,klasa){
     ploca.className='u-ploca'+(klasa?' u-'+klasa:'');ploca.innerHTML=h;ploca.hidden=false;ploca.scrollTop=0;
     var b=ploca.querySelector('.dugme-glavno');if(b&&!dodir)try{b.focus({preventScroll:true});}catch(e){}
+    uklopi();
     clearTimeout(redSat);redBr=0;tablaOd=performance.now();if(ploca.querySelector('.u-red'))redSat=setTimeout(redSledeci,300);
+  }
+  // Табла која не стаје на екран стеже се корак по корак (s1 до s6 у igre.css), па и на ниском екрану све стане без клизања.
+  function uklopi(){
+    var k;for(k=1;k<7;k++)ploca.classList.remove('s'+k);
+    for(k=1;k<7&&!ploca.hidden&&(ploca.scrollHeight>ploca.clientHeight+1||ploca.scrollWidth>ploca.clientWidth+1);k++)ploca.classList.add('s'+k);
   }
   // Текст на табли долеће део по део (.u-red), да детету не стигне све одједном: пред ниво пасус по пасус,
   // а после нивоа прво ко је стигао и ко је житељ, па звездице и награда. Прескакање је у два корака:
@@ -3026,6 +3032,7 @@
     ploca.querySelectorAll('[data-tezina]').forEach(function(x){x.setAttribute('aria-pressed',+x.dataset.tezina===P.tez);});
     ploca.querySelector('#u-odakle').innerHTML=odakle();
     ploca.querySelector('#u-naj').innerHTML=u.naj?' Најбоље до сада: <b>'+u.naj+'</b>.':'';
+    uklopi();
   }
   function izaberi(i){odNivoa=nivo=i;ucitaj(i);crtaj();dugmadNivoa();}
   function izaberiDeo(k){ // први ниво тог дела који још није пређен
@@ -3149,12 +3156,12 @@
     polje.style.width=w+'px';polje.style.height=h+'px';
     var dpr=Math.min(window.devicePixelRatio||1,3);
     platno.width=Math.round(w*dpr);platno.height=Math.round(h*dpr);raz=platno.width/W;pozadina=null;
-    crtaj();
+    crtaj();uklopi();
   }
   Igre.lik=crtajLika; // исти ликови и у игрици „Преко Црвене линије”
   Igre.igre.merdevine={otvori:function(){
     meri();
     if(faza==='meni'||!N)meni();else if(faza==='igra')pauza();else crtaj();
   },meri:meri};
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!radi)crtaj();});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(!radi)crtaj();uklopi();});
 })();

@@ -192,19 +192,6 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-delovi button{padding:.2rem .95rem .28rem;border:2px solid var(--nebo-jako);border-radius:99px;background:var(--papir);color:var(--noc);font:800 .98rem var(--naslovi);cursor:pointer}
 .u-delovi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj)}
 .u-delovi+.u-nivoi{width:100%;margin-top:.5rem}
-/* Табла за избор има два лика, три тежине, два дела и до 32 нивоа, па на нижим екранима прво отпадне опис, па наслов (исто име пише и у траци на врху). */
-@media (max-height:760px){#u-ploca.u-meni .u-opis{display:none}#u-ploca.u-meni .u-delovi{margin-top:.55rem}}
-@media (max-height:680px){#u-ploca.u-meni h2{display:none}#u-ploca.u-meni .u-likovi{margin-top:.1rem}#u-ploca.u-meni .u-likovi img{width:3.4rem;height:3.4rem}#u-ploca.u-meni #u-odakle{margin-top:.45rem}#u-ploca.u-meni .u-komande{margin-top:.2rem}#u-ploca.u-meni .t-dugmad{margin-top:.6rem}}
-@media (max-height:600px){#u-ploca.u-meni{padding-top:.7rem;padding-bottom:.8rem}#u-ploca.u-meni .u-komande{display:none}#u-ploca.u-meni .u-likovi img{width:2.7rem;height:2.7rem}#u-ploca.u-meni .u-tezina{margin-top:.5rem}#u-ploca.u-meni .u-tezina button{min-height:1.95rem}#u-ploca.u-meni .u-delovi{margin-top:.45rem}#u-ploca.u-meni .u-delovi button{padding:.08rem .8rem .16rem}#u-ploca.u-meni .u-nivoi{margin-top:.45rem;gap:.32rem}#u-ploca.u-meni #u-odakle{margin-top:.35rem}#u-ploca.u-meni .t-dugmad{margin-top:.45rem}}
-@media (orientation:landscape) and (max-height:480px){
-  #u-ploca.u-meni{width:min(94vw,37rem);row-gap:.3rem;padding-top:.6rem}
-  #u-ploca.u-meni .u-likovi{grid-row:1/4;flex-direction:column;margin:0}
-  #u-ploca.u-meni .u-tezina{grid-column:2;grid-row:1;margin-top:0}
-  #u-ploca.u-meni .u-delovi{grid-column:2;grid-row:2;margin-top:0}
-  #u-ploca.u-meni .u-nivoi{--kol:var(--kol3,11);gap:.3rem;margin-top:0} /* широко и ниско: највише три реда */
-  #u-ploca.u-meni #u-odakle{grid-column:1/-1;grid-row:4;margin:0;padding-right:8.5rem;text-align:left}
-  #u-ploca.u-meni .t-dugmad{grid-row:4;justify-content:flex-end;margin-top:.1rem}
-}
 .u-tezina{display:flex;justify-content:center;gap:.4rem;max-width:18rem;margin:.7rem auto 0} /* колико тешко: лако, средње или тешко */
 .u-tezina button{flex:1 1 0;min-height:2.2rem;padding:.1rem .2rem .15rem;border:2px solid var(--nebo-jako);border-radius:99px;background:var(--papir);color:var(--noc);font:800 1rem var(--naslovi);cursor:pointer}
 .u-tezina button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
@@ -222,6 +209,82 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 }
 @media (max-width:22.5rem){.u-ploca .u-svi img{width:1.66rem;height:1.66rem}}
 .u-nivoi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
+/* Табле „Уз мердевине” морају да стану без клизања на сваки екран, а прегледач са својим тракама оставља мање места него што уређај има.
+   Зато merdevine.js (uklopi) табли која не стаје додаје s1, па s2 и тако до s6, док не стане: прво отпада оно што пише и другде, па се тек онда смањује. */
+#u-ploca.u-meni.s1 .u-opis{display:none}
+#u-ploca.u-meni.s1 .u-delovi{margin-top:.55rem}
+#u-ploca.u-meni.s2 h2{display:none} /* исто име пише и у траци на врху */
+#u-ploca.u-meni.s2 .u-likovi{margin-top:.1rem}
+#u-ploca.u-meni.s2 .u-likovi img{width:3.4rem;height:3.4rem}
+#u-ploca.u-meni.s2 .u-nivoi{--kol:var(--kol4,6)}
+#u-ploca.u-meni.s2 #u-odakle{margin-top:.45rem}
+#u-ploca.u-meni.s2 .u-komande{margin-top:.2rem}
+#u-ploca.u-meni.s2 .t-dugmad{margin-top:.6rem}
+#u-ploca.u-meni.s3{padding-top:.7rem;padding-bottom:.8rem}
+#u-ploca.u-meni.s3 .u-komande{display:none}
+#u-ploca.u-meni.s3 .u-likovi img{width:2.7rem;height:2.7rem}
+#u-ploca.u-meni.s3 .u-tezina{margin-top:.5rem}
+#u-ploca.u-meni.s3 .u-tezina button{min-height:1.95rem}
+#u-ploca.u-meni.s3 .u-delovi{margin-top:.45rem}
+#u-ploca.u-meni.s3 .u-delovi button{padding:.08rem .8rem .16rem}
+#u-ploca.u-meni.s3 .u-nivoi{margin-top:.45rem;gap:.32rem}
+#u-ploca.u-meni.s3 #u-odakle{margin-top:.35rem}
+#u-ploca.u-meni.s3 .t-dugmad{margin-top:.45rem}
+#u-ploca.u-meni.s4 .u-likovi button{display:flex;align-items:center;justify-content:center;gap:.4rem;width:auto;min-width:7.2rem;padding:.25rem .8rem .25rem .35rem} /* сличица лево, име десно */
+#u-ploca.u-meni.s4 .u-likovi img{width:2.2rem;height:2.2rem;margin:0}
+#u-ploca.u-meni.s5{padding-top:.5rem;padding-bottom:.6rem}
+#u-ploca.u-meni.s5 .u-tezina,#u-ploca.u-meni.s5 .u-delovi,#u-ploca.u-meni.s5 .u-nivoi{margin-top:.35rem}
+#u-ploca.u-meni.s5 .dugme{min-height:2.5rem}
+#u-ploca.u-meni.s6 .u-nivoi{gap:.22rem}
+#u-ploca.u-meni.s6 #u-odakle{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#u-ploca.u-meni.s6 .u-nivoi button{width:min(1.95rem,calc((100% - (var(--kol,6) - 1)*.22rem)/var(--kol,6)));font-size:1rem}
+#u-ploca.u-uvod.s1,#u-ploca.u-vrh.s1,#u-ploca.u-kraj.s1{width:min(94vw,23rem);padding:.7rem 1rem .9rem}
+#u-ploca:not(.u-meni).s1 p{margin-top:.35rem;line-height:1.36}
+#u-ploca:not(.u-meni).s1 .t-dugmad{margin-top:.6rem}
+#u-ploca.u-vrh.s1 .u-zitelj{width:4.4rem;height:4.4rem;margin-bottom:.4rem}
+#u-ploca.u-kraj.s1 .u-svi{gap:.2rem;margin-top:.45rem}
+#u-ploca.u-kraj.s1 .u-svi img{width:1.75rem;height:1.75rem}
+#u-ploca:not(.u-meni).s2 h2{font-size:1.25rem}
+#u-ploca.u-uvod.s2 .u-redovi{font-size:.98rem;line-height:1.32}
+#u-ploca.u-uvod.s2 .u-redovi>span.u-red+.u-red{margin-top:.25rem}
+#u-ploca.u-vrh.s2 .u-zitelj{width:3.6rem;height:3.6rem}
+#u-ploca.u-kraj.s2 .u-svi img{width:1.5rem;height:1.5rem}
+#u-ploca.u-uvod.s3 .u-preskoci{display:none} /* дугме „Крени” и додир табле раде исто */
+#u-ploca:not(.u-meni).s3 .dugme{min-height:2.5rem;font-size:1.02rem}
+#u-ploca:not(.u-meni).s3 .t-dugmad{margin-top:.45rem}
+#u-ploca:not(.u-meni).s4{padding:.45rem .9rem .6rem}
+#u-ploca:not(.u-meni).s4 p,#u-ploca.u-uvod.s4 .u-redovi{margin-top:.2rem;font-size:.93rem;line-height:1.28}
+#u-ploca:not(.u-meni).s5{top:50%;max-height:calc(100% - .8rem)} /* тек кад ништа друго не помаже, табла покрије и траку на врху */
+@media (orientation:landscape) and (max-height:480px){
+  #u-ploca.u-meni{width:min(94vw,37rem);row-gap:.3rem}
+  #u-ploca.u-meni h2,#u-ploca.u-meni .u-opis{display:none}
+  #u-ploca.u-meni .u-likovi{grid-row:1/4;flex-direction:column;margin:0}
+  #u-ploca.u-meni .u-likovi img{width:2.7rem;height:2.7rem}
+  #u-ploca.u-meni .u-tezina{grid-column:2;grid-row:1;margin-top:0}
+  #u-ploca.u-meni .u-delovi{grid-column:2;grid-row:2;margin-top:0}
+  #u-ploca.u-meni .u-delovi button{padding:.08rem .8rem .16rem}
+  #u-ploca.u-meni .u-nivoi{--kol:var(--kol3,11);gap:.3rem;margin-top:0} /* широко и ниско: највише три реда */
+  #u-ploca.u-meni #u-odakle{grid-column:1/-1;grid-row:4;margin:0;padding-right:8.5rem;text-align:left}
+  #u-ploca.u-meni .t-dugmad{grid-row:4;justify-content:flex-end;margin-top:.1rem}
+  #u-ploca.u-meni.s2{width:min(94vw,40rem);grid-template-columns:auto 1.5fr 1fr;column-gap:.7rem} /* тежина и делови у истом реду */
+  #u-ploca.u-meni.s2 .u-delovi{grid-column:3;grid-row:1}
+  #u-ploca.u-meni.s2 .u-delovi button{padding:.1rem .6rem .18rem;white-space:nowrap}
+  #u-ploca.u-meni.s2 .u-nivoi{--kol:var(--kol3,11);grid-column:2/4;grid-row:2/4}
+  #u-ploca.u-meni.s4 .u-likovi{gap:.5rem}
+  #u-ploca.u-meni.s4 .u-tezina button{padding:.1rem .1rem .15rem}
+  #u-ploca.u-meni.s5{row-gap:.2rem;column-gap:.5rem}
+  #u-ploca.u-meni.s5 .u-tezina,#u-ploca.u-meni.s5 .u-delovi,#u-ploca.u-meni.s5 .u-nivoi{margin-top:0}
+  #u-ploca.u-meni.s5 .u-likovi button{min-width:0;padding-right:.55rem;gap:.3rem;font-size:.95rem}
+  #u-ploca.u-meni.s5 .u-likovi img{width:1.9rem;height:1.9rem}
+  #u-ploca.u-meni.s5 .u-tezina,#u-ploca.u-meni.s5 .u-delovi{gap:.25rem}
+  #u-ploca.u-meni.s5 .u-tezina button,#u-ploca.u-meni.s5 .u-delovi button{min-height:1.8rem;font-size:.88rem}
+  #u-ploca.u-meni.s5 .u-delovi button{padding:.1rem .4rem .18rem}
+  #u-ploca.u-meni.s6{padding:.4rem .7rem .45rem}
+  #u-ploca.u-meni.s6 .dugme{min-height:2.2rem;font-size:1rem}
+  #u-ploca.u-vrh.s1,#u-ploca.u-kraj.s1{width:min(92vw,37rem)}
+  #u-ploca.u-uvod.s1{width:min(94vw,40rem)}
+  #u-ploca.u-vrh.s1 .u-zitelj{margin:.2rem .3rem}
+}
 /* Дугме за паузу зове се u-stani, јер је u-pauza име табле за паузу. */
 .u-stani{flex:none;width:2rem;height:2rem;padding:0;border:2px solid currentColor;border-radius:50%;background:none;color:inherit;opacity:.85;cursor:pointer}
 .u-stani svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
