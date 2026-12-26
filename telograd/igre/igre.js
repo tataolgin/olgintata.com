@@ -96,7 +96,7 @@ var Igre=(function(){
     try{
       if(!ac)noviTok();
       if(ac.state!=='running'){nastavi();if(sat()-acOd>1500)return;} // прекинут ток не сме да скупља тонове, па да их после пусти све одједном
-      NOTE[ime].forEach(function(n){ton(n[0],n[1],n[2],n[3]);});
+      (NOTE[ime]||ime).forEach(function(n){ton(n[0],n[1],n[2],n[3]);}); // име звука или низ тонова
     }catch(e){}
   }
   function crtajZvuk(){
@@ -148,7 +148,7 @@ var Igre=(function(){
   });
 
   /* ---------- прелазак са једног приказа на други ---------- */
-  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','skele','album'];
+  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','skele','slagalice','album'];
   function prikazi(){
     var id=location.hash.slice(1);if(PRIKAZI.indexOf(id)<0)id='izbor';
     ['izbor'].concat(PRIKAZI).forEach(function(p){$('p-'+p).hidden=p!==id;});

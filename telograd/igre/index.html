@@ -21,6 +21,7 @@
 <link rel="preload" href="../../assets/fonts/golos-cyr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/css/site.css">
 <link rel="stylesheet" href="igre.css">
+<link rel="stylesheet" href="slagalice.css">
 </head>
 <body>
 
@@ -73,6 +74,11 @@
       <a class="plakat pl-skele" href="#skele">
         <span class="pl-slika" aria-hidden="true"></span>
         <span class="pl-tekst"><strong>Зидање Скела</strong><span>Сложи беле каменчиће и сазидај нову кост.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
+      <a class="plakat pl-slagalice" href="#slagalice">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Слагалице</strong><span>Сложи слику из Телограда, део по део, па гледај како оживи.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
     </div>
@@ -178,6 +184,25 @@
   </div>
 </div>
 
+<!-- Слагалице -->
+<div class="prikaz igra" id="p-slagalice" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="sl-stanje"><h1>Слагалице</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren sl-teren" id="sl-teren">
+    <canvas id="sl-dno" width="360" height="480" role="img" aria-label="Сто са слагалицом: табла и делови које треба сложити"></canvas>
+    <canvas id="sl-scena" width="16" height="12" aria-hidden="true" hidden></canvas>
+    <canvas id="sl-vrh" width="360" height="480" aria-hidden="true"></canvas>
+    <i class="sl-linija" id="sl-linija" aria-hidden="true"></i>
+    <p class="sl-savet" id="sl-savet" hidden></p>
+    <button class="sl-lid" id="sl-lid" type="button" hidden></button>
+    <div class="sl-kraj" id="sl-kraj" aria-live="polite" hidden></div>
+    <div class="u-ploca sl-ploca" id="sl-ploca" hidden></div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -206,6 +231,7 @@
 <script src="merdevine.js"></script>
 <script src="crvena-linija.js"></script>
 <script src="skele.js"></script>
+<script src="slagalice.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>
