@@ -2141,16 +2141,19 @@
 
   /* ---------- ток игре ---------- */
   // Струја тече и иза табли (избор нивоа, увод, крај нивоа), а стане само у паузи и кад се игра не види.
-  var radi=false,proslo=0,ost=0;
+  var radi=false,ceka=false,proslo=0,ost=0;
+  // Следећа слика се тражи само ако већ није затражена: пауза и наставак унутар исте слике иначе оставе две петље које обе цртају.
+  function trazi(){if(ceka)return;ceka=true;requestAnimationFrame(okvir);}
   function okvir(t){
+    ceka=false;
     if(!radi)return;
     if(prikaz.hidden||document.hidden){radi=false;pauza();return;}
     try{
       ost=Math.min(.1,ost+Math.min(.05,(t-proslo)/1000));proslo=t;
       while(ost>=KORAK&&radi){ost-=KORAK;korak(KORAK);}
-    }finally{crtaj();if(radi)requestAnimationFrame(okvir);} // и кад корак пукне, слика се нацрта и следећа се тражи: једна грешка не сме да заустави игру
+    }finally{crtaj();if(radi)trazi();} // и кад корак пукне, слика се нацрта и следећа се тражи: једна грешка не сме да заустави игру
   }
-  function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;requestAnimationFrame(okvir);}
+  function pokreni(){if(radi)return;radi=true;proslo=performance.now();ost=0;trazi();}
 
   function crtajStanje(){
     if(faza==='meni'){stanjeEl.innerHTML='<h1>Преко Црвене линије</h1>';return;}
