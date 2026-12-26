@@ -586,7 +586,7 @@
     return{sa:sa,kw:kw,ww:ww,mg:ww*mk,cw:cw,ch:chh,x:sa?4+(aw-cw)/2:(W-cw)/2,y:sa?(H-chh)/2:Math.max(2,(ah-chh)/2),
       gs:Math.min(window.devicePixelRatio||1,gMax,Math.sqrt(5e6/(cw*chh)))};
   }
-  function velikiSlojevi(m){return m.ww*m.gs>1250;} // мањи слојеви су широки 1200 тачака
+  function velikiSlojevi(m){return m.ww*m.gs>1000;} // мањи слојеви су рађени за слику широку 900 тачака, већи за 1800
   // Мека сенка слоја: његов обрис смањен, па развучен.
   function senkaSloja(img){
     var w=Math.max(8,Math.round(img.naturalWidth/14)),h=Math.max(8,Math.round(img.naturalHeight/14)),a=document.createElement('canvas'),b=document.createElement('canvas'),x;
