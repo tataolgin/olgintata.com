@@ -176,6 +176,8 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-meni .u-nivoi{margin-top:.4rem;gap:.3rem;max-width:calc(var(--kol,6)*2.5rem)}
   .u-ploca.u-meni .u-nivoi button{width:min(2.2rem,calc((100% - (var(--kol,6) - 1)*.3rem)/var(--kol,6)));font-size:1rem}
   .u-ploca.u-meni #u-odakle{margin-top:.25rem}
+  #u-ploca.u-meni h2{grid-column:1} /* Први и Други део стоје у реду са насловом */
+  .u-ploca.u-meni .u-delovi{grid-row:1;grid-column:2;margin:0}
   .u-ploca.u-meni .t-dugmad{grid-column:1/-1;margin-top:.55rem}
   /* на ниском екрану табла пред ниво је шира, а пасуси збијенији, да и најдужи увод стане без клизања */
   .u-ploca.u-uvod{width:min(86vw,37rem)}
@@ -184,6 +186,10 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca.u-uvod .u-preskoci{position:absolute;right:1.1rem;bottom:1.35rem;margin:0}
 }
 @media (max-height:600px){.u-ploca.u-meni .u-opis{display:none}.u-ploca.u-meni .u-likovi{margin-top:.5rem}.u-ploca.u-meni .u-likovi img{width:3.2rem;height:3.2rem}}
+.u-delovi{display:flex;justify-content:center;gap:.4rem;margin-top:.8rem}
+.u-delovi button{padding:.2rem .95rem .28rem;border:2px solid var(--nebo-jako);border-radius:99px;background:var(--papir);color:var(--noc);font:800 .98rem var(--naslovi);cursor:pointer}
+.u-delovi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj)}
+.u-delovi+.u-nivoi{width:100%;margin-top:.5rem}
 .u-nivoi{--kol:var(--kol6,6);display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin:.8rem auto 0;max-width:calc(var(--kol,6)*2.9rem)}
 @media (max-height:700px){.u-nivoi{--kol:var(--kol4,6)}} /* на ниском екрану највише четири реда, да „Крени” стане */
 .u-nivoi button{position:relative;width:min(2.5rem,calc((100% - (var(--kol,6) - 1)*.4rem)/var(--kol,6)));height:auto;aspect-ratio:1/1;padding:0;border:2px solid var(--nebo-jako);border-radius:50%;background:var(--papir);color:var(--noc);font:800 1.1rem var(--naslovi);cursor:pointer}
@@ -195,6 +201,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca .u-svi{gap:.22rem}
   .u-ploca .u-svi img{width:1.85rem;height:1.85rem}
 }
+@media (max-width:22.5rem){.u-ploca .u-svi img{width:1.66rem;height:1.66rem}}
 .u-nivoi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
 /* Дугме за паузу зове се u-stani, јер је u-pauza име табле за паузу. */
 .u-stani{flex:none;width:2rem;height:2rem;padding:0;border:2px solid currentColor;border-radius:50%;background:none;color:inherit;opacity:.85;cursor:pointer}
