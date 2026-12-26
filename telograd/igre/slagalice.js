@@ -28,6 +28,8 @@
   /* ---------- шта се памти ---------- */
   var KLJUC='telograd-slagalice',pam={slika:'pumpa',n:12,okr:false,igre:{},gotovo:{},savet:0};
   try{var staro=JSON.parse(localStorage.getItem(KLJUC));if(staro)Object.keys(pam).forEach(function(k){if(k in staro)pam[k]=staro[k];});}catch(e){}
+  ['igre','gotovo'].forEach(function(k){if(!pam[k]||typeof pam[k]!=='object')pam[k]={};}); // оштећен запис не сме да заустави игру
+  pam.okr=pam.okr===true;pam.savet=+pam.savet||0;
   function cuvaj(){try{localStorage.setItem(KLJUC,JSON.stringify(pam));}catch(e){}}
   function kljuc(id,n,okr){return id+'|'+n+(okr?'|o':'');}
 
@@ -243,7 +245,7 @@
     var t=TEZINE.filter(function(z){return z[0]===n;})[0],kl=kljuc(sl.id,n,okr),sac=nastavak?pam.igre[kl]:null,ova;
     if(nosim)pusti(true);
     krajZatvori();
-    if(sac&&(!sac.tu||sac.tu.length>=n))sac=null;
+    if(sac&&(!Array.isArray(sac.tu)||sac.tu.length>=n))sac=null;
     ova=G={sl:sl,n:n,K:t[1],R:t[2],okr:okr,kl:kl,seme:sac?sac.seme:Math.floor(Math.random()*2147483647),img:null,red:[],uvod:null,niz:0,zadnji:0,cista:0,gotova:false};
     iseci(G);
     if(sac)sac.tu.forEach(function(i){if(G.delovi[i])G.delovi[i].tu=true;});
