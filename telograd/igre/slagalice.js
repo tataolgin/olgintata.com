@@ -1054,6 +1054,7 @@
     trazi();
   }
   function okreni(d){
+    if(!G.okr)return; // кад је окретање искључено, део се не окреће ничим: ни десним тастером, ни точкићем, ни тастером
     d.k=(d.k+1)%4;if(d.k===0)d.ug-=2*PI;
     d.cu=d.k*PI/2;d.nag=0;zv(OKRET);trazi();
   }
