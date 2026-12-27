@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Играј се у Телограду</title>
-<meta name="description" content="Седам игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице и Низ Црвену линију. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
+<meta name="description" content="Осам игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију и Туђим очима. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
 <link rel="canonical" href="https://olgintata.com/telograd/igre/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="Играј се у Телограду">
-<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице и Низ Црвену линију. Седам игрица из Телограда.">
+<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију и Туђим очима. Осам игрица из Телограда.">
 <meta property="og:url" content="https://olgintata.com/telograd/igre/">
 <meta property="og:image" content="https://olgintata.com/assets/img/og.jpg">
 <meta name="theme-color" content="#e4f2fb">
@@ -22,6 +22,7 @@
 <link rel="stylesheet" href="../../assets/css/site.css">
 <link rel="stylesheet" href="igre.css">
 <link rel="stylesheet" href="slagalice.css">
+<link rel="stylesheet" href="tudjim-ocima.css">
 </head>
 <body>
 
@@ -84,6 +85,11 @@
       <a class="plakat pl-plovidba" href="#plovidba">
         <span class="pl-slika" aria-hidden="true"></span>
         <span class="pl-tekst"><strong>Низ Црвену линију</strong><span>Води зрнце низ струју, скупи дружину и облепи уљезе.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
+      <a class="plakat pl-tudjim" href="#tudjim-ocima">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Туђим очима</strong><span>Погледај Машино двориште очима Пуфнице и сове.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
     </div>
@@ -228,6 +234,27 @@
   </div>
 </div>
 
+<!-- Туђим очима -->
+<div class="prikaz igra" id="p-tudjim-ocima" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="to-stanje"><h1>Туђим очима</h1><button class="to-promeni" id="to-promeni" type="button" hidden>Избор</button></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren to-teren" id="to-teren">
+    <canvas id="to-platno" width="640" height="360" role="img" aria-label="Машино двориште виђено очима животиње"></canvas>
+    <i class="to-nisan" id="to-nisan" aria-hidden="true" hidden></i>
+    <button class="to-strana l" id="to-strana-l" type="button" aria-label="Окрени се лево" hidden><svg class="to-talasi" viewBox="0 0 40 100" aria-hidden="true"><path d="M30 14q-26 36 0 72"/><path d="M20 28q-16 22 0 44"/><path d="M10 40q-8 10 0 20"/></svg><svg class="to-sapica" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="31" rx="10" ry="8"/><ellipse cx="11" cy="21" rx="4.2" ry="5.4"/><ellipse cx="19" cy="13" rx="4.2" ry="5.6"/><ellipse cx="29" cy="13" rx="4.2" ry="5.6"/><ellipse cx="37" cy="21" rx="4.2" ry="5.4"/></svg><svg class="to-strelica" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <button class="to-strana d" id="to-strana-d" type="button" aria-label="Окрени се десно" hidden><svg class="to-talasi" viewBox="0 0 40 100" aria-hidden="true"><path d="M30 14q-26 36 0 72"/><path d="M20 28q-16 22 0 44"/><path d="M10 40q-8 10 0 20"/></svg><svg class="to-sapica" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="31" rx="10" ry="8"/><ellipse cx="11" cy="21" rx="4.2" ry="5.4"/><ellipse cx="19" cy="13" rx="4.2" ry="5.6"/><ellipse cx="29" cy="13" rx="4.2" ry="5.6"/><ellipse cx="37" cy="21" rx="4.2" ry="5.4"/></svg><svg class="to-strelica" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <div class="to-oblak" id="to-oblak" aria-live="polite" hidden><img alt="" width="96" height="96"><p></p></div>
+    <button class="to-dugme to-kreni" id="to-kreni" type="button" hidden></button>
+    <button class="to-dugme to-culo" id="to-culo" type="button" hidden></button>
+    <button class="to-dugme to-masa" id="to-masa" type="button" hidden>Машине очи</button>
+    <div class="to-kapija" id="to-kapija" aria-hidden="true" hidden></div>
+    <div class="u-ploca to-ploca" id="to-ploca" hidden></div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -259,6 +286,8 @@
 <script src="slagalice.js"></script>
 <script src="plovidba-novine.js"></script>
 <script src="plovidba.js"></script>
+<script src="tudjim-ocima-atlas.js"></script>
+<script src="tudjim-ocima.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>

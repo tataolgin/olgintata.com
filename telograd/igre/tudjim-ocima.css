@@ -1,0 +1,121 @@
+/* „Туђим очима”: двориште преко целог терена, а преко њега облачић, дугмад и табле */
+.pl-tudjim .pl-slika{background:#b9c98a url("../../assets/img/telograd/igra-tudjim-ocima.webp") 50% 45%/cover;border-bottom:2px solid var(--noc)}
+
+.to-teren{position:relative;display:block;flex:1;min-height:0;overflow:hidden;touch-action:none;background:#141032;user-select:none;-webkit-user-select:none}
+#to-platno{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#to-platno:active{cursor:grabbing}
+.to-teren [hidden]{display:none !important}
+
+/* Плавка или Мрачко говоре */
+.to-oblak{position:absolute;z-index:3;left:.6rem;top:.6rem;display:flex;align-items:center;gap:.6rem;max-width:min(31rem,calc(100% - 1.2rem));padding:.4rem .95rem .45rem .45rem;
+  border-radius:20px;background:var(--papir);color:var(--noc);border:2px solid var(--noc);box-shadow:0 3px 0 var(--noc);pointer-events:none}
+.to-oblak img{width:3rem;height:3rem;flex:none;border-radius:50%}
+.to-oblak p{margin:0;font-size:1.02rem;line-height:1.34}
+.to-oblak.noc{background:#f1efff}
+
+/* дугмад: чуло у средини, „Машине очи” десно, „Слети” лево */
+.to-dugme{position:absolute;z-index:3;display:grid;place-items:center;border:2px solid var(--noc);background:var(--papir);color:var(--noc);font-family:var(--naslovi);font-weight:800;
+  box-shadow:0 4px 0 var(--noc);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.to-culo{left:50%;bottom:1rem;width:5.8rem;height:5.8rem;margin-left:-2.9rem;padding:.4rem 0 .6rem;border-radius:50%;background:var(--lampa);font-size:.88rem;line-height:1}
+.to-culo svg{width:2.5rem;height:2.5rem;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.to-culo:active,.to-culo.drzi{transform:translateY(3px);box-shadow:0 1px 0 var(--noc)}
+.to-culo.drzi{background:#fff1b8}
+.to-culo{transition:opacity .15s}
+.to-culo.skloni{opacity:0;pointer-events:none}
+.to-masa{right:.8rem;bottom:1.2rem;min-height:3.5rem;padding:.3rem 1.15rem;border-radius:999px;font-size:1.05rem}
+.to-masa.drzi{background:var(--lampa);transform:translateY(3px);box-shadow:0 1px 0 var(--noc)}
+.to-kreni{left:50%;bottom:1.3rem;min-width:8rem;margin-left:-4rem;min-height:3.8rem;padding:.3rem 1.5rem;border-radius:999px;font-size:1.3rem;background:var(--lampa)}
+.to-dugme.zovi{animation:to-zovi 1.1s ease-in-out infinite}
+@keyframes to-zovi{50%{box-shadow:0 4px 0 var(--noc),0 0 0 .65rem rgba(255,204,51,.5)}}
+
+/* шапе на стази: додир води Пуфницу до тог места */
+.to-sapa{position:absolute;z-index:2;left:0;top:0;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid rgba(23,28,68,.8);background:rgba(255,255,255,.74);color:var(--noc);
+  cursor:pointer;touch-action:manipulation;will-change:transform;-webkit-tap-highlight-color:transparent}
+.to-sapa svg{width:62%;height:62%;fill:currentColor}
+.to-sapa.cilj{background:var(--lampa);border-color:var(--noc);box-shadow:0 0 0 .3rem rgba(255,204,51,.42)}
+
+/* сова: нишан у средини погледа и два ува са стране */
+.to-nisan{position:absolute;z-index:2;left:50%;top:50%;width:5.2rem;height:5.2rem;margin:-2.6rem 0 0 -2.6rem;border-radius:50%;border:2px dashed rgba(255,244,190,.6);pointer-events:none}
+.to-nisan.tu{border-style:solid;border-color:#ffe07a;box-shadow:0 0 0 .3rem rgba(255,224,122,.28)}
+/* дугме са стране окреће поглед: код Пуфнице ка шапи која се не види, а код сове је то уво које засветли кад је шум на тој страни */
+.to-strana{position:absolute;z-index:2;top:50%;width:3.5rem;height:6.4rem;margin-top:-3.2rem;padding:.5rem 0;display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:center;gap:.2rem;
+  border:2px solid rgba(255,247,230,.6);border-radius:1.75rem;background:rgba(20,16,50,.42);color:#fff7e6;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;--glas:0;
+  box-shadow:0 0 0 calc(var(--glas)*.55rem) rgba(255,224,122,.3)}
+.to-strana.l{left:.5rem}
+.to-strana.d{right:.5rem;transform:scaleX(-1)}
+.to-strana svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.to-strana .to-strelica{width:1.7rem;height:1.7rem;stroke-width:3.4}
+.to-strana .to-sapica{width:1.9rem;height:1.9rem;fill:currentColor;stroke:none}
+.to-strana .to-talasi{display:none;width:2.4rem;height:5.2rem;stroke-width:5.5;color:#ffe07a;opacity:calc(.2 + .8*var(--glas))}
+.to-strana.uvo{height:9.4rem;margin-top:-4.7rem;border-color:rgba(255,236,170,calc(.4 + .6*var(--glas)))}
+.to-strana.uvo .to-talasi{display:block}
+.to-strana.uvo .to-sapica{display:none}
+.to-strana.kraj .to-strelica{opacity:.25}
+.to-strana:active{background:rgba(20,16,50,.62)}
+
+/* Капија: око животиње у које улазимо */
+.to-kapija{position:absolute;inset:0;z-index:5;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+.to-kapija svg{position:absolute;inset:0;width:100%;height:100%;transition:transform 1.15s cubic-bezier(.6,0,.9,.5),opacity .3s linear .85s}
+.to-kapija .to-zenica{transition:opacity .35s}
+.to-kapija.otvori svg{transform:scale(9);opacity:0}
+.to-kapija.otvori .to-zenica{opacity:0}
+.to-kapija img{position:relative;width:4.2rem;height:4.2rem;border-radius:50%;animation:to-ulazi 1.5s ease-in forwards}
+@keyframes to-ulazi{0%{transform:translate(-38vw,-12vh) scale(1.25);opacity:0}25%{opacity:1}80%{opacity:1}100%{transform:translate(0,0) scale(.2);opacity:0}}
+.to-kapija p{position:absolute;left:0;right:0;bottom:11%;margin:0;padding:0 1rem;text-align:center;color:#fff7e6;font-family:var(--naslovi);font-weight:800;font-size:clamp(1.2rem,4vw,1.8rem);transition:opacity .3s}
+.to-kapija.otvori p,.to-kapija.otvori img{opacity:0}
+
+/* табле */
+.to-ploca.to-siroka{width:min(94vw,34rem);touch-action:pan-y}
+.to-izbor{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.8rem}
+.to-zivotinja{display:grid;justify-items:center;align-content:start;gap:.15rem;padding:.7rem .6rem .8rem;border:2px solid var(--noc);border-radius:18px;background:#fff6dc;color:var(--noc);
+  box-shadow:0 4px 0 var(--noc);cursor:pointer;font:inherit;transition:transform .15s ease}
+.to-zivotinja.to-nocna{background:#232a5e;color:#fff7e6}
+.to-zivotinja:hover{transform:translateY(-2px)}
+.to-lik{height:6.2rem;display:grid;place-items:end center}
+.to-lik canvas{display:block;max-height:6.2rem;width:auto;max-width:100%}
+.to-zivotinja b{font-family:var(--naslovi);font-size:1.35rem;line-height:1.2}
+.to-zivotinja small{font-size:.92rem;line-height:1.3}
+.to-zivotinja i{font-style:normal;font-size:.8rem;opacity:.78;margin-top:.2rem}
+.u-ploca p.to-napomena{font-size:.9rem;color:var(--noc-meka)}
+.to-tastatura{display:none}
+@media (hover:hover) and (pointer:fine){.to-tastatura{display:block}}
+.u-ploca p.to-jos{margin-top:.2rem}
+.u-ploca p.to-podnaslov{font-family:var(--naslovi);font-weight:800;font-size:1.1rem}
+.to-naucili{margin:.3rem 0 0;padding-left:1.25rem;text-align:left;font-size:1rem;line-height:1.4}
+.to-naucili li{margin-top:.35rem}
+.u-ploca p.to-levo{text-align:left;font-size:.94rem;line-height:1.42}
+.to-promeni{min-height:2rem;padding:.1rem .8rem;border:2px solid currentColor;border-radius:999px;background:none;color:inherit;font-family:var(--naslovi);font-weight:800;font-size:.92rem;cursor:pointer}
+
+@media (max-width:30rem){
+  .to-oblak{right:.6rem;max-width:none}
+  .to-oblak img{width:2.5rem;height:2.5rem}
+  .to-oblak p{font-size:.95rem}
+  .to-culo{width:5.2rem;height:5.2rem;margin-left:-2.6rem;font-size:.8rem}
+  .to-culo svg{width:2.2rem;height:2.2rem}
+  .to-masa{right:.5rem;padding:.3rem .8rem;font-size:.95rem;max-width:calc(50% - 3.2rem)}
+  .to-strana{width:3rem}
+  .to-kreni{left:.6rem;margin-left:0;min-width:6.6rem;padding:.3rem 1rem;font-size:1.15rem}
+  .to-zivotinja small{font-size:.86rem}
+}
+@media (max-height:480px){
+  .to-oblak{max-width:min(26rem,62%);padding:.25rem .8rem .3rem .35rem}
+  .to-oblak img{width:2.3rem;height:2.3rem}
+  .to-oblak p{font-size:.92rem;line-height:1.28}
+  .to-culo{bottom:.5rem;width:4.8rem;height:4.8rem;margin-left:-2.4rem;font-size:.72rem;padding:.3rem 0 .5rem}
+  .to-culo svg{width:2rem;height:2rem}
+  .to-masa,.to-kreni{bottom:.6rem;min-height:3rem}
+  .to-lik{height:3.4rem}
+  .to-lik canvas{max-height:3.4rem}
+  .to-izbor{margin-top:.4rem}
+  .u-ploca p.to-napomena{display:none}
+  .to-naucili{font-size:.92rem}
+  .to-naucili li{margin-top:.2rem}
+  .to-strana.uvo{height:7rem;margin-top:-3.5rem}
+  .to-strana .to-talasi{height:3.6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .to-kapija svg{transition:opacity .3s}
+  .to-kapija.otvori svg{transform:none}
+  .to-kapija img{animation:none}
+  .to-dugme.zovi{animation:none;box-shadow:0 4px 0 var(--noc),0 0 0 .5rem rgba(255,204,51,.5)}
+}

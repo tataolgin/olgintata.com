@@ -1,4 +1,4 @@
-// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију и албум.
+// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Туђим очима и албум.
 // Места и житељи су у assets/js/telograd-podaci.js.
 // Све што игрица памти (албум, најбољи резултат, звук) остаје само у овом прегледачу.
 var Igre=(function(){
@@ -100,6 +100,15 @@ var Igre=(function(){
       (NOTE[ime]||ime).forEach(function(n){ton(n[0],n[1],n[2],n[3]);}); // име звука или низ тонова
     }catch(e){}
   }
+  // Ток звука за игрицу која сама прави свој звук (шушањ у „Туђим очима”); null кад је звук искључен или ток још не ради.
+  function tok(){
+    if(!pamti.zvuk)return null;
+    try{
+      if(!ac)noviTok();
+      if(ac.state!=='running'){nastavi();if(sat()-acOd>1500)return null;}
+      return ac;
+    }catch(e){return null;}
+  }
   function crtajZvuk(){
     document.querySelectorAll('.zvuk').forEach(function(b){
       b.setAttribute('aria-pressed',pamti.zvuk);b.setAttribute('aria-label','Звук');b.title=pamti.zvuk?'Искључи звук':'Укључи звук';
@@ -163,7 +172,7 @@ var Igre=(function(){
   });
 
   /* ---------- прелазак са једног приказа на други ---------- */
-  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','skele','slagalice','plovidba','album'];
+  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','skele','slagalice','plovidba','tudjim-ocima','album'];
   function prikazi(){
     var id=location.hash.slice(1);if(PRIKAZI.indexOf(id)<0)id='izbor';
     ['izbor'].concat(PRIKAZI).forEach(function(p){$('p-'+p).hidden=p!==id;});
@@ -189,6 +198,6 @@ var Igre=(function(){
     return '<div class="izbor-red" role="group" aria-label="'+esc(ime)+'"><span>'+esc(ime)+'</span><div>'+vrednosti.map(function(v){
       return '<button type="button" aria-pressed="'+(v[0]===izabrano)+'" data-v="'+v[0]+'">'+v[1]+'</button>';}).join('')+'</div></div>';
   }
-  return{pamti:pamti,TEZINE:TEZINE,uspeh:uspeh,izborTezine:izborTezine,sacuvaj:sacuvaj,$:$,esc:esc,promesaj:promesaj,mirno:mirno,zitelji:zitelji,zitelj:zitelj,slika:slika,opis:opis,zvuk:zvuk,zraci:zraci,
+  return{pamti:pamti,TEZINE:TEZINE,uspeh:uspeh,izborTezine:izborTezine,sacuvaj:sacuvaj,$:$,esc:esc,promesaj:promesaj,mirno:mirno,zitelji:zitelji,zitelj:zitelj,slika:slika,opis:opis,zvuk:zvuk,tok:tok,zraci:zraci,
     upoznao:upoznao,poznat:poznat,igre:igre,izbor:izbor,slobodno:slobodno,kreni:kreni};
 })();
