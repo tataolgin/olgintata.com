@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Играј се у Телограду</title>
-<meta name="description" content="Шест игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела и Слагалице. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
+<meta name="description" content="Седам игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице и Низ Црвену линију. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
 <link rel="canonical" href="https://olgintata.com/telograd/igre/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="Играј се у Телограду">
-<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела и Слагалице. Шест игрица из Телограда.">
+<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице и Низ Црвену линију. Седам игрица из Телограда.">
 <meta property="og:url" content="https://olgintata.com/telograd/igre/">
 <meta property="og:image" content="https://olgintata.com/assets/img/og.jpg">
 <meta name="theme-color" content="#e4f2fb">
@@ -79,6 +79,11 @@
       <a class="plakat pl-slagalice" href="#slagalice">
         <span class="pl-slika" aria-hidden="true"></span>
         <span class="pl-tekst"><strong>Слагалице</strong><span>Сложи слику из Телограда, део по део, па гледај како оживи.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
+      <a class="plakat pl-plovidba" href="#plovidba">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Низ Црвену линију</strong><span>Води зрнце низ струју, скупи дружину и облепи уљезе.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
     </div>
@@ -206,6 +211,23 @@
   </div>
 </div>
 
+<!-- Низ Црвену линију (пловидба) -->
+<div class="prikaz igra" id="p-plovidba" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="nl-stanje"><h1>Низ Црвену линију</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren nl-teren" id="nl-teren">
+    <div class="sto" id="nl-sto">
+      <div class="polje" id="nl-polje">
+        <canvas id="nl-platno" width="360" height="480" role="img" aria-label="Поље игре: струја Црвене линије, зрнце са дружином, уљези, капије и обале са местима Телограда"></canvas>
+        <div class="u-ploca" id="nl-ploca" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -235,6 +257,8 @@
 <script src="crvena-linija.js"></script>
 <script src="skele.js"></script>
 <script src="slagalice.js"></script>
+<script src="plovidba-novine.js"></script>
+<script src="plovidba.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>
