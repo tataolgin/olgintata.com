@@ -207,7 +207,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   .u-ploca .u-svi{gap:.22rem}
   .u-ploca .u-svi img{width:1.85rem;height:1.85rem}
 }
-@media (max-width:22.5rem){.u-ploca .u-svi img{width:1.66rem;height:1.66rem}}
+@media (max-width:22.5rem){#u-ploca .u-svi img{width:1.66rem;height:1.66rem}}
 .u-nivoi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj);box-shadow:0 3px 0 var(--noc)}
 /* Табле „Уз мердевине” морају да стану без клизања на сваки екран, а прегледач са својим тракама оставља мање места него што уређај има.
    Зато merdevine.js (uklopi) табли која не стаје додаје s1, па s2 и тако до s6, док не стане: прво отпада оно што пише и другде, па се тек онда смањује. */
