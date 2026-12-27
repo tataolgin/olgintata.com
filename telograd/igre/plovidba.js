@@ -1142,7 +1142,7 @@
     if(kug)kuglica(g,12.4,-7.6,3.7);
     g.restore();
   }
-  function telo(g,v,r,u,b){ // тело уљеза: свака врста има свој облик, исти као у Лавиринту Доњег града
+  function telo(g,v,r,u,b){ // тело уљеза:� врста има свој облик
     var i,a,d;
     g.save();g.rotate(u);g.lineJoin='round';g.fillStyle=b[0];g.strokeStyle=b[1];g.lineWidth=1.4;g.beginPath();
     if(v===0)for(i=0;i<18;i++){a=i*Math.PI/9;d=r*(i%2?1.16:.82);g[i?'lineTo':'moveTo'](Math.cos(a)*d,Math.sin(a)*d);}        // бодљикава лоптица
