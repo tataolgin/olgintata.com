@@ -31,21 +31,23 @@
 
   /* ---------- тежине ---------- */
   // „Лако” је игра каква је одувек била, са мерама које стоје горе. „Средње” и „Тешко” су исти нивои и исте приче,
-  // а мења се ово: струја је бржа (brze), из гомила од три сплава један оде (redje: 1 у свакој другој траци, 2 у свакој) и предах је краћи.
+  // а мења се ово: струја је бржа (brze), предах је краћи, а свака тежина има и свој распоред трака, зрнаца и звездица (raspored, испод нивоа).
   // Нивои у којима брзина не одлучује (Памтишин албум, Тиха река, Сумрак на Перону, Атеље) имају своју меру, у низу TEZE испод нивоа.
   // Сумрак на Перону: дан остаје око пет секунди (дели се брзином гужве), јер камења за памћење има више; краћи је само сумрак.
+  // „Тешко” је 27.12.2026 појачано за око трећину: струја 1,4 па 1,6 пута бржа, зрнца плове сама или по два, предах краћи за око петину.
+  // Мера је прилика за скок са траке на траку (колико дуго је зрнце на дохват, алат tez/prozori.js): краћа је за око четвртину.
   // Свака тежина памти своје звездице: Igre.uspeh(P,tez). Оно што је сачувано пре тежина остаје уз „Лако”.
   var MERE=[
-    {brze:1,redje:0,STARO:STARO,VATRA:VATRA,FENJER:FENJER,TRUBA:TRUBA,TOPI:TOPI,SUMRAK:SUMRAK,NEMIR:[.45,.5],TRKA:1},
-    {brze:1.2,redje:1,STARO:[3.7,1.2,2,.4],VATRA:[4.2,1,3.3],FENJER:78,TRUBA:7.6,TOPI:[2.2,3.8],SUMRAK:[5.5,5.4],NEMIR:[.5,.45],TRKA:.85},
-    {brze:1.4,redje:2,STARO:[3.1,1.1,2.3,.4],VATRA:[3.5,.9,3.6],FENJER:68,TRUBA:6.4,TOPI:[1.9,4.2],SUMRAK:[6,4.8],NEMIR:[.55,.4],TRKA:.72}];
+    {brze:1,STARO:STARO,VATRA:VATRA,FENJER:FENJER,TRUBA:TRUBA,TOPI:TOPI,SUMRAK:SUMRAK,KARTA:KARTA,NEMIR:[.45,.5],TRKA:1},
+    {brze:1.2,STARO:[3.7,1.2,2,.4],VATRA:[4.2,1,3.3],FENJER:78,TRUBA:7.6,TOPI:[2.2,3.8],SUMRAK:[5.5,5.4],KARTA:KARTA,NEMIR:[.5,.45],TRKA:.85},
+    {brze:1.6,STARO:[2.5,.9,2.7,.4],VATRA:[3,.9,3.9],FENJER:58,TRUBA:5,TOPI:[1.5,4.8],SUMRAK:[6.5,4],KARTA:2,NEMIR:[.62,.33],TRKA:.58}];
   var tez=0,U=P;              // изабрана тежина (0 лако, 1 средње, 2 тешко) и шта је на њој пређено
   var BRZE=1;                 // колико пута је струја бржа него на „Лако”
   var NEMIR=MERE[0].NEMIR;    // Стрпљење: колико један корак узбурка струју и колико брзо се она смирује
   var TRKA=1;                 // Трка: колико пута краће Сити гласници застају између два скока
   function postaviTezinu(t){
     tez=t===1||t===2?t:0;var m=MERE[tez];
-    BRZE=m.brze;STARO=m.STARO;STARO_UK=STARO[0]+STARO[1]+STARO[2]+STARO[3];VATRA=m.VATRA;FENJER=m.FENJER;TRUBA=m.TRUBA;TOPI=m.TOPI;SUMRAK=m.SUMRAK;NEMIR=m.NEMIR;TRKA=m.TRKA;
+    BRZE=m.brze;STARO=m.STARO;STARO_UK=STARO[0]+STARO[1]+STARO[2]+STARO[3];VATRA=m.VATRA;FENJER=m.FENJER;TRUBA=m.TRUBA;TOPI=m.TOPI;SUMRAK=m.SUMRAK;KARTA=m.KARTA;NEMIR=m.NEMIR;TRKA=m.TRKA;
     U=Igre.uspeh(P,tez);
   }
   postaviTezinu(P.tez);
@@ -367,14 +369,14 @@
        karte:[[7,1,0],[7,7,1],[5,1,2],[5,4,3],[5,7,4],[3,1,1],[3,7,3],[1,1,4],[1,4,0],[1,7,2]],mesaj:true,
        zvezde:[[6,1],[5,6],[4,4],[3,4],[2,6],[1,2],[0,1]]}],
     // Тиха река: зрнаца је мање и траке се не померају једнако, па се мора гледати неколико корака унапред.
-    // Најкраћи пут има 11 корака на „Лако”, 14 на „Средње” и 18 на „Тешко” (на „Тешко” једна трака иде по три места).
+    // Најкраћи пут има 11 корака на „Лако”, 14 на „Средње” и 24 на „Тешко” (на „Тешко” једна трака иде по три места).
     tiha:[
       {trake:[{s:-1,kor:2,z:[[0,2],[5,2]]},{s:1,kor:1,z:[[0,1],[4,3]]},{s:-1,kor:2,z:[[0,1],[3,2]]},{sprud:true},
          {s:1,kor:1,z:[[1,2],[7,1]]},{s:-1,kor:1,z:[[3,1],[7,2]]},{s:1,kor:2,z:[[0,2],[5,2]]},{s:-1,kor:1,z:[[1,3],[8,1]]}],
        zvezde:[[7,2],[6,5],[5,8],[4,7],[3,1],[3,7],[2,4],[1,5],[0,1]]},
-      {trake:[{s:1,kor:1,z:[[4,2],[8,1]]},{s:-1,kor:2,z:[[0,1],[2,1],[6,1]]},{s:1,kor:2,z:[[0,1],[2,1]]},{sprud:true},
-         {s:-1,kor:1,z:[[3,1],[5,1]]},{s:1,kor:3,z:[[3,1],[8,2]]},{s:-1,kor:1,z:[[1,1],[3,1],[7,1]]},{s:1,kor:2,z:[[2,1],[7,2]]}],
-       zvezde:[[7,8],[6,3],[5,3],[4,5],[3,1],[3,7],[2,2],[1,6],[0,5]]}],
+      {trake:[{s:1,kor:2,z:[[4,1],[8,2]]},{s:-1,kor:1,z:[[1,1],[3,1],[7,1]]},{s:1,kor:2,z:[[1,1],[5,1]]},{sprud:true},
+         {s:-1,kor:3,z:[[5,1],[8,2]]},{s:1,kor:1,z:[[6,1],[8,1]]},{s:-1,kor:2,z:[[6,1],[8,1]]},{s:1,kor:1,z:[[1,1],[4,1],[8,1]]}],
+       zvezde:[[7,1],[6,8],[5,6],[4,8],[3,1],[3,7],[2,5],[1,3],[0,4]]}],
     // Сумрак на Перону: више камења и више скретања. На „Средње” доњи део тражи један корак у страну, а горњи два;
     // на „Тешко” доњи тражи два, а у горњем је чврст само један камен до обале (у средини), до ког се стиже здесна или слева.
     // Камен на ком је звездица, а не води даље, чврст је: по звездицу се оде и врати.
@@ -420,29 +422,101 @@
   // Опис нивоа на изабраној тежини. За „Лако” је то сам опис из низа NIVOI; за теже се прави једном и памти.
   var tezi={};
   function opisNivoa(i){
-    var d=NIVOI[i],kljuc=d.id+tez,n,q,z;
+    var d=NIVOI[i],kljuc=d.id+tez,n,q,z,r;
     if(!tez)return d;
     if(tezi[kljuc])return tezi[kljuc];
     n={};for(q in d)n[q]=d[q];
     z=TEZE[d.id]&&TEZE[d.id][tez-1];
     if(z)for(q in z)n[q]=z[q];
-    if(!(z&&z.trake)&&!d.kuglice&&!d.plave)n.trake=proredi(d,MERE[tez].redje); // у Меховима свако зрнце чека куглицу, а пут кроз Шишарка-кулу је одмерен
+    if(!(z&&z.trake)){r=raspored(n,i,tez);n.trake=r.trake;n.zvezde=r.zvezde;if(r.start!==undefined)n.start=r.start;} // нивои са својим описом у TEZE већ имају свој распоред
     return tezi[kljuc]=n;
   }
-  function proredi(d,koliko){ // из гомиле од три сплава један оде; остаје сплав на ком је звездица или нешто друго што плови
-    var zauzet={},br=0;
-    ['zvezde','kocke','teret','uljezi','perle'].forEach(function(sta){(d[sta]||[]).forEach(function(p){zauzet[p[0]+','+p[1]]=1;});});
-    return d.trake.map(function(k,ti){
-      if(!k.z||k.ulica||k.kor||k.hod||k.tal)return k;
-      if(koliko<2&&br++%2===0)return k;
-      var n={},q;for(q in k)n[q]=k[q];
-      n.z=k.z.map(function(p){
-        if(p[1]!==3||p[2])return p;
-        if(!zauzet[ti+','+(p[0]+2)%KOL])return[p[0],2];
-        if(!zauzet[ti+','+p[0]])return[(p[0]+1)%KOL,2];
-        return p;});
+  // Распоред по тежини. Тежи ниво није само бржи: свака тежина има свој распоред, да се ниво не научи напамет на „Лако”.
+  // Трака са зрнцима добија други смер (SMER: на „Средње” свака иде обрнуто, на „Тешко” иду по две у истом смеру), други однос брзина
+  // међу тракама (HITRO) и друге гомиле зрнаца (gomile), а звездица на зрнцу друго место. Зрнаца је на тежој верзији мање.
+  // Гомиле остају какве јесу тамо где је пут одмерен или где на зрнцима нешто плови: у траци са старим, Грелиновим или обојеним
+  // сплавовима, у траци са коцкама, теретом, уљезима или перлама и у Шишарка-кули (plave); ту се, као и раније, само из гомиле
+  // од три сплава један склони (на „Средње” у свакој другој траци). У Меховима број зрнаца остаје исти, јер свако чека куглицу.
+  // Клатна (hod) се на „Средње” огледају (крећу са друге стране), а на „Тешко” крећу са другог места. Улица и пруга на „Средње”
+  // иду обрнуто, а на „Тешко” њима јури један више (где их је већ било бар двоје). Талас (tal) се огледа: на „Средње” оба, на „Тешко” само доњи, па оба стижу са исте
+  // стране. Редови који стоје (спруд, камење, платно) се не дирају.
+  // Две суседне траке које иду на исту страну морају да се крећу различито (razlicito), иначе се зрнца никад не поравнају.
+  var SMER=[null,[-1,-1,-1,-1],[1,-1,-1,1]];
+  var HITRO=[null,[1.14,.9,1.08,.88,1.18,.94],[.9,1.2,1,1.16,.86,1.12,1.06]];
+  function gomile(T,j,t,isto,stare){ // на колико гомила се дели T зрнаца у траци j; isto: број зрнаца се не сме мењати
+    var samo=stare.some(function(p){return p[1]===1;});
+    if(t===1){ // „Средње”: по два и по три, у свакој другој траци једно мање; зрнце које плови само остаје само тамо где га је и било
+      if(!isto&&j%2===0&&T>=5)T--;
+      return T>=7?[3,2,2]:T===6?[2,2,2]:T===5?[3,2]:T===4?[2,2]:T===3&&samo?[2,1]:[T];
+    }
+    if(isto)return T>=6?[2,2,1,1]:T===5?[2,2,1]:T===4?[2,2]:T===3?[2,1]:[T]; // Мехови: на свако зрнце мора да се стане, па их више плови по два
+    T=T>=5?(j%2?3:4):T===4?3:T;
+    return T===4?[2,1,1]:T===3?(j%4===1?[1,1,1]:[2,1]):[T];
+  }
+  function raspored(d,i,t){
+    var zv=(d.zvezde||[]).map(function(p){return p.slice();}),nosi={},polje={},j=-1,start,pre=null;
+    ['kocke','teret','uljezi','perle'].forEach(function(sta){(d[sta]||[]).forEach(function(p){nosi[p[0]]=1;polje[p[0]+','+p[1]]=1;});});
+    zv.forEach(function(p){polje[p[0]+','+p[1]]=1;});
+    function kopija(k){var n={},q;for(q in k)n[q]=k[q];return n;}
+    var trake=d.trake.map(function(k,ti){
+      var n,g,G,r,x,svoje,slob,q;
+      if(k.ulica){
+        n=kopija(k);
+        if(t===1)n.s=-(k.s||1);
+        else if(k.z.length>1&&k.z.length<4){ // још један јури, на средини највеће празнине; ко јури сам, сам и остаје (искра је већ пребрза)
+          var kol=k.z.slice().sort(function(a,b){return a-b;}),naj=-1,gde=0;
+          kol.forEach(function(c,m){var raz=mod((kol[(m+1)%kol.length]-c)-.001,KOL)+.001;if(raz>naj){naj=raz;gde=c+raz/2;}});
+          n.z=k.z.concat([mod(Math.round(gde*2)/2,KOL)]);
+        }
+        return n;
+      }
+      if(!k.z)return k;
+      if(k.tal){ // талас у огледалу: стиже са друге стране, а звездице остају на својим сплавовима
+        if(t===2&&!(k.s>0))return k;
+        n=kopija(k);n.s=-(k.s||1);n.z=k.z.map(function(p){return[mod(KOL-p[0]-p[1],k.tal),p[1]].concat(p.slice(2));});
+        zv.forEach(function(p){if(p[0]===ti)p[1]=mod(KOL-1-p[1],k.tal);});
+        if(d.start!==undefined)start=KOL-1-d.start; // и лик креће са друге стране (доњи талас је увек окренут)
+        return n;
+      }
+      j++;n=kopija(k);
+      if(k.v)n.v=Math.round(k.v*HITRO[t][(j+i)%HITRO[t].length]);
+      if(k.hod){
+        if(t===1){ // огледало: зрнца крећу са друге стране, а звездице остају на својим зрнцима
+          n.z=k.z.map(function(p){return[KOL-k.hod-p[0]-p[1],p[1]].concat(p.slice(2));});n.faza=1-(k.faza||0);
+          zv.forEach(function(p){if(p[0]===ti)p[1]=KOL-1-k.hod-p[1];});
+        }else n.faza=mod((k.faza||0)+.5,1);
+        return n;
+      }
+      n.s=(k.s||1)*SMER[t][j%4];
+      if(nosi[ti]||d.plave||k.z.some(function(p){return !!p[2];})){ // гомиле остају: само се из гомиле од три један сплав склони
+        if(!d.plave&&(t===2||j%2))n.z=k.z.map(function(p){
+          if(p[1]!==3||p[2])return p;
+          if(!polje[ti+','+(p[0]+2)%KOL])return[p[0],2];
+          if(!polje[ti+','+p[0]])return[(p[0]+1)%KOL,2];
+          return p;});
+        return n;
+      }
+      // нове гомиле, размакнуте што равномерније, а почетак се помера од траке до траке
+      g=gomile(k.z.reduce(function(a,p){return a+p[1];},0),j,t,!!d.kuglice,k.z);
+      G=g.reduce(function(a,b){return a+b;},0);r=KOL-G;x=(j*2+i+t*3)%KOL;
+      n.z=g.map(function(len,m){var p=[x,len];x=(x+len+Math.floor(r/g.length)+(m<r%g.length?1:0))%KOL;return p;});
+      // звездице ове траке селе се на нова зрнца: на „Тешко” прво на она која плове сама
+      svoje=zv.filter(function(p){return p[0]===ti;});slob=[];
+      n.z.forEach(function(p){for(q=0;q<p[1];q++)slob.push({kol:(p[0]+q)%KOL,len:p[1],kraj:q===p[1]-1});});
+      slob.sort(function(a,b){return t===2?a.len-b.len||(b.kraj-a.kraj):(b.kraj-a.kraj)||b.len-a.len;});
+      svoje.forEach(function(p,m){q=(m*(t===2?1:2))%slob.length;while(slob[q].uzeto&&m<slob.length)q=(q+1)%slob.length;slob[q].uzeto=1;p[1]=slob[q].kol;});
       return n;
     });
+    trake.forEach(function(n){ // razlicito
+      var treba;
+      if(!n.z||n.tal||n.hod||n.ulica){pre=null;return;}
+      if(pre&&(pre.s||1)===(n.s||1)){
+        if(n.kor){if(n.kor===pre.kor)n.kor=pre.kor===1?2:1;}
+        else{treba=Math.max(10,Math.round(.6*Math.min(pre.v,n.v)));if(Math.abs(n.v-pre.v)<treba)n.v=pre.v+treba<=34?pre.v+treba:Math.max(10,Math.round(pre.v/1.6));} // бржа за око 60%, а ако би била пребрза, онда толико спорија
+      }
+      pre=n;
+    });
+    return{trake:trake,zvezde:zv,start:start};
   }
   function ucitaj(i){
     var d=opisNivoa(i),j,starih=0;
