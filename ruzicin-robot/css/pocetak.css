@@ -1,0 +1,9 @@
+/* Почетак са једним плакатом: слика преко целог екрана, дугмад испод */
+.plakati.jedan{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.jedan .plakat{border-left:0}
+.jedan .pl-telo{text-align:center}
+.jedan .pl-telo p{display:block;font:800 clamp(17px,2.1vw,26px)/1.2 "Shantell Sans",sans-serif;margin:0 0 12px;text-wrap:balance}
+.jedan .pl-telo nav{justify-content:center}
+.jedan .pl-telo .dugme{flex:0 1 270px}
+@media(min-aspect-ratio:1/1) and (max-height:559px){.jedan .pl-telo p{font-size:16px;margin-bottom:6px}}
+@media(max-width:560px) and (max-aspect-ratio:1/1){.jedan .pl-telo .dugme{flex:1 1 0;font-size:16px}}
