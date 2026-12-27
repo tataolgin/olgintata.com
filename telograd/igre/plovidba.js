@@ -38,7 +38,7 @@
   // brzina: колико је пута струја бржа. Толико су пута веће и све раздаљине (razvuci), па ниво у свакој тежини траје исто, а празна места испуне додаци.
   // treba: колико пута више Ипсилонки уљез тражи. trep: предах после судара. sito: колики део пролаза на ситу остаје.
   // Додаци (секунде): na: на толико дође један додатак. predah: колики део мира око ствари (MIR) остаје. razmak: колико су два додатка бар удаљена.
-  var TEZ=[{brzina:1,treba:1,trep:TREP,sito:1},{brzina:1.2,treba:1.25,trep:1.5,sito:.9,predah:1,razmak:1.6,na:8.5},{brzina:1.5,treba:1.6,trep:1.2,sito:.82,predah:.7,razmak:1,na:3}];
+  var TEZ=[{brzina:1,treba:1,trep:TREP,sito:1},{brzina:1.2,treba:1.25,trep:1.5,sito:.9,predah:1,razmak:1.6,na:8.5},{brzina:1.65,treba:1.75,trep:1.1,sito:.8,predah:.55,razmak:.85,na:2.3}];
   var tez=P.tez===1||P.tez===2?P.tez:0,U=Igre.uspeh(P,tez);
 
   /* ---------- нивои ---------- */
@@ -597,7 +597,7 @@
     for(i=1;i<b.length;i++)if(d<b[i][0])return mesaj(b[i-1][1],b[i][1],(d-b[i-1][0])/(b[i][0]-b[i-1][0]));
     return b[b.length-1][1];
   }
-  function brzina(){return Math.min(1.75,TEZ[tez].brzina*Math.min(1.6,1+(krug-1)*.12));} // у сваком следећем кругу струја је мало бржа
+  function brzina(){return Math.min(tez>1?1.8:1.75,TEZ[tez].brzina*Math.min(1.6,1+(krug-1)*.12));} // у сваком следећем кругу струја је мало бржа
   function takt(){return N&&N.d.takt||TAKT;}
   function puls(t){var T=takt(),f=(t%T)/T,a=(f-.05)/.06,b=(f-.215)/.07;return Math.exp(-a*a)+.6*Math.exp(-b*b);} // откуцај Пумпе: два замаха, па мир
   function prviPut(){return krug===1&&!P.pr[N.d.id]&&!U.pr[N.d.id];}
@@ -609,16 +609,16 @@
   // [за средње, за тешко], а свака је [на колико секунди је додатак, распоред додатака, колико пута више Ипсилонки]. Одређује је бот (alat/proba/podesi.js),
   // тако да се сваки ниво може прећи без иједног изгубљеног срца и са свим звездицама. Кад се ниво промени, меру треба поново одредити.
   var MERE={
-    'pumpa-mehovi':[[8.5,0,1.12],[3,6,1.6]], 'mehovi-misici':[[8.5,2,1.25],[3,1,1.6]], 'misici-brda':[[7.5,0,1.25],[3,0,1.6]], 'brda-kule':[[8.5,0,1.25],[3,2,1.6]],
-    'kule-straza':[[8.5,0,1.25],[3,1,1.6]], 'straza-ostrvca':[[8.5,0,1.25],[3,2,1.6]], 'ostrvca-donji':[[8.5,2,1.25],[3,6,1.6]],
-    'donji-radionica':[[8.5,0,1.25],[2.6,2,1.6]], 'radionica-straza':[[8.5,0,1.25],[3,2,1.6]], 'straza-leptir':[[8.5,3,1.25],[3,3,1.6]],
-    'leptir-siska':[[8.5,0,1.25],[2.6,0,1.6]], 'siska-gornji':[[8.5,0,1.25],[3,3,1.6]], 'gornji-peron':[[8.5,0,1.25],[3,3,1.6]],
-    'peron-atelje':[[8.5,0,1.25],[3.4,0,1.6]], 'atelje-stanica':[[9.8,0,1.25],[2.6,4,1.6]], 'stanica-posta':[[8.5,1,1.25],[3,1,1.6]],
-    'posta-nos':[[8.5,0,1.25],[2.3,0,1.6]], 'nos-straza':[[8.5,0,1.25],[3.4,3,1.6]], 'straza-slezina':[[9.8,2,1.25],[3.4,4,1.6]],
-    'slezina-mlin':[[8.5,0,1.25],[3.4,0,1.6]], 'mlin-hole':[[8.5,0,1.25],[3,1,1.6]], 'hole-donji':[[8.5,0,1.25],[3,3,1.6]], 'donji-magacini':[[5.3,0,1.25],[2,4,1.8]],
-    'magacini-radionica':[[8.5,0,1.25],[3,3,1.6]], 'radionica-skele':[[8.5,2,1.25],[3,0,1.6]], 'skele-zid':[[8.5,1,1.25],[3,1,1.6]],
-    'zid-kule':[[8.5,0,1.25],[3,2,1.6]], 'kule-kicma':[[9.8,0,1.25],[3,3,1.6]], 'kicma-donji':[[8.5,2,1.25],[3,0,1.6]], 'donji-stanica':[[8.5,0,1.25],[2.6,6,1.6]],
-    'stanica-posta2':[[4.3,1,1.12],[3,3,1.6]], 'posta-pumpa':[[9.8,2,1.25],[2.6,3,1.6]]
+    'pumpa-mehovi':[[8.5,0,1.12],[2.3,5,1.75]], 'mehovi-misici':[[8.5,2,1.25],[2.3,1,1.75]], 'misici-brda':[[7.5,0,1.25],[2.6,3,1.75]],
+    'brda-kule':[[8.5,0,1.25],[2,1,1.75]], 'kule-straza':[[8.5,0,1.25],[2.6,0,1.5]], 'straza-ostrvca':[[8.5,0,1.25],[2,1,1.75]],
+    'ostrvca-donji':[[8.5,2,1.25],[2.6,7,1.75]], 'donji-radionica':[[8.5,0,1.25],[1.5,1,1.75]], 'straza-leptir':[[8.5,3,1.25],[2,5,1.5]],
+    'leptir-siska':[[8.5,0,1.25],[2.6,1,1.75]], 'gornji-peron':[[8.5,0,1.25],[2.6,1,1.75]], 'peron-atelje':[[8.5,0,1.25],[2.6,1,1.75]],
+    'atelje-stanica':[[9.8,0,1.25],[2.3,1,1.9]], 'stanica-posta':[[8.5,1,1.25],[2.6,5,1.75]], 'posta-nos':[[8.5,0,1.25],[2.3,0,1.9]],
+    'nos-straza':[[8.5,0,1.25],[2,0,1.75]], 'straza-slezina':[[9.8,2,1.25],[2.3,0,1.9]], 'slezina-mlin':[[8.5,0,1.25],[2,2,1.75]],
+    'mlin-hole':[[8.5,0,1.25],[2.3,5,1.75]], 'hole-donji':[[8.5,0,1.25],[2.3,2,1.75]], 'donji-magacini':[[5.3,0,1.25],[2,3,1.75]],
+    'magacini-radionica':[[8.5,0,1.25],[2.3,4,1.75]], 'radionica-skele':[[8.5,2,1.25],[2.3,0,1.75]], 'skele-zid':[[8.5,1,1.25],[2.3,3,1.75]],
+    'zid-kule':[[8.5,0,1.25],[2.3,2,1.75]], 'kule-kicma':[[9.8,0,1.25],[2.6,2,1.75]], 'kicma-donji':[[8.5,2,1.25],[2.3,1,1.75]],
+    'donji-stanica':[[8.5,0,1.25],[2.6,3,1.75]], 'stanica-posta2':[[4.3,1,1.12],[2,0,1.75]], 'posta-pumpa':[[9.8,2,1.25],[2,8,1.75]]
   };
   var ZMIJA=56; // размак уљеза у колони
   var KRPA={}; // већ израчунати тежи нивои
@@ -658,14 +658,17 @@
       (d.kocke||[]).forEach(function(q){for(var k=q[0];k<=q[1];k+=q[2])L.push([k,q[3]+q[4]*Math.sin((k-q[0])/q[5])]);});
     }
     function slobodno(x,u,w){return u>=.04&&u<=.96&&!L.some(function(q){return Math.abs(q[0]-x)<v*.75&&Math.abs(q[1]-u)<w;});}
-    function nadji(x,niz,w){for(var i=0,k=Math.floor(sl(x*.013+tez+ras*7.7)*niz.length);i<niz.length;i++)if(slobodno(x,niz[(i+k)%niz.length],w))return niz[(i+k)%niz.length];return -1;}
-    function prazno(x,u,w){return !d.put.concat(nov).some(function(q){return typeof q[2]==='number'&&Math.abs(q[0]-x)<46&&Math.abs(q[2]-u)<w;});}
-    function mali(x,u,nj,f){x=Math.round(x);if(slobodno(x,u,nj>.3?0:.12)&&prazno(x,u,nj>.3?1:.2)){m=[x,'uljez',u,0,Math.max(2,Math.round(treba*.8))];if(nj)m.push(nj,f||0);nov.push(m);}}
+    function nadji(x,niz,w){for(var i=0,k=Math.floor(sl(x*.013+tez+ras*7.7)*niz.length);i<niz.length;i++)if(slobodno(x,niz[(i+k)%niz.length],w)&&(tez<2||prazno(x,niz[(i+k)%niz.length],.25)))return niz[(i+k)%niz.length];return -1;}
+    function prazno(x,u,w){return !d.put.concat(nov).some(function(q){return typeof q[2]==='number'&&Math.abs(q[0]-x)<ZMIJA&&Math.abs(q[2]-u)<w;});}
+    function mali(x,u,nj,f){x=Math.round(x);if(slobodno(x,u,nj>.3?0:.12)&&prazno(x,u,nj>.3?1:nj>.1?.32:.18)){m=[x,'uljez',u,0,Math.max(2,Math.round(treba*.8))];if(nj)m.push(nj,f||0);nov.push(m);}}
     function stavi(x,od,kraj){ // један додатак око раздаљине x, а мирно је од od до kraj; враћа докле је додатак заузео струју
       var s=red[n%red.length],u,g,i;n++;
       function stane(L){if(kraj-od<L-.25*v)return false;x=Math.max(od,Math.min(x,kraj-L));return true;} // да ли цела група стаје у мирни део
       if(s==='zmija'){ // колона уљеза која вијуга с једне на другу страну
         if(stane(4*ZMIJA)){for(i=0;i<5;i++)mali(x+i*ZMIJA,.5,.38,n*2.1);return x+4*ZMIJA;}
+        s='roj';}
+      if(s==='zmije'){ // две колоне, свака на својој страни: час се размакну, час затворе средину
+        if(stane(3*ZMIJA)){for(i=0;i<4;i++){mali(x+i*ZMIJA,.25,.17,n*2.1);mali(x+i*ZMIJA,.75,.17,n*2.1+Math.PI);}return x+3*ZMIJA;}
         s='roj';}
       if(s==='roj'&&!stane(84))s='roj2';
       if(s==='roj'){for(i=-2;i<3;i++)mali(x+Math.abs(i)*42,.5+i*.19,.07,n*2.1);return x+84;} // јато у облику клина, њише се заједно
@@ -676,7 +679,7 @@
       if(s==='roj2'&&!stane(46))s='u';
       if(s==='roj2'){[.14,.38,.62,.86].forEach(function(u,i){mali(x+i%2*40,u);});return x+40;}
       if(s==='u'){g=d.put.some(function(q){return q[0]>x&&q[0]<x+105&&Math.abs(q[2]-.5)<.2;})?-40:40;[.24,.5,.76].forEach(function(u,i){if(tez>1||i!==1)if(slobodno(x,u,.12))nov.push([x+(i===1?g:0),'uljez',u,tez>1&&i===1?1:0,Math.max(2,Math.round(treba*.8))]);});return x;}
-      if(s==='dve'){u=nadji(x,[.5,.36,.64],0);g=tez>1?.33:.36;if(slobodno(x,u-g,.2)&&slobodno(x,u+g,.2)){nov.push([x,'grudva',stegni(u-g,.03,.97),19],[x,'grudva',stegni(u+g,.03,.97),19]);return x;}}
+      if(s==='dve'){u=nadji(x,[.5,.36,.64],0);g=tez>1?.33:.36;if(slobodno(x,u-g,.2)&&slobodno(x,u+g,.2)&&(tez<2||prazno(x,u-g,.2)&&prazno(x,u+g,.2))){nov.push([x,'grudva',stegni(u-g,.03,.97),19],[x,'grudva',stegni(u+g,.03,.97),19]);return x;}}
       u=nadji(x,[.5,.34,.66,.2,.8],.27);if(u<0)return x;
       nov.push(s==='nj'&&slobodno(x,u,.42)?[x,'grudva',stegni(u,.3,.7),18,undefined,.2]:[x,'grudva',u,tez>1?21:19]);
       return x;
@@ -692,7 +695,7 @@
       mir.push([a-m[0]*v*T.predah,b+m[1]*v*T.predah]);});
     mir.push([-1e6,2.6*v],[d.duzina-440,1e6]);
     mir.sort(function(p,q){return p[0]-q[0];});
-    red=tez>1?['nj','zmija','dve','roj','nj','dve','veliki','g','u','dve']:['g','u','g','dve'];
+    red=tez>1?['nj','zmija','dve','nj','zmije','dve','roj','nj','veliki','dve','g','u','dve']:['g','u','g','dve'];
     n=Math.floor(sl(d.duzina*.7+d.put.length)*red.length)+ras; // сваки ниво почне другим додатком
     for(kraj=mir[0][1],i=1;i<mir.length;i++){a=kraj;b=mir[i][0];
       d.put.forEach(function(q){if(q[1]==='uljez'&&q[3]<2&&q[0]<a)treba=q[4];});
@@ -700,7 +703,7 @@
       kraj=Math.max(kraj,mir[i][1]);}
     // Додатака има толико колико каже na, а најпре дођу тамо где је највише мира.
     mesta.sort(function(p,q){return q[1]-p[1]||p[0]-q[0];});
-    mesta.slice(0,Math.round(d.duzina/v/mera(d,0))).sort(function(p,q){return p[0]-q[0];}).forEach(function(q){if(q[0]<zauzeto)return;treba=q[2];zauzeto=stavi(q[0],Math.max(q[3],zauzeto),q[4])+.75*v;});
+    mesta.slice(0,Math.round(d.duzina/v/mera(d,0))).sort(function(p,q){return p[0]-q[0];}).forEach(function(q){if(q[0]<zauzeto)return;treba=q[2];zauzeto=stavi(q[0],Math.max(q[3],zauzeto),q[4])+(tez>1?.6:.75)*v;});
     d.dodato=nov.length;d.put=d.put.concat(nov);
     return d;
   }
