@@ -1,9 +1,9 @@
-// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Лавиринт Доњег града, Зидање Скела, Мехурићи у Меховима и албум.
+// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Лавиринт Доњег града, Мехуриће у Меховима и албум.
 // Места и житељи су у assets/js/telograd-podaci.js.
 // Све што игрица памти (албум, најбољи резултат, звук) остаје само у овом прегледачу.
 var Igre=(function(){
   var KLJUC='telograd-igre';
-  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}},merd:{lik:'plavka',naj:0,dokle:0},linija:{lik:'',naj:0,pr:{},zv:{}},lavirint:{lik:'',naj:0,pr:{},zv:{}},skele:{lik:'',naj:0,pr:{},zv:{},brzaSl:0,brzaNaj:0},mehurici:{lik:'',naj:0,pr:{},zv:{}}};
+  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}},merd:{lik:'plavka',naj:0,dokle:0},linija:{lik:'',naj:0,pr:{},zv:{}},skele:{lik:'',naj:0,pr:{},zv:{},brzaSl:0,brzaNaj:0},plovidba:{lik:'',naj:0,pr:{},zv:{}},lavirint:{lik:'',naj:0,pr:{},zv:{}},mehurici:{lik:'',naj:0,pr:{},zv:{}}};
   try{
     var staro=JSON.parse(localStorage.getItem(KLJUC));
     if(staro)Object.keys(pamti).forEach(function(k){if(k in staro)pamti[k]=staro[k];});
@@ -36,7 +36,38 @@ var Igre=(function(){
   }
 
   /* ---------- звук: неколико тонова, без фајлова ---------- */
-  var ac=null;
+  // Прегледач ток звука прекине кад се рачунар закључа или успава, кад страна дуго стоји или кад звук узме друга апликација.
+  // Стање је тада 'interrupted' или и даље 'running', али се ништа не чује, а resume() не помаже увек.
+  // Зато се после сваког таквог одсуства, на први додир, клик или тастер, прави нов ток звука. (Без додира прегледач не да да звук крене.)
+  var ac=null,acOd=0,acMera=null,acStar=false,dirnuto=0;
+  function sat(){return performance.now();}
+  function noviTok(){
+    var star=ac;
+    ac=new (window.AudioContext||window.webkitAudioContext)();acOd=sat();acMera=null;acStar=false;
+    if(star)setTimeout(function(){try{var c=star.close();if(c&&c.catch)c.catch(function(){});}catch(e){}},600); // стари ток доврши свој тон
+  }
+  function nastavi(){try{var r=ac.resume();if(r&&r.catch)r.catch(function(){});}catch(e){}}
+  // Ток који тврди да ради, а сат му стоји, не чује се.
+  function tokStoji(){
+    var t=sat(),c=ac.currentTime;
+    if(!acMera){acMera=[t,c];return false;}
+    var proslo=(t-acMera[0])/1000;if(proslo<.4)return false;
+    var stoji=c-acMera[1]<proslo*.5;acMera=[t,c];return stoji;
+  }
+  function probudi(){
+    var t=sat(),dugo=t-dirnuto>30000;dirnuto=t;
+    if(!pamti.zvuk)return;
+    try{
+      if(!ac){noviTok();return;}
+      var mlad=t-acOd<1500; // тек направљен ток још креће, њега само подсети
+      if(!mlad&&(acStar||dugo||ac.state!=='running'||tokStoji()))noviTok();
+      else if(ac.state!=='running')nastavi();
+    }catch(e){}
+  }
+  function ostari(){acStar=true;}
+  ['pointerdown','pointerup','touchend','keydown','click'].forEach(function(d){window.addEventListener(d,probudi,{capture:true,passive:true});});
+  ['blur','pagehide','pageshow'].forEach(function(d){window.addEventListener(d,ostari);});
+  document.addEventListener('visibilitychange',ostari);
   function ton(f,kad,traje,jacina){
     var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+kad;
     o.type='triangle';o.frequency.value=f;
@@ -48,8 +79,7 @@ var Igre=(function(){
     skok:[[330,0,.07,.05],[494,.05,.1,.05]],zvezda:[[988,0,.07,.07],[1319,.06,.16,.07]],preko:[[659,0,.07,.07],[880,.06,.12,.07]],
     jao:[[330,0,.12,.1],[262,.1,.14,.1],[196,.22,.32,.1]],tup:[[110,0,.09,.07]],krc:[[220,0,.04,.05],[175,.05,.05,.05]],odskok:[[262,0,.06,.06],[392,.05,.07,.06],[587,.1,.14,.06]],kap:[[1175,0,.04,.035],[880,.04,.05,.03]],uzbuna:[[932,0,.1,.06],[698,.13,.1,.06],[932,.26,.1,.06]],
     truba:[[392,0,.12,.1],[523,.12,.12,.1],[659,.24,.12,.1],[784,.36,.3,.11]],
-    perla:[[784,0,.05,.045]],perla2:[[988,0,.05,.045]],budi:[[262,0,.1,.09],[392,.08,.1,.09],[523,.16,.24,.1]],zvezdaTu:[[1319,0,.08,.05],[1568,.08,.16,.05]],
-    nalepi:[[1175,0,.05,.07],[784,.05,.1,.07]],topi:[[392,0,.12,.06],[330,.1,.12,.06],[262,.2,.22,.06]],vatra:[[196,0,.28,.09],[247,.06,.32,.07]], // Лавиринт Доњег града
+    topi:[[392,0,.12,.06],[330,.1,.12,.06],[262,.2,.22,.06]], // Лавиринт Доњег града (perla, perla2, budi, zvezdaTu, nalepi и vatra су у редовима испод)
     zv0:[[523,0,.5,.12],[1047,0,.3,.04]],zv1:[[659,0,.5,.12],[1319,0,.3,.04]],zv2:[[784,0,.5,.12],[1568,0,.3,.04]], // три звонца Чепића
     hop:[[392,0,.05,.04],[523,.04,.06,.04]],pljus:[[294,0,.08,.08],[196,.06,.12,.08],[131,.14,.25,.07]],bubanj:[[98,0,.1,.1],[82,.34,.14,.1]],
     predaja:[[659,0,.1,.1],[784,.09,.1,.1],[1047,.18,.3,.1]],mnjam:[[196,0,.07,.06],[147,.07,.12,.06]],vrata:[[523,0,.08,.08],[784,.08,.2,.08]],
@@ -57,18 +87,20 @@ var Igre=(function(){
     sumrak:[[440,0,.2,.07],[330,.16,.36,.07]],dan:[[330,0,.16,.07],[440,.13,.16,.07],[554,.26,.3,.07]], // Преко Црвене линије
     kamen:[[196,0,.05,.08],[294,.035,.07,.06]],okreni:[[587,0,.05,.05],[740,.045,.07,.05]],kost:[[523,0,.1,.1],[659,.08,.1,.1],[784,.16,.26,.1]],
     kost2:[[523,0,.09,.1],[659,.07,.09,.1],[784,.14,.09,.1],[1047,.21,.34,.11]],stize:[[147,0,.12,.08],[196,.1,.12,.08],[247,.2,.2,.08]],
+    perla:[[784,0,.05,.045]],perla2:[[988,0,.05,.045]],pistaljka:[[1865,0,.07,.05],[2093,.07,.05,.05],[1865,.12,.07,.05],[2093,.19,.2,.06]],otkucaj:[[98,0,.08,.05],[82,.25,.1,.05]], // Низ Црвену линију
     talas:[[262,0,.16,.07],[330,.1,.16,.07],[392,.2,.16,.07],[523,.3,.34,.08]],
     zvonca:[[523,0,.34,.1],[1047,0,.2,.035],[659,.13,.34,.1],[1319,.13,.2,.035],[784,.26,.55,.11],[1568,.26,.34,.04]],
     tocak:[[294,0,.04,.06],[330,.07,.04,.06],[370,.14,.04,.06],[415,.21,.04,.06],[466,.28,.04,.06],[523,.35,.05,.06],[784,.5,.2,.07]],
-    uljez:[[185,0,.09,.08],[156,.09,.1,.08],[117,.19,.2,.08]], // Зидање Скела
+    uljez:[[185,0,.09,.08],[156,.09,.1,.08],[117,.19,.2,.08]],
+    budi:[[262,0,.1,.09],[392,.08,.1,.09],[523,.16,.24,.1]],zvezdaTu:[[1319,0,.08,.05],[1568,.08,.16,.05]],nalepi:[[1175,0,.05,.07],[784,.05,.1,.07]],vatra:[[196,0,.28,.09],[247,.06,.32,.07]], // Зидање Скела
     duni:[[294,0,.05,.05],[440,.03,.06,.05],[622,.06,.09,.04]],puc:[[880,0,.04,.07],[1319,.03,.07,.05]],puc3:[[784,0,.04,.07],[1047,.035,.05,.07],[1568,.07,.1,.06]],
     zid:[[349,0,.04,.04]],lep:[[330,0,.05,.06],[262,.04,.08,.05]],pada:[[784,0,.06,.05],[587,.06,.06,.05],[392,.12,.12,.05]],metla:[[523,0,.05,.05],[659,.05,.05,.05],[784,.1,.09,.05]]}; // Мехурићи у Меховима
   function zvuk(ime){
     if(!pamti.zvuk)return;
     try{
-      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-      if(ac.state==='suspended')ac.resume();
-      NOTE[ime].forEach(function(n){ton(n[0],n[1],n[2],n[3]);});
+      if(!ac)noviTok();
+      if(ac.state!=='running'){nastavi();if(sat()-acOd>1500)return;} // прекинут ток не сме да скупља тонове, па да их после пусти све одједном
+      (NOTE[ime]||ime).forEach(function(n){ton(n[0],n[1],n[2],n[3]);}); // име звука или низ тонова
     }catch(e){}
   }
   function crtajZvuk(){
@@ -85,6 +117,20 @@ var Igre=(function(){
     var d=document.createElement('div'),h='';d.className='prasak';
     for(var i=0;i<14;i++)h+='<i style="--u:'+(i*360/14)+'deg;--b:'+BOJE[i%7]+';--k:'+(i%2*60)+'ms"></i>';
     d.innerHTML=h;gde.appendChild(d);setTimeout(function(){d.remove();},1700);
+  }
+
+  /* ---------- тежина аркадних игрица ---------- */
+  // „Лако” је игра каква је и била, па њен успех остаје где је и записан (P.pr, P.zv, P.naj), а свака тежа верзија има свој, у P.tz.
+  // P је запис једне игрице у pamti, а P.tez тежина изабрана у њој: 0 лако, 1 средње, 2 тешко.
+  var TEZINE=['Лако','Средње','Тешко'];
+  function uspeh(P,t){
+    if(!t)return P;
+    if(!P.tz)P.tz={};
+    var u=P.tz[t]=P.tz[t]||{};u.pr=u.pr||{};u.zv=u.zv||{};u.naj=u.naj||0;return u;
+  }
+  function izborTezine(t){ // ред од три дугмета на табли за избор нивоа; клик хвата игрица, по data-tezina
+    return '<div class="u-tezina" role="group" aria-label="Колико тешко?">'+TEZINE.map(function(ime,i){
+      return '<button type="button" data-tezina="'+i+'" aria-pressed="'+(i===(t||0))+'">'+ime+'</button>';}).join('')+'</div>';
   }
 
   /* ---------- албум ---------- */
@@ -120,7 +166,7 @@ var Igre=(function(){
   });
 
   /* ---------- прелазак са једног приказа на други ---------- */
-  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','lavirint','skele','mehurici','album'];
+  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','skele','slagalice','plovidba','lavirint','mehurici','album'];
   function prikazi(){
     var id=location.hash.slice(1);if(PRIKAZI.indexOf(id)<0)id='izbor';
     ['izbor'].concat(PRIKAZI).forEach(function(p){$('p-'+p).hidden=p!==id;});
@@ -146,6 +192,6 @@ var Igre=(function(){
     return '<div class="izbor-red" role="group" aria-label="'+esc(ime)+'"><span>'+esc(ime)+'</span><div>'+vrednosti.map(function(v){
       return '<button type="button" aria-pressed="'+(v[0]===izabrano)+'" data-v="'+v[0]+'">'+v[1]+'</button>';}).join('')+'</div></div>';
   }
-  return{pamti:pamti,sacuvaj:sacuvaj,$:$,esc:esc,promesaj:promesaj,mirno:mirno,zitelji:zitelji,zitelj:zitelj,slika:slika,opis:opis,zvuk:zvuk,zraci:zraci,
+  return{pamti:pamti,TEZINE:TEZINE,uspeh:uspeh,izborTezine:izborTezine,sacuvaj:sacuvaj,$:$,esc:esc,promesaj:promesaj,mirno:mirno,zitelji:zitelji,zitelj:zitelj,slika:slika,opis:opis,zvuk:zvuk,zraci:zraci,
     upoznao:upoznao,poznat:poznat,igre:igre,izbor:izbor,slobodno:slobodno,kreni:kreni};
 })();

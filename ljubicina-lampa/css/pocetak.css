@@ -1,0 +1,11 @@
+/* Почетак са једним плакатом: слика преко целог екрана, дугмад испод */
+.plakati.jedan{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.jedan .plakat{border-left:0}
+.jedan .pl-telo{text-align:center}
+.jedan .pl-telo p{display:block;font:800 clamp(17px,2.1vw,26px)/1.2 "Shantell Sans",sans-serif;margin:0 0 12px;text-wrap:balance}
+.jedan .pl-telo nav{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center}
+.jedan .pl-telo .dugme{padding-inline:6px;gap:.45em;white-space:nowrap;font-size:clamp(12.5px,2.1vw,20px)}
+@media(min-aspect-ratio:1/1) and (max-height:559px){.jedan .pl-telo p{font-size:16px;margin-bottom:6px}.jedan .pl-telo .dugme{font-size:clamp(12.5px,2.1vw,16px)}}
+@media(max-width:560px) and (max-aspect-ratio:1/1){.jedan .pl-telo nav{grid-template-columns:minmax(0,340px);gap:8px}.jedan .pl-telo .dugme{justify-content:space-between;padding-inline:20px;font-size:18px}}
+/* Облачић говора је увек изнад свега у сцени */
+.oblak{z-index:4}

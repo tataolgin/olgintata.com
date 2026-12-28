@@ -1,0 +1,88 @@
+/* Нови нивои: облачић увек изнад фотографија, гомила фотографија се не шири преко сцене. */
+.oblak{z-index:4}
+.pala:nth-child(n+5){display:none}
+
+/* Честитка: реченица од речи које се додирују */
+.recenica{height:100%;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;align-content:safe center;align-items:center;gap:6px 5px;padding:8px 10px;border:3px solid var(--linija);border-radius:14px;background:repeating-linear-gradient(#fffdf6 0 34px,#cfe3f2 34px 36px)}
+.napisi{font:800 18px "Shantell Sans",sans-serif;color:#7a3db8;padding:0 2px}
+.rec{position:relative;font:800 18px/1 "Shantell Sans",sans-serif;padding:7px 8px 5px;border:2.5px solid #cbb797;border-radius:10px;background:#fff;touch-action:manipulation}
+.rec.ozn{background:var(--zuta);border-color:var(--linija)}
+.rec.poc::before{content:"„"}.rec.kr1::after{content:"”"}
+.rec.sad{outline:3px solid var(--crvena);outline-offset:1px}
+.obrisi{border:0;background:none;padding:2px 4px;width:44px;height:36px;margin-left:auto}.obrisi svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;display:block;margin:auto}
+.duga .rec,.duga .napisi{font-size:16px}.duga .rec{padding:6px 6px 4px}.jako-duga .rec,.jako-duga .napisi{font-size:14.5px}.jako-duga .rec{padding:5px 5px 3px}
+.dva{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.dva .dugme{padding-inline:10px;white-space:nowrap}.svoje svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
+.sa-recenicom{--r1:min(150px,18dvh);--r2:min(200px,23dvh)}.sa-recenicom .ruka .karta{touch-action:manipulation}
+.pisanje{position:fixed;inset:0;z-index:25;background:rgba(43,22,80,.55);display:grid;align-content:start;justify-items:center;padding:clamp(10px,9dvh,90px) 12px 12px;overflow:auto}
+.pisanje form{width:min(560px,100%);background:var(--papir);border:3px solid var(--linija);border-radius:20px;padding:16px;display:grid;gap:10px;box-shadow:0 8px 0 var(--linija)}
+.pisanje label{font:800 24px "Shantell Sans",sans-serif;color:#7a3db8}.pisanje textarea{width:100%;font:800 22px/1.3 "Shantell Sans",sans-serif;color:var(--linija);border:3px solid var(--linija);border-radius:12px;padding:10px;background:#fff;resize:none}.pisanje p{font-size:14.5px}
+.pisanje form>div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Излет: три траке, по једна за сваког помагача */
+.red.trake{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.trakica{display:grid;grid-template-rows:auto minmax(0,1fr);border:3px solid var(--linija);border-radius:14px;background:#fff;overflow:hidden;min-height:0}
+.trakica>b{font:800 15px/1 "Shantell Sans",sans-serif;text-align:center;padding:5px 2px 3px;background:var(--b);border-bottom:3px solid var(--linija);color:var(--linija)}
+.trakica>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:4px;min-height:0}
+.trakica .mesto{border-radius:10px;border-width:2.5px}.trakica .mesto .karta{border-width:2.5px;border-radius:10px;padding:2px}.trakica .mesto i{font-size:20px}
+.oblak.ispod::after,.oblak.ispod::before{top:auto;bottom:100%;border-color:transparent}
+.oblak.ispod::before{border-width:0 11px 13px;border-bottom-color:var(--linija)}.oblak.ispod::after{border-width:0 7px 9px;border-bottom-color:#fff;margin:0 0 -1px}
+
+@container (max-width:66px){.trakica .mesto .karta b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(min-aspect-ratio:1/1) and (max-height:559px){.trakica{border-width:2.5px;border-radius:11px}.trakica>b{font-size:12.5px;padding:3px 2px 1px;border-width:2.5px}.trakica>div{padding:2px;gap:2px}.trakica .mesto i{font-size:15px;line-height:1}.trakica .mesto{border-radius:7px;border-width:2px}
+  .sa-recenicom{--r1:min(150px,24dvh);--r2:min(170px,24dvh)}.sa-trakama{--r1:min(118px,21dvh)}.recenica{gap:3px;padding:4px 6px;border-width:2.5px;border-radius:11px;background:#fffdf6}.recenica .rec,.recenica .napisi{font-size:13.5px}.recenica .rec{padding:5px 6px 3px;border-width:2px;border-radius:8px}.jako-duga .rec,.jako-duga .napisi{font-size:12.5px!important}.obrisi{height:26px}.obrisi svg{width:24px;height:24px}
+  .sa-recenicom .ruka .karta b{font-size:12px}}
+@media(min-aspect-ratio:1/1) and (max-height:420px){.sa-recenicom .ruka .ik{display:none}}
+@media(min-aspect-ratio:1/1) and (min-height:560px){.sa-recenicom{--r1:min(150px,20dvh);--r2:min(240px,29dvh)}.rec,.napisi{font-size:20px}.duga .rec,.duga .napisi{font-size:18px}.jako-duga .rec,.jako-duga .napisi{font-size:16px}}
+@media(max-aspect-ratio:1/1) and (min-width:600px) and (min-height:800px){.rec,.napisi{font-size:25px}.duga .rec,.duga .napisi{font-size:22px}.jako-duga .rec,.jako-duga .napisi{font-size:19px}.trakica>b{font-size:19px}}
+
+/* Избор нивоа */
+#p-robot{min-height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);background:repeating-linear-gradient(90deg,#ffc79a 0 40px,#ffbb88 40px 80px)}
+#p-robot .traka{background:var(--karton);border-bottom:3px solid var(--linija);position:sticky;top:0;z-index:5}
+.nivoi{--sl:clamp(96px,17dvh,190px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:14px max(12px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));align-content:start;width:min(1240px,100%);margin:0 auto}
+.nk{position:relative;display:grid;grid-template-rows:var(--sl) auto;container-type:inline-size;border:3px solid var(--linija);border-radius:18px;background:var(--papir);color:inherit;text-decoration:none;box-shadow:0 5px 0 var(--linija);overflow:hidden;touch-action:manipulation}
+.nk:active{transform:translateY(4px);box-shadow:0 1px 0 var(--linija)}
+.nk-sl{background:#d8eefb;border-bottom:3px solid var(--linija);padding:6px;min-height:0;display:grid;place-items:center}
+.nk:nth-child(3n+2) .nk-sl{background:#ffe3ee}.nk:nth-child(3n) .nk-sl{background:#e2f4d6}
+.nk-sl svg{display:block;height:100%;max-width:100%;aspect-ratio:1;border-radius:10px}
+.nk b{font:800 min(22px,calc((100cqw - 14px)/8.6))/1.1 "Shantell Sans",sans-serif;text-align:center;white-space:nowrap;padding:9px 4px 7px}
+.nk small{position:absolute;left:5px;top:calc(var(--sl) - 32px);display:flex;align-items:center;gap:3px;font:800 13.5px/1 "Shantell Sans",sans-serif;padding:3px 7px 2px 4px;background:var(--papir);border:2px solid var(--linija);border-radius:99px}.nk small svg{width:20px;height:16px}
+.nk-zv{position:absolute;right:6px;top:6px;width:38px;height:38px;fill:var(--zuta);stroke:var(--linija);stroke-width:3;stroke-linejoin:round}
+.nk-novo{position:absolute;right:6px;top:7px;font:800 13.5px/1 "Shantell Sans",sans-serif;background:var(--crvena);color:#fff;border:2.5px solid var(--linija);border-radius:99px;padding:5px 9px 3px;transform:rotate(5deg)}
+@media(min-width:600px){.nivoi{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-aspect-ratio:1/1) and (min-width:560px){.nivoi{--sl:clamp(70px,24dvh,210px);grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);align-content:safe center}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){.nivoi{--sl:clamp(66px,27dvh,120px);padding-block:8px 12px;gap:9px 8px}.nk b{padding:5px 3px 3px}.nk small{font-size:11.5px;top:calc(var(--sl) - 26px);left:3px;border-width:1.5px;padding:2px 5px 1px 3px}.nk small svg{width:16px;height:13px}.nk-zv{width:28px;height:28px;right:3px;top:3px}.nk-novo{font-size:11px;padding:3px 6px 2px;right:3px;top:3px;border-width:2px}.nk-sl{padding:3px}}
+
+/* Албум има 144 фотографије: на телефону три у реду */
+@media(max-width:560px){.al-red{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.al-red .polaroid{padding:4px 4px 0}.al-red .polaroid figcaption{font-size:11.5px;padding:4px 0 5px}.prazan div{font-size:34px}}
+
+/* Два дела: „Сложи” и „Погоди” (обрнути нивои) */
+#p-robot{grid-template-rows:auto auto minmax(0,1fr)}
+#p-robot.je-obrnuto{background:repeating-linear-gradient(90deg,#c3aeea 0 40px,#b9a1e5 40px 80px)}
+.deo{display:flex;align-items:center;gap:14px;width:min(1240px,100%);margin:0 auto;padding:12px max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+.delovi{display:flex;flex:none;border:3px solid var(--linija);border-radius:99px;background:var(--papir);overflow:hidden;box-shadow:0 4px 0 var(--linija)}
+.delovi a{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 18px 2px;color:inherit;text-decoration:none;font:800 19px/1 "Shantell Sans",sans-serif;touch-action:manipulation}
+.delovi a+a{border-left:3px solid var(--linija)}.delovi a[aria-current]{background:var(--zuta)}.delovi small{font-size:14px}.delovi a:focus-visible{outline-offset:-5px;border-radius:99px}
+.deo p{font-size:17px;line-height:1.25}
+.nk-o .nk-sl{background:#ece4fb!important}.nk-o .nk-sl svg{filter:saturate(.85)}
+.nk-sta{position:absolute;right:6px;top:6px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#7a3db8;color:#fff;border:2.5px solid var(--linija);font:800 22px/1 "Shantell Sans",sans-serif;padding-top:3px}
+.nk-o small{gap:1px;padding:3px 6px}.nk-o small svg{width:17px;height:17px;fill:#e7dcc8;stroke:var(--linija);stroke-width:3.4;stroke-linejoin:round}.nk-o small.ima{background:#d9efc9}.nk-o small svg.puna{fill:var(--zuta)}
+@media(max-width:700px) and (max-aspect-ratio:1/1){.deo{display:grid;gap:8px;padding-top:10px}.delovi{display:grid;grid-template-columns:1fr 1fr}.delovi a{justify-content:center;padding-inline:6px}.deo p{font-size:15px}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){.deo{padding-top:7px;gap:10px}.delovi a{min-height:32px;font-size:15.5px;padding:3px 12px 1px}.delovi{border-width:2.5px;box-shadow:0 3px 0 var(--linija)}.delovi small{font-size:12px}.deo p{font-size:13.5px}.nivoi{--sl:clamp(50px,21dvh,110px)!important}.nk-sta{width:27px;height:27px;font-size:17px;right:3px;top:3px;border-width:2px}.nk-o small svg{width:13px;height:13px}}
+
+/* обрнути ниво */
+.obrnuto{background:#e6dcf8}.obrnuto .mesto,.obrnuto .cip.prazno{border-color:#9a83c9}.obrnuto .mesto i,.obrnuto .cip.prazno i{color:#8a70be}.obrnuto .rupa{background:rgba(80,40,140,.12)}
+.mesto{grid-template:minmax(0,1fr)/minmax(0,1fr)}.mesto .karta{min-height:0}.obrnuto .red:not(.trake) .karta b{font-size:min(16px,15.6cqi)!important}
+.red{grid-template-columns:repeat(var(--mesta,5),minmax(0,1fr))}
+.red:not(.trake){width:calc(100%*min(5,var(--mesta,5)*1.36)/5);justify-self:center}
+.krugovi{position:absolute;left:10px;top:10px;z-index:3;display:flex;gap:2px;background:var(--papir);border:2.5px solid var(--linija);border-radius:99px;padding:4px 8px;pointer-events:none}
+.krugovi i{width:24px;height:24px;display:block}.krugovi svg{width:100%;height:100%;display:block;fill:#fff;stroke:#b9a6a0;stroke-width:3;stroke-linejoin:round}
+.krugovi .sada svg{stroke:var(--linija);fill:#d9c8f6}.krugovi .prosla svg{stroke:var(--linija);fill:#bfe3a8}.krugovi .puna svg{stroke:var(--linija);fill:var(--zuta)}.krugovi .skok{animation:skok .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes skok{40%{transform:scale(1.9) rotate(20deg)}}
+.tajna-foto{display:grid;place-items:center;aspect-ratio:1;background:#7a3db8;color:#fff;font:800 46px/1 "Shantell Sans",sans-serif}.uzor .tajna-foto{flex:1;aspect-ratio:auto;border-radius:9px}
+.opet{position:absolute;left:50%;bottom:10px;translate:-50% 0;z-index:3;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:4px 14px 2px 8px;border:3px solid var(--linija);border-radius:99px;background:var(--papir);color:inherit;box-shadow:0 3px 0 var(--linija);touch-action:manipulation}
+.opet svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-top:-2px}.opet b{font:800 16px/1 "Shantell Sans",sans-serif;white-space:nowrap}.opet:active:not(:disabled){transform:translateY(3px);box-shadow:none}
+.opet.zove{background:var(--zuta);animation:zove 1s ease-in-out infinite}@keyframes zove{50%{transform:scale(1.07)}}
+.mesto.tacno .karta,.cip.tacno button{background:#bfe8b0}.mesto.nije .karta,.cip.nije button{background:#ffc9c9}.mesto.sad.tacno .karta{background:#bfe8b0}
+.tajna-cestitka{position:absolute;left:10px;top:52px;z-index:3;height:min(180px,100% - 62px);aspect-ratio:312/360;padding:0;border:3px solid var(--linija);border-radius:8px;background:#fff;box-shadow:0 4px 0 rgba(43,22,80,.35);transform:rotate(-3deg);overflow:hidden}.tajna-cestitka svg{display:block;width:100%;height:100%}@media(max-height:480px) and (orientation:landscape){.tajna-cestitka{height:min(128px,100% - 62px)}}
+.velika-cestitka{background:#fff;border:4px solid var(--linija);border-radius:12px;overflow:hidden}.velika-cestitka svg{display:block;width:100%;max-height:86dvh}
+@media(prefers-reduced-motion:reduce){.opet.zove,.krugovi .skok{animation:none}}
