@@ -576,6 +576,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 @media (max-width:400px){#l-stanje h1{font-size:1.02rem}}
 .pl-lavirint .pl-slika{background:#f6c9bb url("../../assets/img/telograd/igra-lavirint.webp") 50% 42%/cover;border-bottom:2px solid var(--noc)}
 .pl-robot .pl-slika{background:#ffc79a url("../../assets/img/ruzicin-robot.webp") 50% 14%/cover;border-bottom:2px solid var(--noc)} /* игра из Породице Зракић, у својој фасцикли /ruzicin-robot/ */
+.pl-lampa .pl-slika{background:#2a1d66 url("../../assets/img/ljubicina-lampa.webp") 50% 56%/cover;border-bottom:2px solid var(--noc)} /* игра из Породице Зракић, у својој фасцикли /ljubicina-lampa/ */
 /* Положен телефон и таблет: по један крст са сваке стране поља, за леву или десну руку. */
 @media (min-aspect-ratio:1/1){
   .l-teren{grid-template:"krst sto krst2" minmax(0,1fr)/auto minmax(0,1fr) auto}
