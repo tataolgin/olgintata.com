@@ -494,12 +494,13 @@
     N.vatre.forEach(function (V, j) { if (V.y > y0 && V.y - V.vis < y1) stub(g, V, s.vt[j], t); });
     N.stab.forEach(function (B, j) { if (B.y > y0 && B.y - s.sh[j] < y1 + 20) stabljika(g, B, s.sh[j], t); });
     function uOb(p) { var c = Math.floor((p.x0 + p.x1) / 2 / T), q = Math.floor((p.y + 2) / T); return c >= 0 && c < N.w && q >= 0 && q < N.h && N.polja[q * N.w + c] === 2; }
+    // светлост лампи иде иза полица, да их не испере
+    N.zlampe.forEach(function (L, j) { if (L.y > y0 - 130 && L.y < y1 + 130) C5.zutaLampa(g, L, s.zl[j], N.zlGori, t); });
+    N.rojevi.forEach(function (R) { if (R.y > y0 && R.y < y1) C5.plavaLampa(g, R, t); });
     N.povrsi.forEach(function (p) { if (p.y < y0 || p.y > y1) return; if (p.kad === 0) { if (p.ei !== undefined) C4.leja(g, p, N, s, t); else if (p.ri !== undefined) C5.ploca(g, p, s.rb[p.ri], t); else polica(g, p); } else if (p.kad === 7) C4.pupoljak(g, p, s.pu[p.ui] > 0, s.ps[p.ui], N, t); else if (p.kad === 8) C4.suncokret(g, p, s.ga[p.gi], t); else if (p.kad === 1) magleni(g, p, s.mt[p.mi], t); else if (p.kad === 4) { if (!uOb(p)) cvet(g, p, s.cv[p.ci], s.cs[p.ci] !== 0, t); } else if (p.kad === 5) duga(g, p, s.du[p.li], N.duga, t); });
     if (N.plod) C5.semenke(g, N, s, y0, y1, t);
     if (N.sad >= 0) C4.posadjena(g, N, s, ef, t);
     if (N.plod) C5.jabuke(g, N, s, t);
-    N.zlampe.forEach(function (L, j) { if (L.y > y0 - 130 && L.y < y1 + 130) C5.zutaLampa(g, L, s.zl[j], N.zlGori, t); });
-    N.rojevi.forEach(function (R) { if (R.y > y0 && R.y < y1) C5.plavaLampa(g, R, t); });
     N.prizme.forEach(function (Z) { if (Z.y > y0 && Z.y < y1 + 30) C5.prizma(g, Z, t); });
     if (N.rojevi.length && s.lik === 'zlatko' && !s.kraj) C5.zutiKrug(g, s, t);
     if (N.prizme.length && !s.kraj) C5.beliSjaj(g, N, s, ef, t);
@@ -541,6 +542,8 @@
     if (N.glave.length) N.zvezde.forEach(function (z, j) { if (!(s.zvezde >> j & 1) && z.y > y0 && z.y < y1) zvezdica(g, z, t); }); // жуто на жутом: звездица иде испред жита
     // облаци иду преко ликова; у облаку се види само цвет на ком је Љубица насликала шару
     N.oblaci.forEach(function (ob) { if ((ob.r1 + 1) * T > y0 && ob.r0 * T < y1) oblak(g, ob, t); });
+    // полица у облаку се црта и преко њега: пут мора да се види
+    N.povrsi.forEach(function (p) { if (p.kad === 0 && p.ei === undefined && p.ri === undefined && p.y > y0 && p.y < y1 && N.oblaci.some(function (ob) { return p.y > ob.r0 * T - 4 && p.y < (ob.r1 + 1) * T && p.x1 > ob.c0 * T && p.x0 < (ob.c1 + 1) * T; })) polica(g, p); });
     N.povrsi.forEach(function (p) { if (p.kad === 4 && p.y > y0 && p.y < y1 && uOb(p) && (s.cs[p.ci] !== 0 || s.cv[p.ci] !== 0)) cvet(g, p, s.cv[p.ci], s.cs[p.ci] !== 0, t); });
     if (s.lik === 'ljubica' && S.uOblaku(N, s.x, s.y) && !s.kraj) { g.globalAlpha = .55; crtajLika(g, s.lik, s.x, s.y + .5, { smer: s.smer, poza: !s.tlo ? 'skok' : Math.abs(s.vx) > 12 ? 'hoda' : '', hod: ef.hod }); g.globalAlpha = 1; }
     if (N.pcela) C4.pcela(g, N, s, ef, t);

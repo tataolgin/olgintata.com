@@ -225,7 +225,7 @@
   function pocni() { tabla.hidden = true; stanje = 'igra'; koren.dataset.stanje = 'igra'; $('hud').hidden = false; $('komande').hidden = false; hud(); kreni(); }
   function pauza() {
     if (stanje !== 'igra') return; stani();
-    pokazi('pauza', '<h2>Пауза</h2><div class="t-red"><button class="dugme glavno" type="button" data-a="nastavi">Настави</button><button class="dugme" type="button" data-a="ponovo">Поново</button><button class="dugme" type="button" data-a="nivoi">Нивои</button></div><div class="t-red">' + dugmeZvuk() + '</div>');
+    pokazi('pauza', '<h2>Пауза</h2><p class="t-pod">' + (ni + 1) + '. ниво: ' + esc(N.opis.ime) + ', ' + IME_T[zapis.tez].toLowerCase() + '</p><div class="t-red"><button class="dugme glavno" type="button" data-a="nastavi">Настави</button><button class="dugme" type="button" data-a="ponovo">Поново</button><button class="dugme" type="button" data-a="nivoi">Нивои</button></div><div class="t-red">' + dugmeZvuk() + '</div>');
   }
   function nastavi() { if (stanje !== 'pauza') return; pocni(); }
   function tablaSrca() {
