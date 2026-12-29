@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Плавка рони – игра за децу</title>
+<meta name="description" content="Плавка рони кроз море у ком боје нестају једна по једна: води кући залутале животиње, буди светлеће рибице и стиже до Старог Кита. Двадесет четири нивоа у три тежине, на телефону и рачунару, без пријаве.">
+<link rel="canonical" href="https://olgintata.com/plavka-roni/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="Плавка рони">
+<meta property="og:description" content="Зарони са Плавком: врати мору боје, доведи кући залутале животиње и стигни до Старог Кита.">
+<meta property="og:url" content="https://olgintata.com/plavka-roni/">
+<meta property="og:image" content="https://olgintata.com/assets/img/og-plavka-roni.jpg">
+<meta name="theme-color" content="#3aa8c8">
+<link rel="icon" href="../ikonica-sunce.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/shantell-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/igra.css">
+</head>
+<body>
+<div id="igra" data-stanje="pocetak">
+  <div id="scena"><canvas id="platno" aria-label="Игра: Плавка рони кроз море"></canvas></div>
+  <div id="palica" hidden aria-hidden="true"><span id="palica-vrh"></span></div>
+  <div id="hud" hidden>
+    <div class="h-levo">
+      <div class="h-pil"><span id="h-srca" aria-label="Срца"></span><span id="h-zvezde" aria-label="Звездице"></span></div>
+      <div class="h-pil" id="h-ribe" aria-label="Рибице"></div>
+      <div class="h-pil" id="h-boje" aria-label="Боје које стижу до ове дубине"></div>
+    </div>
+    <button class="h-dugme" id="h-pauza" type="button" aria-label="Пауза"><span></span><span></span></button>
+    <div class="h-poruka" id="h-poruka" hidden></div>
+  </div>
+  <div class="tabla" id="tabla"><div class="t-okvir" id="t-okvir"></div></div>
+</div>
+<noscript>За игру је потребан укључен JavaScript.</noscript>
+<script src="js/svet.js"></script>
+<script src="js/mape.js"></script>
+<script src="js/svet2.js"></script>
+<script src="js/svet3.js"></script>
+<script src="js/svet4.js"></script>
+<script src="js/nivoi.js"></script>
+<script src="js/nivoi2.js"></script>
+<script src="js/nivoi3.js"></script>
+<script src="js/nivoi4.js"></script>
+<script src="js/crtez.js"></script>
+<script src="js/crtez2.js"></script>
+<script src="js/crtez3.js"></script>
+<script src="js/crtez4.js"></script>
+<script src="js/zvuk.js"></script>
+<script src="js/igra.js"></script>
+</body>
+</html>
