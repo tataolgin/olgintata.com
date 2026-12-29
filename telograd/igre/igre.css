@@ -744,7 +744,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #od-ploca:not(.u-meni):not(.u-pauza).s1{width:min(92vw,37rem)}
 }
 @media (orientation:landscape) and (max-height:480px){#od-ploca.u-uvod{width:min(90vw,36rem)}}
-.pl-odbrana .pl-slika{background:#ffe0d6 url("../../assets/img/telograd/igra-odbrana.webp") 50% 60%/cover;border-bottom:2px solid var(--noc)}
+.pl-odbrana .pl-slika{background:#ffe0d6 url("../../assets/img/telograd/igra-odbrana.webp") 50% 95%/cover;border-bottom:2px solid var(--noc)}
 
 /* ---------- Зраци на крају ---------- */
 .prasak{position:absolute;left:50%;top:50%;z-index:6;pointer-events:none}
