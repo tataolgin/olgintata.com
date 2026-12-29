@@ -457,7 +457,7 @@
     if (stanje !== 'igra') return; stani(); tablaPauza();
   }
   function tablaPauza() {
-    pokazi('pauza', '<h2>Пауза</h2><div class="t-red"><button class="dugme glavno" type="button" data-a="nastavi">Настави</button><button class="dugme" type="button" data-a="ponovo">Поново</button><button class="dugme" type="button" data-a="nivoi">Нивои</button></div><div class="t-red">' + dugmeZvuk() + '</div><p class="t-kako">' + kakoSeIgra() + '</p>');
+    pokazi('pauza', '<h2>' + (ni + 1) + '. ' + esc(NV[ni].ime) + '</h2><p class="t-pod">пауза, ' + IME_T[zapis.tez].toLowerCase() + '</p><div class="t-red"><button class="dugme glavno" type="button" data-a="nastavi">Настави</button><button class="dugme" type="button" data-a="ponovo">Поново</button><button class="dugme" type="button" data-a="nivoi">Нивои</button></div><div class="t-red">' + dugmeZvuk() + '</div><p class="t-kako">' + kakoSeIgra() + '</p>');
   }
   function nastavi() { if (stanje !== 'pauza') return; tabla.hidden = true; stanje = 'igra'; koren.dataset.stanje = 'igra'; $('hud').hidden = false; hud(); kreni(); }
   function tablaSrca() {
