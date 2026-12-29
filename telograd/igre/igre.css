@@ -191,6 +191,10 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-delovi{display:flex;justify-content:center;gap:.4rem;margin-top:.8rem}
 .u-delovi button{padding:.2rem .95rem .28rem;border:2px solid var(--nebo-jako);border-radius:99px;background:var(--papir);color:var(--noc);font:800 .98rem var(--naslovi);cursor:pointer}
 .u-delovi button[aria-pressed="true"]{border-color:var(--noc);background:var(--sjaj)}
+/* три дела у истом реду: речи се не ломе, а кад је места мало остаје само „Први”, „Други”, „Трећи” */
+.u-delovi.u-tri{gap:.35rem}
+.u-delovi.u-tri button{padding:.2rem .6rem .28rem;font-size:.92rem;white-space:nowrap}
+@media (max-width:22.5rem){.u-delovi.u-tri span{display:none}.u-delovi.u-tri button{padding:.2rem .9rem .28rem;font-size:.98rem}}
 .u-delovi+.u-nivoi{width:100%;margin-top:.5rem}
 .u-tezina{display:flex;justify-content:center;gap:.4rem;max-width:18rem;margin:.7rem auto 0} /* колико тешко: лако, средње или тешко */
 .u-tezina button{flex:1 1 0;min-height:2.2rem;padding:.1rem .2rem .15rem;border:2px solid var(--nebo-jako);border-radius:99px;background:var(--papir);color:var(--noc);font:800 1rem var(--naslovi);cursor:pointer}
@@ -269,6 +273,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #u-ploca.u-meni.s2{width:min(94vw,40rem);grid-template-columns:auto 1.5fr 1fr;column-gap:.7rem} /* тежина и делови у истом реду */
   #u-ploca.u-meni.s2 .u-delovi{grid-column:3;grid-row:1}
   #u-ploca.u-meni.s2 .u-delovi button{padding:.1rem .6rem .18rem;white-space:nowrap}
+  #u-ploca.u-meni.s2 .u-delovi.u-tri span{display:none}
   #u-ploca.u-meni.s2 .u-nivoi{--kol:var(--kol3,11);grid-column:2/4;grid-row:2/4}
   #u-ploca.u-meni.s4 .u-likovi{gap:.5rem}
   #u-ploca.u-meni.s4 .u-tezina button{padding:.1rem .1rem .15rem}
