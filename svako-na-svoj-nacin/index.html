@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Свако на свој начин – игра за децу</title>
+<meta name="description" content="Игра пењања са шесторо деце из Породице Зракић: Ружица, Златко, Травка, Љубица, Белка и Жарко пењу се, свако на свој начин. Тридесет шест нивоа у три тежине, на телефону и рачунару, без пријаве.">
+<link rel="canonical" href="https://olgintata.com/svako-na-svoj-nacin/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="Свако на свој начин">
+<meta property="og:description" content="Попни се до врха са Ружицом, Златком, Травком, Љубицом, Белком и Жарком. Свако дете уме нешто своје.">
+<meta property="og:url" content="https://olgintata.com/svako-na-svoj-nacin/">
+<meta property="og:image" content="https://olgintata.com/assets/img/og-svako-na-svoj-nacin.jpg">
+<meta name="theme-color" content="#8d9fd6">
+<link rel="icon" href="../ikonica-sunce.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/shantell-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/igra.css">
+</head>
+<body>
+<div id="igra" data-stanje="pocetak">
+  <div id="scena"><canvas id="platno" aria-label="Игра: дете се пење уз брдо"></canvas></div>
+  <div id="hud" hidden>
+    <div class="h-levo"><span id="h-srca" aria-label="Срца"></span><span id="h-zvezde" aria-label="Звездице"></span></div>
+    <div class="h-poruka" id="h-poruka" hidden></div>
+    <button class="h-dugme" id="h-pauza" type="button" aria-label="Пауза"><span></span><span></span></button>
+  </div>
+  <div id="komande" hidden>
+    <div id="strelice" class="samo-dodir" aria-hidden="true"><span class="str str-l">◀</span><span class="str str-d">▶</span></div>
+    <div id="desno">
+      <div id="likovi"></div>
+      <div id="skok" class="samo-dodir" aria-hidden="true">Скок</div>
+    </div>
+  </div>
+  <div class="tabla" id="tabla"><div class="t-okvir" id="t-okvir"></div></div>
+</div>
+<noscript>За игру је потребан укључен JavaScript.</noscript>
+<script src="js/svet.js"></script>
+<script src="js/treci.js"></script>
+<script src="js/nivoi.js"></script>
+<script src="js/crtez3.js"></script>
+<script src="js/crtez4.js"></script>
+<script src="js/crtez5.js"></script>
+<script src="js/crtez.js"></script>
+<script src="js/zvuk.js"></script>
+<script src="js/igra.js"></script>
+</body>
+</html>

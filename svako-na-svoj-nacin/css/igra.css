@@ -1,0 +1,128 @@
+@font-face{font-family:"Shantell Sans";src:url(../../assets/fonts/shantell-cyr.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Shantell Sans";src:url(../../assets/fonts/shantell-lat.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Golos Text";src:url(../../assets/fonts/golos-cyr.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";src:url(../../assets/fonts/golos-lat.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light;--linija:#4b2e2b;--papir:#fffdf6;--karton:#ffe6bd;--crvena:#e5364c;--zuta:#ffcc33;--plava:#2f55ad;--noc:#241a4d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{font:16px/1.4 "Golos Text",system-ui,sans-serif;color:var(--linija);background:#3b3350;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.dugme,.t-tez button,.nivo b,#skok,.h-poruka{font-family:"Shantell Sans","Comic Sans MS",sans-serif;font-weight:800;font-variation-settings:"BNCE" 6}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid #2d63c8;outline-offset:2px}
+
+#igra{position:fixed;inset:0;display:flex;flex-direction:column;background:#3b3350}
+#scena{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#platno{display:block;touch-action:none}
+
+/* горња трака: срца, звездице, пауза */
+#hud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+.h-levo{display:flex;gap:10px;align-items:center;background:rgba(255,253,246,.88);border:2.5px solid var(--linija);border-radius:999px;padding:3px 12px 3px 10px}
+#h-srca,#h-zvezde{display:flex;gap:3px;align-items:center}
+#h-srca svg,#h-zvezde svg{width:22px;height:22px;display:block}
+.h-dugme{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--linija);background:rgba(255,253,246,.9);display:flex;gap:6px;align-items:center;justify-content:center;padding:0;touch-action:manipulation}
+.h-dugme span{width:5px;height:16px;background:var(--linija);border-radius:2px}
+.h-poruka{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(8px,env(safe-area-inset-top)) + 54px);width:max-content;max-width:92%;pointer-events:none;background:rgba(36,26,77,.82);color:#fff;border-radius:999px;padding:5px 16px;font-size:15px;line-height:1.2;text-align:center}
+
+/* команде */
+#komande{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));pointer-events:none;touch-action:none}
+#strelice{pointer-events:auto;display:flex;gap:10px;padding:14px 14px 4px 4px;touch-action:none}
+.str{width:68px;height:68px;border-radius:50%;border:3px solid rgba(75,46,43,.85);background:rgba(255,253,246,.62);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--linija)}
+.str.drzi,#skok.drzi{background:rgba(255,204,51,.9)}
+#desno{display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none;margin-left:auto}
+#likovi{display:flex;gap:10px;pointer-events:auto}
+.lik{position:relative;width:60px;height:60px;border-radius:50%;border:3px solid var(--linija);background:#cfe6ff;padding:0;overflow:visible;touch-action:none;opacity:.78;transition:transform .12s}
+.lik-ruzica{background:#ffd9de}.lik-zlatko{background:#fff3b0}.lik-travka{background:#d5f2c4}.lik-ljubica{background:#e6d9ff}.lik-belka{background:#eef4fb}.lik-zarko{background:#ffe0bd}
+#likovi.n3 .lik{width:52px;height:52px}#likovi.n6{display:grid;grid-template-columns:repeat(3,46px);gap:9px}#likovi.n6 .lik{width:46px;height:46px}#likovi:empty{display:none}
+.lik canvas{width:100%;height:100%;display:block;border-radius:50%}
+.lik.aktivan{opacity:1;transform:scale(1.14);box-shadow:0 0 0 4px var(--zuta)}
+.lik kbd{position:absolute;right:-4px;bottom:-4px;min-width:20px;height:20px;border-radius:6px;background:var(--papir);border:2px solid var(--linija);font:700 12px/16px "Golos Text",sans-serif;text-align:center;color:var(--linija)}
+#skok{pointer-events:auto;width:92px;height:92px;border-radius:50%;border:3px solid rgba(75,46,43,.85);background:rgba(255,253,246,.62);display:flex;align-items:center;justify-content:center;font-size:19px;touch-action:none;margin:0 0 2px}
+.samo-dodir{display:none!important}
+body.dodir .samo-dodir{display:flex!important}
+body.dodir .lik kbd{display:none}
+
+/* усправно: слика горе, команде доле */
+@media (orientation:portrait){
+  body.dodir #scena{inset:0 0 auto 0;height:max(60vh,calc(100vh - 200px))}
+  body.dodir #komande{top:max(60vh,calc(100vh - 200px));background:#241a4d;align-items:center;padding-top:8px}
+  body.dodir .str{width:78px;height:78px;background:rgba(255,253,246,.85)}
+  body.dodir #skok{width:100px;height:100px;background:rgba(255,253,246,.85)}
+  body.dodir #desno{flex-direction:row;align-items:center}
+  body.dodir #likovi{flex-direction:column}
+  body.dodir #likovi.n3{gap:8px}body.dodir #likovi.n6{grid-template-columns:repeat(2,46px)}
+}
+
+/* табле */
+.tabla{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(36,26,77,.55);padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto}
+#igra[data-stanje=pocetak] .tabla,#igra[data-stanje=album] .tabla{background:linear-gradient(#8d9fd6,#ffc9b4 62%,#86b56f 62%,#5e9150)}
+.t-okvir{width:min(680px,100%);background:var(--papir);border:3px solid var(--linija);border-radius:22px;box-shadow:0 6px 0 var(--linija);padding:18px 20px 20px;text-align:center;transform-origin:center center;flex:none}
+.t-okvir h1{font-size:34px;line-height:1.1;color:var(--crvena)}
+.t-okvir h2{font-size:26px;line-height:1.15}
+.t-pod{font-size:15px;margin-top:2px}
+.t-red{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin-top:12px}
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 22px 5px;border:3px solid var(--linija);border-radius:999px;background:var(--papir);font-size:18px;line-height:1.1;box-shadow:0 4px 0 var(--linija);touch-action:manipulation}
+.dugme:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linija)}
+.dugme.glavno{background:var(--zuta)}
+.dugme.malo{min-height:40px;font-size:15px;padding:4px 16px}
+.t-tez{display:inline-flex;border:3px solid var(--linija);border-radius:999px;overflow:hidden;flex:none}
+.t-tez button{border:0;background:var(--papir);padding:8px 18px 6px;font-size:17px;min-height:44px;border-right:3px solid var(--linija)}
+.t-tez button:last-child{border-right:0}
+.t-tez button[aria-pressed=true]{background:var(--zuta)}
+.nivoi{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.nivo{border:3px solid var(--linija);border-radius:14px;background:var(--karton);padding:6px 4px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 var(--linija);touch-action:manipulation}
+.nivo:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linija)}
+.nivo .br{width:28px;height:28px;border-radius:50%;background:var(--papir);border:2.5px solid var(--linija);font:800 15px/23px "Shantell Sans",sans-serif}
+.nivo b{font-size:13px;line-height:1.12;min-height:2.3em;display:flex;align-items:center}
+.zv{display:flex;gap:2px;justify-content:center}
+.zv svg{width:16px;height:16px}
+.t-kako{font-size:14px;margin-top:12px;line-height:1.35}
+.t-tata{background:var(--karton);border:2.5px solid var(--linija);border-radius:16px;padding:10px 14px;margin-top:10px;text-align:left;font-size:16px;line-height:1.4}
+.t-tata b{display:block;font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+.t-tata p+p{margin-top:6px}
+.t-druzina{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin-top:8px}
+.t-druzina figure{margin:0;font-size:13px;line-height:1.2}
+.t-druzina canvas{width:74px;height:74px;display:block;margin:0 auto}
+.t-druzina.d3{gap:8px}.t-druzina.d3 canvas{width:64px;height:64px}.t-druzina.d6{gap:2px;flex-wrap:wrap}.t-druzina.d6 canvas{width:50px;height:50px}.t-druzina.d6 figure{font-size:11px}
+.t-zv{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.t-zv svg{width:44px;height:44px}
+.t-prij{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:8px;text-align:left;font-size:15px}
+.t-prij canvas{width:92px;height:80px;flex:none;background:#ffe9dc;border:2.5px solid var(--linija);border-radius:14px}
+.album{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.album figure{margin:0;font-size:12px;line-height:1.15}
+.album canvas{width:100%;aspect-ratio:1.15;display:block;background:#ffe9dc;border:2.5px solid var(--linija);border-radius:14px;margin-bottom:4px}
+.album .nema canvas{background:#d9d4e6}
+@media (max-width:520px){.nivoi{grid-template-columns:1fr 1fr;gap:7px}.nivo{font-size:12.5px}.album{grid-template-columns:repeat(3,1fr)}.t-okvir h1{font-size:28px}.t-okvir{padding:14px 14px 16px}.nivo{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 8px;padding:7px 6px 5px}.nivo b{min-height:0}.nivo .zv{width:100%}.t-kako{margin-top:10px}}
+@media (max-height:420px) and (orientation:landscape){.t-okvir{width:min(760px,100%);padding:10px 16px 14px}.t-okvir h1{font-size:26px}.t-okvir h2{font-size:22px}.t-red,.nivoi,.album{margin-top:8px}.t-kako{margin-top:8px;font-size:13px}.t-tata{font-size:15px;padding:8px 12px;margin-top:0;flex:1}
+  .t-uz{display:flex;gap:12px;align-items:center;margin-top:8px}.t-uz .t-druzina{flex:none;margin-top:0;gap:8px}.t-uz .t-druzina canvas{width:62px;height:62px}.t-uz .t-prij{flex:none;flex-direction:column;gap:4px;margin-top:0;text-align:center;font-size:14px;max-width:150px}.t-zv svg{width:34px;height:34px}.t-zv{margin-top:4px}
+  .nivo{padding:6px 6px 5px}.nivo b{min-height:0}.nivo .br{width:30px;height:30px;font-size:16px;line-height:25px}}
+@media (max-height:420px) and (orientation:landscape){[data-stanje="pocetak"] .t-pod,[data-stanje="pocetak"] .t-kako{display:none}.nivoi{grid-template-columns:repeat(6,1fr);gap:7px}.nivo b{font-size:12px;min-height:2.3em}.nivo .br{width:26px;height:26px;font-size:14px;line-height:21px}
+  .album{grid-template-columns:repeat(6,1fr);gap:4px 8px}.album canvas{width:74%;margin:0 auto 2px}.album figure{font-size:12px}}
+@media (max-width:520px) and (max-height:660px){[data-stanje="pocetak"] .t-pod,[data-stanje="pocetak"] .t-kako{display:none}.nivo{padding:5px 4px 4px}.nivoi{gap:6px}.t-okvir h1{font-size:25px}}
+@media (max-height:420px) and (orientation:landscape){[data-stanje="pocetak"] .t-red{gap:8px;flex-wrap:nowrap}[data-stanje="pocetak"] .dugme.malo{font-size:13px;padding:6px 10px;white-space:nowrap}[data-stanje="pocetak"] .t-tez button{font-size:15px;padding:6px 12px}.nivo b{min-height:3.4em}}
+@media (max-width:520px) and (max-height:660px){.nivoi{grid-template-columns:repeat(3,1fr)}.nivo{flex-direction:column;flex-wrap:nowrap;gap:1px}.nivo b{font-size:11.5px;min-height:2.3em}.nivo .br{width:24px;height:24px;font-size:13px;line-height:19px}.t-okvir h1{font-size:21px}[data-stanje="pocetak"] .t-red{gap:6px}[data-stanje="pocetak"] .dugme.malo{font-size:12.5px;padding:6px 9px;white-space:nowrap}[data-stanje="pocetak"] .t-tez button{font-size:14px;padding:6px 10px}}
+@media (max-height:420px) and (orientation:landscape){[data-stanje="pocetak"] h1{font-size:21px}.nivo{padding:4px 3px 3px}.nivoi{align-items:stretch}.nivo b{font-size:13px;min-height:3.3em;line-height:1.08}}
+@media (max-width:520px) and (max-height:660px){.nivo b{font-size:12px}.nivo{padding:4px 3px 3px}}
+.t-red-deo{margin-top:8px}.t-deo{white-space:nowrap}
+@media (max-height:420px) and (orientation:landscape){.t-red-deo{margin-top:5px}.t-deo{font-size:13px;padding:5px 12px;min-height:0}}
+@media (max-width:520px) and (max-height:660px){.t-red-deo{margin-top:5px}.t-deo{font-size:12.5px;padding:5px 10px}}
+.t-okvir{position:relative}
+@media (max-height:420px) and (orientation:landscape){[data-stanje="pocetak"] .t-red-deo{position:absolute;top:9px;right:14px;margin:0}}
+@media (max-width:520px) and (max-height:660px){.t-deo .dugo{display:none}[data-stanje="pocetak"] .t-red-deo{position:absolute;top:10px;right:10px;margin:0}[data-stanje="pocetak"] h1{text-align:left;padding-left:2px}}
+@media (max-height:420px) and (orientation:landscape){.t-deo .dugo{display:none}}
+@media (max-width:520px) and (max-height:660px){[data-stanje="pocetak"] h1{font-size:17px;line-height:34px}}
+.t-red-deo{gap:8px}.t-uspon{font:800 15px/1 "Shantell Sans",sans-serif}.t-delovi button{font-size:15px;min-height:40px;padding:5px 14px 4px;white-space:nowrap}
+@media (max-width:520px){[data-stanje="pocetak"] .t-pod{display:none}.t-delovi button{padding:5px 11px 4px}.t-kako{font-size:13.5px}[data-stanje="album"] .t-red{flex-wrap:nowrap;gap:8px}[data-stanje="album"] .dugme.glavno{padding:4px 14px;min-height:46px}}
+@media (max-height:420px) and (orientation:landscape){.t-uspon{display:none}.t-delovi button,[data-stanje="pocetak"] .t-delovi button{font-size:13.5px;min-height:42px;padding:3px 10px 2px}[data-stanje="pocetak"] .t-red-deo{top:5px}.nivo b{font-size:13px}[data-stanje="pocetak"] .t-red,[data-stanje="pocetak"] .nivoi{margin-top:4px}[data-stanje="pocetak"] .t-red-deo{margin-top:0}.t-okvir{padding-top:8px}.nivo{gap:1px}.nivo .br{width:24px;height:24px;line-height:19px}[data-stanje="pocetak"] h1{text-align:left;padding-left:4px;line-height:36px}[data-stanje="pocetak"] .t-okvir{padding-bottom:10px}[data-stanje="pocetak"] .dugme.malo{min-height:42px}}
+@media (max-width:520px) and (max-height:660px){.t-uspon{display:none}[data-stanje="pocetak"] h1{display:none}[data-stanje="pocetak"] .t-red-deo{position:absolute;left:0;right:0;top:10px;margin:0}[data-stanje="pocetak"] .t-okvir{padding-top:52px}.t-delovi button,[data-stanje="pocetak"] .t-delovi button{font-size:13.5px;min-height:39px;padding:3px 10px 2px}.nivo b{font-size:12.3px}[data-stanje="pocetak"] .t-red,[data-stanje="pocetak"] .nivoi{margin-top:6px}[data-stanje="pocetak"] .t-red-deo{margin-top:0}[data-stanje="pocetak"] .t-okvir{padding-bottom:12px}[data-stanje="pocetak"] .t-okvir{padding-left:10px;padding-right:10px}}
+@media (max-width:360px) and (max-height:500px){.album canvas{width:88%;margin:0 auto 3px}}
+
+/* веза ка свим игрицама на сајту, у углу почетне табле */
+.t-nazad{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:3px;min-height:36px;padding:2px 12px 2px 7px;border:2px solid #4b2e2b;border-radius:99px;background:#fff;color:#4b2e2b;font:700 15px/1 "Golos Text",sans-serif;text-decoration:none}
+.t-nazad svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.t-nazad:hover{background:#ffe9a8}.t-nazad:focus-visible{outline:4px solid #ffcc33;outline-offset:2px}
+@media (max-width:520px),(max-height:420px) and (orientation:landscape){.t-nazad{width:40px;height:40px;padding:0;justify-content:center;left:9px;top:9px}.t-nazad span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.t-nazad svg{margin-right:2px}}
+@media (max-width:520px){[data-stanje="pocetak"] .t-nazad+h1{padding-left:34px;font-size:clamp(20px,6.4vw,28px);line-height:32px;white-space:nowrap}}
+@media (max-height:420px) and (orientation:landscape){.t-nazad{top:5px}[data-stanje="pocetak"] .t-nazad+h1{padding-left:40px}}
+@media (max-width:520px) and (max-height:660px){[data-stanje="pocetak"] .t-red-deo{padding-left:40px}}

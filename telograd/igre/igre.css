@@ -583,6 +583,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .pl-robot .pl-slika{background:#ffc79a url("../../assets/img/ruzicin-robot.webp") 50% 14%/cover;border-bottom:2px solid var(--noc)} /* игра из Породице Зракић, у својој фасцикли /ruzicin-robot/ */
 .pl-lampa .pl-slika{background:#2a1d66 url("../../assets/img/ljubicina-lampa.webp") 50% 56%/cover;border-bottom:2px solid var(--noc)} /* игра из Породице Зракић, у својој фасцикли /ljubicina-lampa/ */
 .pl-plavka{grid-template-rows:auto 1fr}.pl-plavka .pl-slika{background:#5fc4c6 url("../../assets/img/plavka-roni.webp") 50% 40%/cover;border-bottom:2px solid var(--noc)} /* игра из Породице Зракић, у својој фасцикли /plavka-roni/ */
+.pl-svako .pl-slika{background:#8cc6f2 url("../../assets/img/svako-na-svoj-nacin.webp") 50% 50%/cover;border-bottom:2px solid var(--noc)} /* игра из Породице Зракић, у својој фасцикли /svako-na-svoj-nacin/ */
 /* Положен телефон и таблет: по један крст са сваке стране поља, за леву или десну руку. */
 @media (min-aspect-ratio:1/1){
   .l-teren{grid-template:"krst sto krst2" minmax(0,1fr)/auto minmax(0,1fr) auto}
