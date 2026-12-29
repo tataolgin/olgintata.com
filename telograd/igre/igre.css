@@ -153,6 +153,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 .u-red.tu{opacity:1;transform:none;transition:opacity .3s ease-out,transform .5s cubic-bezier(.17,.89,.32,1.18)}
 .u-ploca .u-preskoci{margin-top:.4rem;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){.u-ploca .u-red{transform:none !important;left:0 !important}.u-ploca .u-red.tu{transition:opacity .2s !important}}
+.u-koji{margin:0 0 .5rem;font:800 1.1rem var(--naslovi);color:var(--noc)} /* на паузи: који се ниво игра */
 .u-nivo{margin:0 0 .15rem !important;font:800 .95rem var(--naslovi);color:var(--noc-meka);letter-spacing:.02em}
 .u-zitelj{width:5.4rem;height:5.4rem;margin:0 auto .5rem;border-radius:50%;object-fit:cover;background:#fdf3e3;box-shadow:0 0 0 3px var(--lampa),0 0 0 5px var(--noc)}
 .u-likovi{display:flex;justify-content:center;gap:.8rem;margin-top:.8rem}

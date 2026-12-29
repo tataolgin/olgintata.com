@@ -3840,7 +3840,7 @@
   function pauza(){
     if(faza!=='igra')return;
     stani2();faza='pauza';
-    tabla('<h2>Пауза</h2><div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="nastavi">Настави</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','pauza');
+    tabla('<h2>Пауза</h2><p class="u-koji">Ниво '+(nivo+1)+': '+esc(N.d.ime)+(P.tez?' · '+Igre.TEZINE[P.tez]:'')+(krug>1?' · круг '+krug:'')+'</p><div class="t-dugmad"><button type="button" class="dugme dugme-glavno" data-sta="nastavi">Настави</button><button type="button" class="dugme" data-sta="meni">Избор нивоа</button></div>','pauza');
   }
   function rekord(){var u=uspeh();if(poeni>u.naj){u.naj=poeni;Igre.sacuvaj();return true;}return false;}
   function vrh(){
