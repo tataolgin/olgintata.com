@@ -996,7 +996,7 @@
     var n=0,j,a;
     N.kapi=[];N.ips=[];N.barice=[];
     N.u.forEach(function(u){if(u.velik||(u.st!=='pada'&&u.st!=='lezi'&&u.st!=='roni'&&u.st!=='zalep'))return;u.st='odleti';u.t=0;u.vx=izmedju(230,330);u.vy=izmedju(10,60);u.vr=izmedju(4,12);u.nad=0;n++;});
-    if(n){N.uTalasu+=n;N.pojeo+=n;poeni+=n*10;crtajPoene();natpis(W-74,400,'Спрано: '+n,1.4);nauci('trep');}
+    if(n){N.uTalasu+=n;N.pojeo+=n;poeni+=n*10;crtajPoene();natpis(W-74,338,'Спрано: '+n,1.4);nauci('trep');}
     N.C.forEach(function(F,ci){var mn=1e9,mx=-1e9,a,b,x,i=0;N.u.forEach(function(u){if(uStroju(u)&&u.c===ci&&u.pr===undefined){mn=Math.min(mn,u.k);mx=Math.max(mx,u.k);}});
       if(mn>mx)return;a=levo(F)-mn*SX;b=desno(F)-mx*SX;if(b<=a)return;do x=izmedju(a,b);while(Math.abs(x-F.x)<Math.min(34,(b-a)*.35)&&i++<20);F.x=F.px=x;});
     N.stit.forEach(function(s){for(j=0;j<18;j++)dogradi(s);});
