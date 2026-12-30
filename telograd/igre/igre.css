@@ -680,6 +680,73 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
   #b-ploca.u-uvod .u-preskoci{bottom:1rem}
 }
 
+/* ---------- Перје лети ---------- */
+/* Табле су исте као у игрици „Уз мердевине” (класе u-). Испод поља нема команди: прст превлачи било где, па је поље горе, а простор испод њега остаје за прст. Дугме за окрет је нацртано у самом пољу. */
+#p-perje{height:100vh;height:100svh;min-height:0;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pj-teren{display:grid;grid-template:"sto" minmax(0,1fr)/minmax(0,1fr);align-items:center;touch-action:none}
+#pj-sto{grid-area:sto;align-self:stretch;margin:.1rem .5rem .5rem}
+.pj-teren.dodir #pj-sto{align-items:start}
+#pj-polje{background:#cfe9fb;touch-action:none}
+.pj-teren:not(.dodir) #pj-platno{cursor:ew-resize}
+.u-ploca.u-meni #pj-odakle{margin-top:.7rem}
+#pj-ploca.u-meni .u-komande{margin-top:.25rem}
+/* Избор лика не сме да се превиди: изнад сличица стоји питање, а кад се табла појави, сличице једна за другом поскоче. */
+.pj-izbor{margin-top:.7rem}
+.pj-ko{display:block;font:800 1.08rem var(--naslovi);color:var(--noc)}
+#pj-ploca .pj-izbor .u-likovi{margin-top:.3rem}
+#pj-ploca.u-meni .u-likovi button{animation:pj-mahni .55s cubic-bezier(.3,1.5,.5,1) .6s both}
+#pj-ploca.u-meni .u-likovi button+button{animation-delay:.85s}
+@keyframes pj-mahni{0%,100%{transform:none}40%{transform:translateY(-.4rem) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#pj-ploca.u-meni .u-likovi button{animation:none}}
+#pj-ploca .t-nov{display:inline-block;margin:.35rem 0 0;padding:.05rem .7rem;border-radius:99px;background:var(--lampa);font-size:.9rem;font-weight:700}
+@media (max-width:400px){#pj-stanje h1{font-size:1.02rem}}
+/* Кад табла не стаје, uklopi() у perje.js додаје класе s1 до s6 једну по једну; свака нешто скупи или сакрије. */
+#pj-ploca.u-meni.s1 .u-opis{display:none}
+#pj-ploca.u-meni.s2 h2{display:none} /* исто име пише и у траци на врху */
+#pj-ploca.u-meni.s2 .pj-izbor{margin-top:.1rem}
+#pj-ploca.u-meni.s3{padding:.7rem 1rem .8rem}
+#pj-ploca.u-meni.s3 .u-komande{display:none} /* исто пише и у уводу */
+#pj-ploca.u-meni.s3 .u-likovi img{width:2.8rem;height:2.8rem}
+#pj-ploca.u-meni.s3 .t-dugmad{margin-top:.55rem}
+#pj-ploca.u-meni.s4 .u-likovi button{display:flex;align-items:center;justify-content:center;gap:.4rem;width:auto;min-width:7.2rem;padding:.25rem .8rem .25rem .35rem} /* сличица лево, име десно */
+#pj-ploca.u-meni.s4 .u-likovi img{width:2.2rem;height:2.2rem;margin:0}
+#pj-ploca.u-meni.s4 #pj-odakle{margin-top:.45rem}
+#pj-ploca.u-meni.s5{padding:.45rem .9rem .55rem}
+#pj-ploca.u-meni.s5 .u-tezina{margin-top:.4rem}
+#pj-ploca.u-meni.s5 .u-tezina button{min-height:1.95rem}
+#pj-ploca.u-meni.s5 .dugme{min-height:2.4rem;font-size:1rem}
+#pj-ploca.u-meni.s6 #pj-odakle{display:none}
+#pj-ploca:not(.u-meni).s1{width:min(94vw,23rem);padding:.7rem 1rem .85rem}
+#pj-ploca:not(.u-meni).s1 p{margin-top:.35rem;line-height:1.36}
+#pj-ploca:not(.u-meni).s1 .t-dugmad{margin-top:.6rem}
+#pj-ploca.u-vrh.s1 .u-zitelj{width:4.4rem;height:4.4rem;margin-bottom:.4rem}
+#pj-ploca:not(.u-meni).s2 h2{font-size:1.25rem}
+#pj-ploca.u-uvod.s2 .u-redovi{font-size:.98rem;line-height:1.32}
+#pj-ploca.u-uvod.s2 .u-redovi>span.u-red+.u-red{margin-top:.25rem}
+#pj-ploca.u-vrh.s2 .u-zitelj{width:3.6rem;height:3.6rem}
+#pj-ploca.u-uvod.s3 .u-preskoci{display:none} /* дугме „Крени” и додир табле раде исто */
+#pj-ploca:not(.u-meni).s3 .dugme{min-height:2.5rem;padding:.3rem 1rem;font-size:1.02rem}
+#pj-ploca:not(.u-meni).s3 .t-dugmad{margin-top:.45rem;gap:.5rem}
+#pj-ploca:not(.u-meni).s4{padding:.45rem .9rem .6rem}
+#pj-ploca:not(.u-meni).s4 p,#pj-ploca.u-uvod.s4 .u-redovi{margin-top:.2rem;font-size:.93rem;line-height:1.28}
+#pj-ploca:not(.u-meni).s5{top:50%;max-height:calc(100% - .8rem)} /* тек кад ништа друго не помаже, табла покрије и траку на врху */
+#pj-ploca:not(.u-meni).s6 .dugme{min-height:2.2rem;font-size:.96rem}
+#pj-ploca:not(.u-meni).s6 p,#pj-ploca.u-uvod.s6 .u-redovi{font-size:.88rem;line-height:1.22}
+/* Положен телефон и низак прозор: ликови лево, а тежина десно од њих. */
+@media (orientation:landscape) and (max-height:600px){
+  #pj-ploca.u-meni{display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:center;width:min(94vw,34rem)}
+  #pj-ploca.u-meni h2,#pj-ploca.u-meni .u-opis{grid-column:1/-1}
+  #pj-ploca.u-meni .pj-izbor{grid-column:1;grid-row:3/6;margin-top:.3rem}
+  #pj-ploca.u-meni .u-tezina{grid-column:2;grid-row:3;width:100%;margin:.3rem 0 0}
+  .u-ploca.u-meni #pj-odakle{grid-column:2;grid-row:4;margin-top:.4rem}
+  #pj-ploca.u-meni .u-komande{display:block;grid-column:2;grid-row:5}
+  #pj-ploca.u-meni .t-dugmad{grid-column:1/-1;grid-row:6}
+  #pj-ploca.u-meni.s3 .u-komande{display:none}
+  #pj-ploca:not(.u-meni):not(.u-pauza).s1{width:min(92vw,37rem)}
+}
+@media (orientation:landscape) and (max-height:480px){#pj-ploca.u-uvod{width:min(90vw,36rem)}}
+.pl-perje .pl-slika{background:#cfe9fb url("../../assets/img/telograd/igra-perje.webp") 50% 78%/cover;border-bottom:2px solid var(--noc)}
+
 /* ---------- Зраци на крају ---------- */
 .prasak{position:absolute;left:50%;top:50%;z-index:6;pointer-events:none}
 .prasak i{position:absolute;width:12px;height:64px;margin:-32px -6px;border-radius:9px;background:var(--b);opacity:0;animation:zrak 1.25s var(--k) cubic-bezier(.15,.7,.3,1)}
