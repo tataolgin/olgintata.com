@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Играј се у Телограду</title>
-<meta name="description" content="Девет игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Лавиринт Доњег града и Мехурићи у Меховима, и пет игара из Породице Зракић: „Ружичин робот”, „Љубичина лампа”, „Плавка рони”, „Свако на свој начин” и „Дуга преко крова”. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
+<meta name="description" content="Дванаест игрица из Телограда: Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Лавиринт Доњег града, Мехурићи у Меховима, Одбрана Страже, Перје лети и Колона зрнаца, и пет игара из Породице Зракић: „Ружичин робот”, „Љубичина лампа”, „Плавка рони”, „Свако на свој начин” и „Дуга преко крова”. Играју се у прегледачу, на телефону и рачунару, без пријаве.">
 <link rel="canonical" href="https://olgintata.com/telograd/igre/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sr_RS">
 <meta property="og:title" content="Играј се у Телограду">
-<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Лавиринт Доњег града и Мехурићи у Меховима. Девет игрица из Телограда.">
+<meta property="og:description" content="Меморија, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Лавиринт Доњег града, Мехурићи у Меховима, Одбрана Страже, Перје лети и Колона зрнаца. Дванаест игрица из Телограда.">
 <meta property="og:url" content="https://olgintata.com/telograd/igre/">
 <meta property="og:image" content="https://olgintata.com/assets/img/og.jpg">
 <meta name="theme-color" content="#e4f2fb">
@@ -103,7 +103,12 @@
       </a>
       <a class="plakat pl-perje" href="#perje">
         <span class="pl-slika" aria-hidden="true"></span>
-        <span class="pl-tekst"><strong>Перје лети</strong><span>Води орла крсташа, одувај јато врана и једри на топлом ваздуху.</span></span>
+        <span class="pl-tekst"><strong>Перје лети</strong><span>Води орла, сову и сокола и одувај јата замахом крила.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
+      <a class="plakat pl-kolona" href="#kolona">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Колона зрнаца</strong><span>Поведи колону зрнаца и разнеси кисеоник по кућама.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
       <a class="plakat pl-robot" href="../../ruzicin-robot/">
@@ -336,10 +341,29 @@
   <div class="teren pj-teren" id="pj-teren">
     <div class="sto" id="pj-sto">
       <div class="polje" id="pj-polje">
-        <canvas id="pj-platno" width="360" height="540" role="img" aria-label="Поље игре: орао крсташ једри изнад језера и шуме, а јато врана кружи изнад њега и обрушава се"></canvas>
+        <canvas id="pj-platno" width="360" height="540" role="img" aria-label="Поље игре: птица са ликом на леђима лети, а јато кружи изнад ње и обрушава се"></canvas>
         <div class="u-ploca" id="pj-ploca" hidden></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Колона зрнаца -->
+<div class="prikaz igra" id="p-kolona" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="kz-stanje"><h1>Колона зрнаца</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren kz-teren" id="kz-teren">
+    <div class="sto" id="kz-sto">
+      <div class="polje" id="kz-polje">
+        <canvas id="kz-platno" width="360" height="456" role="img" aria-label="Поље игре: колона црвених зрнаца коју води лик, зрнца која чекају и куће које траже кисеоник"></canvas>
+        <div class="u-ploca" id="kz-ploca" hidden></div>
+      </div>
+    </div>
+    <div class="krst kz-krst" id="kz-krst" aria-hidden="true"><i class="k-gore"></i><i class="k-levo"></i><i class="k-desno"></i><i class="k-dole"></i></div>
+    <div class="krst kz-krst kz-krst2" id="kz-krst2" aria-hidden="true"><i class="k-gore"></i><i class="k-levo"></i><i class="k-desno"></i><i class="k-dole"></i></div>
   </div>
 </div>
 
@@ -378,6 +402,7 @@
 <script src="mehurici.js"></script>
 <script src="odbrana.js"></script>
 <script src="perje.js"></script>
+<script src="kolona.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>

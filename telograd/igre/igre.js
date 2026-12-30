@@ -1,9 +1,9 @@
-// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Лавиринт Доњег града, Мехуриће у Меховима, Одбрану Страже, Перје лети и албум.
+// Игрице у Телограду: оно што је заједничко за Меморију, Ко где живи?, Уз мердевине, Преко Црвене линије, Зидање Скела, Слагалице, Низ Црвену линију, Лавиринт Доњег града, Мехуриће у Меховима, Одбрану Страже, Перје лети, Колону зрнаца и албум.
 // Места и житељи су у assets/js/telograd-podaci.js.
 // Све што игрица памти (албум, најбољи резултат, звук) остаје само у овом прегледачу.
 var Igre=(function(){
   var KLJUC='telograd-igre';
-  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}},merd:{lik:'plavka',naj:0,dokle:0},linija:{lik:'',naj:0,pr:{},zv:{}},skele:{lik:'',naj:0,pr:{},zv:{},brzaSl:0,brzaNaj:0},plovidba:{lik:'',naj:0,pr:{},zv:{}},lavirint:{lik:'',naj:0,pr:{},zv:{}},mehurici:{lik:'',naj:0,pr:{},zv:{}},odbrana:{lik:'',naj:0,pr:{},zv:{},nau:{}},perje:{lik:'',naj:0,pr:{},zv:{},nau:{}}};
+  var pamti={zvuk:true,album:[],mem:{par:8,igraca:1,naj:{}},mapa:{koliko:6,naj:{}},merd:{lik:'plavka',naj:0,dokle:0},linija:{lik:'',naj:0,pr:{},zv:{}},skele:{lik:'',naj:0,pr:{},zv:{},brzaSl:0,brzaNaj:0},plovidba:{lik:'',naj:0,pr:{},zv:{}},lavirint:{lik:'',naj:0,pr:{},zv:{}},mehurici:{lik:'',naj:0,pr:{},zv:{}},odbrana:{lik:'',naj:0,pr:{},zv:{},nau:{}},perje:{lik:'',naj:0,pr:{},zv:{},nau:{}},kolona:{lik:'',naj:0,pr:{},zv:{}}};
   try{
     var staro=JSON.parse(localStorage.getItem(KLJUC));
     if(staro)Object.keys(pamti).forEach(function(k){if(k in staro)pamti[k]=staro[k];});
@@ -166,7 +166,7 @@ var Igre=(function(){
   });
 
   /* ---------- прелазак са једног приказа на други ---------- */
-  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','skele','slagalice','plovidba','lavirint','mehurici','odbrana','perje','album'];
+  var igre={},PRIKAZI=['memorija','ko-gde-zivi','merdevine','crvena-linija','skele','slagalice','plovidba','lavirint','mehurici','odbrana','perje','kolona','album'];
   function prikazi(){
     var id=location.hash.slice(1);if(PRIKAZI.indexOf(id)<0)id='izbor';
     ['izbor'].concat(PRIKAZI).forEach(function(p){$('p-'+p).hidden=p!==id;});
