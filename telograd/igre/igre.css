@@ -704,6 +704,9 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 #pj-ploca.u-meni.s1 .u-opis{display:none}
 #pj-ploca.u-meni.s2 h2{display:none} /* исто име пише и у траци на врху */
 #pj-ploca.u-meni.s2 .pj-izbor{margin-top:.1rem}
+#pj-ploca.u-meni.s3 .u-delovi,#pj-ploca.u-meni.s3 .u-delovi+.u-nivoi{margin-top:.4rem}
+#pj-ploca.u-meni.s5 .u-delovi button{padding:.08rem .8rem .16rem}
+#pj-ploca.u-meni.s5 .u-nivoi button{width:2.1rem;font-size:1rem}
 #pj-ploca.u-meni.s3{padding:.7rem 1rem .8rem}
 #pj-ploca.u-meni.s3 .u-komande{display:none} /* исто пише и у уводу */
 #pj-ploca.u-meni.s3 .u-likovi img{width:2.8rem;height:2.8rem}
@@ -736,15 +739,27 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 @media (orientation:landscape) and (max-height:600px){
   #pj-ploca.u-meni{display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:center;width:min(94vw,34rem)}
   #pj-ploca.u-meni h2,#pj-ploca.u-meni .u-opis{grid-column:1/-1}
-  #pj-ploca.u-meni .pj-izbor{grid-column:1;grid-row:3/6;margin-top:.3rem}
+  #pj-ploca.u-meni .pj-izbor{grid-column:1;grid-row:3/8;margin-top:.3rem}
   #pj-ploca.u-meni .u-tezina{grid-column:2;grid-row:3;width:100%;margin:.3rem 0 0}
-  .u-ploca.u-meni #pj-odakle{grid-column:2;grid-row:4;margin-top:.4rem}
-  #pj-ploca.u-meni .u-komande{display:block;grid-column:2;grid-row:5}
-  #pj-ploca.u-meni .t-dugmad{grid-column:1/-1;grid-row:6}
+  #pj-ploca.u-meni .u-delovi{grid-column:2;grid-row:4;margin-top:.4rem} /* птице и њихова четири нивоа су испод тежине */
+  #pj-ploca.u-meni .u-delovi+.u-nivoi{grid-column:2;grid-row:5;width:100%;margin-top:.35rem}
+  .u-ploca.u-meni #pj-odakle{grid-column:2;grid-row:6;margin-top:.3rem}
+  #pj-ploca.u-meni .u-komande{display:block;grid-column:2;grid-row:7}
+  #pj-ploca.u-meni .t-dugmad{grid-column:1/-1;grid-row:8}
+  #pj-ploca.u-meni.s4 .u-delovi button{padding:.08rem .7rem .16rem}
+  #pj-ploca.u-meni.s5 .u-delovi,#pj-ploca.u-meni.s5 .u-delovi+.u-nivoi{margin-top:.25rem}
   #pj-ploca.u-meni.s3 .u-komande{display:none}
   #pj-ploca:not(.u-meni):not(.u-pauza).s1{width:min(92vw,37rem)}
 }
 @media (orientation:landscape) and (max-height:480px){#pj-ploca.u-uvod{width:min(90vw,36rem)}}
+/* Сасвим низак положен телефон: крај нивоа се још мало скупи, да дугме остане на екрану. */
+@media (orientation:landscape) and (max-height:300px){
+  #pj-ploca.u-vrh.s6{padding:.3rem .8rem .4rem}
+  #pj-ploca.u-vrh.s6 h2{font-size:1.05rem}
+  #pj-ploca.u-vrh.s6 p,#pj-ploca.u-vrh.s6 .u-redovi{margin-top:.12rem;font-size:.82rem;line-height:1.16}
+  #pj-ploca.u-vrh.s6 .t-nov{display:none}
+  #pj-ploca.u-vrh.s6 .t-dugmad{margin-top:.3rem}
+}
 .pl-perje .pl-slika{background:#cfe9fb url("../../assets/img/telograd/igra-perje.webp") 50% 78%/cover;border-bottom:2px solid var(--noc)}
 
 /* ---------- Зраци на крају ---------- */
