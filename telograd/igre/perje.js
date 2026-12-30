@@ -703,7 +703,8 @@
     if(N.blesak>0){g.fillStyle='rgba(255,255,255,'+(N.blesak*1.6).toFixed(3)+')';g.fillRect(0,0,W,H);}
     // бројачи
     g.textAlign='left';g.textBaseline='alphabetic';x=6;
-    pilula(g,x,68);g.fillStyle=NOC;g.font='800 12.5px '+FONT;g.fillText('Налет '+Math.max(1,N.talas+1)+'/'+N.d.talasi.length,x+7,22.6);x+=78;
+    n='Налет '+Math.max(1,N.talas+1)+'/'+N.d.talasi.length;g.font='800 12.5px '+FONT;a=Math.max(68,Math.ceil(g.measureText(n).width)+15); // плочица је широка колико натпис тражи
+    pilula(g,x,a);g.fillStyle=NOC;g.font='800 12.5px '+FONT;g.fillText(n,x+7,22.6);x+=a+10;
     pilula(g,x,50);
     for(i=0;i<3;i++){k=i<N.zv;g.globalAlpha=k?1:.25;g.fillStyle=k?'#ffcc33':'#8a8fb0';g.strokeStyle=k?'#9a6200':'#4d5270';g.lineWidth=1.1;g.lineJoin='round';zvezda(g,x+13+i*14.5,18,6.2,0);g.fill();g.stroke();}
     g.globalAlpha=1;x+=60;
