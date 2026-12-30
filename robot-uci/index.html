@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Робот учи – игра за децу</title>
+<meta name="description" content="Робот чува врата на журци чудовишта, али не зна ко сме да уђе. Покажи му примере, а он сам смисли правило, често погрешно и смешно. Четрдесет осам нивоа, игра у прегледачу, на телефону и рачунару, без пријаве.">
+<link rel="canonical" href="https://olgintata.com/robot-uci/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="Робот учи">
+<meta property="og:description" content="Покажи Роботу примере, а он сам смисли ко сме на журку чудовишта.">
+<meta property="og:url" content="https://olgintata.com/robot-uci/">
+<meta property="og:image" content="https://olgintata.com/assets/img/og-robot-uci.jpg">
+<meta name="theme-color" content="#ffc79a">
+<link rel="icon" href="../ikonica-sunce.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/shantell-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/igra.css?v=eba9b68e">
+</head>
+<body>
+<div class="strana" id="strana">
+  <header class="vrh">
+    <div class="naslov"><a class="nazad" href="../telograd/igre/" aria-label="Све игрице" title="Све игрице"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></a><h1>Робот учи</h1></div>
+    <button type="button" class="malo nivo-dugme" id="nivoi-dugme" aria-haspopup="dialog"></button>
+    <div class="dugmad">
+      <button type="button" class="malo" id="ispocetka">Испочетка</button>
+      <button type="button" class="malo" id="zvuk" aria-pressed="true">Звук: да</button>
+    </div>
+  </header>
+  <p class="pozivnica" id="pozivnica"></p>
+
+  <main class="sto" id="sto">
+    <section class="polica" aria-labelledby="polica-naslov">
+      <div class="ruzica-kaze"><span class="lice" id="lice"></span><p id="uvod" aria-live="polite"></p></div>
+      <h2 id="polica-naslov" class="sakriveno">Полица са чудовиштима</h2>
+      <div class="karte" id="karte"></div>
+    </section>
+    <section class="ucionica" aria-label="Робот">
+      <div class="oblak" id="oblak" aria-live="polite"></div>
+      <div class="likovi" id="likovi"></div>
+      <div class="primeri" id="primeri">
+        <h2 id="primeri-naslov"></h2>
+        <p class="red" id="red"></p>
+        <div class="mesta" id="mesta"></div>
+      </div>
+      <button type="button" class="dugme glavno" id="vrata" disabled>Отвори врата</button>
+    </section>
+  </main>
+
+  <section class="proba" id="proba" hidden aria-label="Робот на вратима">
+    <div class="scena" id="scena"></div>
+    <div class="ishod">
+      <p class="pravilo" id="proba-pravilo"></p>
+      <ol class="gosti" id="gosti" aria-label="Како је Робот одлучио"></ol>
+      <p class="proba-tekst" id="proba-tekst" aria-live="polite"></p>
+      <div class="proba-dugmad">
+        <button type="button" class="dugme" id="brze">Брже</button>
+        <button type="button" class="dugme glavno" id="jos-primera" hidden>Покажи му још примера</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="pomoc" id="pomoc"><span class="p-mis"><b>Миш:</b> кликни на чудовиште да га покажеш Роботу, па још једном да га вратиш. <b>Тастатура:</b> стрелице бирају, размак показује, Enter отвара врата.</span><span class="p-dodir">Додирни чудовиште да га покажеш Роботу.</span></p>
+</div>
+
+<div class="kraj" id="kraj" hidden>
+  <div class="kraj-tabla" role="dialog" aria-modal="true" aria-labelledby="kraj-naslov">
+    <div class="kraj-gore"><div class="kraj-slika" id="kraj-slika"></div><div>
+      <h2 id="kraj-naslov">Браво!</h2>
+      <div class="zvezde" id="kraj-zvezde" role="img"></div>
+      <p class="kraj-broj" id="kraj-broj"></p></div></div>
+    <p class="pouka" id="kraj-pouka"></p>
+    <div class="bez"><h3>Сад без екрана</h3><p id="kraj-bez"></p></div>
+    <div class="kraj-dugmad">
+      <button type="button" class="dugme" id="jos">Још једном</button>
+      <button type="button" class="dugme glavno" id="dalje">Следећи ниво</button>
+    </div>
+  </div>
+</div>
+<div class="kraj" id="izbor" hidden>
+  <div class="kraj-tabla izbor-tabla" role="dialog" aria-modal="true" aria-labelledby="izbor-naslov">
+    <h2 id="izbor-naslov">Нивои</h2>
+    <div class="izbor-lista" id="izbor-lista"></div>
+    <button type="button" class="dugme" id="izbor-zatvori">Затвори</button>
+  </div>
+</div>
+<noscript>За игру је потребан укључен JavaScript.</noscript>
+<script src="js/nivoi.js?v=eba9b68e"></script>
+<script src="js/svet.js?v=eba9b68e"></script>
+<script src="js/crtezi.js?v=eba9b68e"></script>
+<script src="js/osnova.js?v=eba9b68e"></script>
+<script src="js/slike.js?v=eba9b68e"></script>
+<script src="js/igra.js?v=eba9b68e"></script>
+</body>
+</html>

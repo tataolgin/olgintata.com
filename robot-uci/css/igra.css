@@ -1,0 +1,162 @@
+/* „Робот учи”. Боје, слова и дугмад су као у „Ружичином роботу”. */
+@font-face{font-family:"Shantell Sans";src:url(../../assets/fonts/shantell-cyr.woff2) format("woff2");font-weight:300 800;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Shantell Sans";src:url(../../assets/fonts/shantell-lat.woff2) format("woff2");font-weight:300 800;font-display:swap}
+@font-face{font-family:"Golos Text";src:url(../../assets/fonts/golos-cyr.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";src:url(../../assets/fonts/golos-lat.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light;--linija:#4b2e2b;--papir:#fffdf6;--karton:#ffe6bd;--karton2:#f6cf93;--crvena:#e5364c;--zelena:#58c46a;--zuta:#ffcc33;--noc:#241a4d}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{font:16px/1.4 "Golos Text",system-ui,sans-serif;color:var(--linija);background:#ffc79a;overflow-x:clip}
+h1,h2,h3,.dugme,.malo,.oblak,.izbor-red button,.pozivnica b,.pravilo b,.od{font-family:"Shantell Sans","Comic Sans MS",sans-serif;font-weight:800;font-variation-settings:"BNCE" 6}
+h1,h2,h3,p,ol{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:4px solid #2d63c8;outline-offset:2px}
+svg{display:block}
+.sakriveno{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:8px 24px 6px;border:3px solid var(--linija);border-radius:999px;background:var(--papir);color:var(--linija);font-size:19px;line-height:1.1;box-shadow:0 4px 0 var(--linija);touch-action:manipulation}
+.dugme:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--linija)}
+.glavno{background:var(--zuta)}
+.dugme:disabled{opacity:.45}
+.malo{min-height:40px;padding:5px 14px 3px;border:3px solid var(--linija);border-radius:999px;background:var(--papir);font-size:15.5px;line-height:1.1;touch-action:manipulation}
+
+/* страна */
+.strana{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:8px;max-width:1320px;margin:0 auto;padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.vrh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.naslov{display:flex;align-items:center;gap:8px;margin-right:auto}
+.naslov h1{font-size:clamp(23px,3vw,30px);line-height:1.05;padding-top:3px;white-space:nowrap}
+.nivo-dugme{display:flex;align-items:center;gap:10px;background:var(--zuta);box-shadow:0 3px 0 var(--linija);font-size:17px}
+.nivo-dugme small{display:flex;align-items:center;gap:3px;font-size:15px}.nivo-dugme .zv{width:15px;height:15px}
+.izbor-tabla{width:min(700px,100%);gap:9px}
+.izbor-lista{display:grid;gap:7px}
+.izbor-lista h3{font-size:16.5px;margin-bottom:4px}
+.izbor-red{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.izbor-red button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:46px;padding:3px 2px 2px;border:3px solid var(--linija);border-radius:14px;background:var(--papir);font-size:19px;line-height:1}
+.izbor-red button[aria-current=true]{background:var(--zuta);box-shadow:0 3px 0 var(--linija)}
+.zv3{display:flex;gap:1px}
+/* На ширем екрану име дела стоји лево од својих шест нивоа, па цео избор стаје без клизања. */
+@media(min-width:600px){.izbor-lista section{display:grid;grid-template-columns:minmax(0,172px) minmax(0,1fr);align-items:center;gap:10px}.izbor-lista h3{margin:0;line-height:1.15}.izbor-red button{min-height:42px}}
+.zv{width:13px;height:13px;fill:#eadcc0;stroke:var(--linija);stroke-width:3}.zv.puna{fill:var(--zuta)}
+.dugmad{display:flex;gap:8px}
+.pozivnica{display:flex;align-items:center;gap:10px;padding:6px 16px 5px;border:3px solid var(--linija);border-radius:16px;background:var(--papir);font-size:clamp(16px,1.9vw,20px);line-height:1.2}
+.pozivnica svg{width:40px;height:31px;flex:none}
+.pozivnica b{font-size:1.1em;color:#b51f33}
+.pozivnica .ime{margin-left:auto;padding-left:12px;font-size:14.5px;opacity:.8;white-space:nowrap}
+
+/* учење: полица лево, Робот десно */
+.sto{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+.polica{display:flex;flex-direction:column;gap:8px;padding:10px;border:3px solid var(--linija);border-radius:20px;background:var(--karton)}
+.ruzica-kaze{display:flex;align-items:center;gap:10px;min-height:48px}
+.ruzica-kaze .lice{width:48px;height:48px;flex:none}.ruzica-kaze svg{width:100%;height:100%}
+.ruzica-kaze p{font-size:clamp(15px,1.5vw,17px);line-height:1.25}
+.karte{flex:1 1 auto;display:grid;grid-template-columns:repeat(var(--kol,4),var(--kw,minmax(0,1fr)));gap:8px;align-content:center;justify-content:center}
+.karta{position:relative;display:block;width:100%;padding:2px;border:3px solid var(--linija);border-radius:14px;background:var(--papir);box-shadow:0 3px 0 var(--linija);touch-action:manipulation;transition:transform .12s,background .12s}
+.karta>svg{width:100%;height:auto}
+.karta:hover{background:#fff6d6}
+.karta .nal{position:absolute;left:3px;top:3px;width:clamp(18px,24%,30px)}.karta .nal svg{width:100%;height:auto}
+.karta[aria-pressed=true]{background:var(--zuta);transform:translateY(-4px);box-shadow:0 7px 0 var(--linija)}
+.karta .kod{position:absolute;right:3px;top:3px;display:none;padding:2px 7px 1px;border:2px solid var(--linija);border-radius:999px;background:var(--papir);font:800 11.5px/1.2 "Shantell Sans",sans-serif}
+.karta[aria-pressed=true] .kod{display:block}
+.karte.puno{animation:ne .3s}
+@keyframes ne{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.ucionica{display:flex;flex-direction:column;justify-content:center;gap:8px}
+.oblak{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:76px;padding:9px 16px 7px;border:3px solid var(--linija);border-radius:18px;background:#fff;text-align:center;text-wrap:balance}
+.oblak small{font:400 14.5px/1.2 "Golos Text",sans-serif;font-variation-settings:normal}
+.oblak b{font-size:clamp(17px,1.9vw,22px);line-height:1.15}
+.oblak.dugo b{font-size:clamp(14.5px,1.45vw,17px)}
+.oblak::before,.oblak::after{content:"";position:absolute;left:59%;top:100%;border:solid transparent;transform:translateX(-50%)}
+.oblak::before{border-width:14px 11px 0;border-top-color:var(--linija)}.oblak::after{border-width:10px 7px 0;border-top-color:#fff;margin-top:-1px}
+.oblak.novo{animation:novo .35s cubic-bezier(.2,1.5,.5,1)}
+@keyframes novo{0%{transform:scale(.94)}}
+.likovi{position:relative;flex:1 1 110px;min-height:72px;max-height:300px;margin-top:6px}
+.likovi svg{position:absolute;inset:0;width:100%;height:100%}
+.primeri{display:flex;flex-direction:column;gap:5px;padding:7px 10px 9px;border:3px solid var(--linija);border-radius:16px;background:var(--karton)}
+.primeri h2{font-size:15.5px;line-height:1.1;padding-top:2px}
+.red{font-size:13.5px;line-height:1.2;opacity:.85}
+/* нивои са повезом: свака ствар коју Робот гледа је дугме */
+.red.cipovi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;opacity:1}
+.cip{min-height:28px;padding:3px 9px 2px;border:2.5px solid var(--linija);border-radius:999px;background:var(--papir);font:700 13.5px/1.1 "Golos Text",sans-serif;touch-action:manipulation}
+.cip:hover{background:#fff6d6}
+.cip[aria-pressed=true]{border-style:dashed;background:#d8d0e6;color:#6b6480;text-decoration:line-through;text-decoration-thickness:2px}
+/* пример који је Роботу већ неко дао: не може да се врати на полицу */
+.mala.zadata{background:#e6ddf6;box-shadow:none}
+.mala .kat{position:absolute;right:-5px;bottom:-4px;width:19px;height:19px}.mala .kat svg{width:100%;height:100%}
+.karta.zadata{opacity:.72}
+.mesta{display:flex;flex-wrap:wrap;gap:7px}
+.mala,.prazno{position:relative;display:block;width:clamp(44px,5vw,60px);flex:none;padding:1px;border-radius:10px}
+.mala{border:2.5px solid var(--linija);background:var(--papir);box-shadow:0 2px 0 var(--linija)}
+.mala>svg,.prazno>svg{width:100%;height:auto}
+.mala .nal{position:absolute;left:-5px;top:-5px;width:20px}.mala .nal svg{width:100%;height:auto}
+.prazno{border:2.5px dashed #b98d5a;background:rgba(255,255,255,.4)}
+#vrata{width:100%}
+
+/* врата */
+.proba{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px}
+.scena{border:3px solid var(--linija);border-radius:20px;background:#ffc79a;overflow:hidden;width:100%;max-width:calc((100vh - 170px)*1.488);max-width:calc((100dvh - 170px)*1.488);justify-self:center;align-self:center}
+.scena svg{width:100%;height:auto}
+.ishod{display:flex;flex-direction:column;gap:10px;padding:12px;border:3px solid var(--linija);border-radius:20px;background:var(--karton)}
+.pravilo{font-size:15.5px;line-height:1.25}.pravilo b{display:block;font-size:clamp(17px,1.8vw,21px);line-height:1.15}
+.gosti{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:7px}
+.gosti li{position:relative;padding:1px;border:2.5px solid var(--linija);border-radius:10px;background:var(--papir)}
+.gosti li>svg{width:100%;height:auto}
+.gosti li.gr{background:#ffd9d2}
+.gosti .od{display:block;padding:0 0 2px;font-size:11.5px;line-height:1.05;text-align:center}
+.gosti .zn{position:absolute;right:-5px;top:-5px;width:22px}.gosti .zn svg{width:100%;height:auto}
+.proba-tekst{font-size:16.5px;line-height:1.3;min-height:2.6em}
+.proba-dugmad{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}.proba-dugmad .dugme{flex:1 1 150px}
+
+.pomoc{font-size:13.5px;line-height:1.3;opacity:.85;text-align:center}
+.p-dodir{display:none}
+@media(hover:none) and (pointer:coarse){.p-mis{display:none}.p-dodir{display:inline}}
+
+/* Широк и довољно висок прозор: све стаје на један екран, без клизања. Величину картица рачуна игра (uklopi). */
+@media(min-width:820px) and (min-height:540px){
+  .strana{height:100vh;height:100dvh}
+  .sto,.proba{flex:1 1 0;min-height:0}
+  .polica,.ucionica,.ishod{min-height:0}
+  .karte{flex:1 1 0;min-height:0;overflow:hidden;padding-top:5px}
+  .likovi{flex:1 1 0;min-height:0}
+  .ishod{overflow:auto}
+}
+/* Узак прозор или телефон: све иде једно испод другог и страна клизи. Облачић, примери и полица су близу,
+   да се на телефону виде заједно. Ликови поред полице се ту не цртају. */
+@media(max-width:819px){
+  .sto,.proba{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;gap:8px}
+  .ucionica{display:contents}
+  .oblak{order:1;min-height:60px}.primeri{order:2}.polica{order:3}#vrata{order:4}
+  .likovi{display:none}
+  .oblak::after{display:none}
+  .oblak::before{content:"Робот каже";position:static;border:0;transform:none;font:400 13px/1.1 "Golos Text",sans-serif;font-variation-settings:normal;opacity:.8}
+  .mala,.prazno{width:clamp(42px,12.5vw,60px)}
+  .pozivnica .ime{display:none}
+}
+@media(max-width:420px){.vrh{gap:6px 8px}.naslov img{display:none}.malo{padding-inline:10px;font-size:14.5px}.dugme{font-size:17.5px;padding-inline:16px}.pozivnica{padding-inline:11px}.polica{padding:8px}.karte{gap:6px}}
+
+/* назад на страну са игрицама */
+.nazad{display:grid;place-items:center;width:42px;height:42px;flex:none;border:3px solid var(--linija);border-radius:50%;background:var(--papir);color:var(--linija);touch-action:manipulation}
+.nazad svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:420px){.nazad{width:36px;height:36px}.naslov{gap:6px}.naslov h1{font-size:20px}.nivo-dugme{gap:6px;font-size:15px}.nivo-dugme small{font-size:14px}
+  /* натпис у једном реду, да изабраном чудовишту не покрије оно што има на глави */
+  .karta .kod{right:1px;top:1px;padding:1px 4px 0;border-width:1.5px;font-size:9.5px;white-space:nowrap}}
+
+/* завршна табла */
+.kraj{position:fixed;inset:0;z-index:5;display:flex;padding:12px;overflow:auto;background:rgba(36,26,77,.6)}
+.kraj-tabla{position:relative;margin:auto;width:min(580px,100%);display:grid;gap:11px;padding:18px;border:3px solid var(--linija);border-radius:24px;background:var(--papir);box-shadow:0 8px 0 var(--linija);animation:dodji .35s cubic-bezier(.2,1.4,.5,1)}
+@keyframes dodji{0%{transform:scale(.85);opacity:0}}
+.kraj-gore{display:flex;align-items:center;gap:14px}
+.kraj-slika{width:84px;height:84px;flex:none}.kraj-slika svg{width:100%;height:100%}
+.kraj h2{font-size:28px;line-height:1.05}
+.zvezde{display:flex;gap:4px;margin:4px 0 2px}.zvezde .zv{width:32px;height:32px;stroke-width:2.4}
+.kraj-broj{font-size:15.5px}
+.pouka{font-size:16.5px;line-height:1.35}
+.bez{padding:10px 14px;border:3px dashed #b98d5a;border-radius:16px;background:var(--karton)}
+.bez h3{font-size:18px;margin-bottom:2px}.bez p{font-size:15.5px;line-height:1.35}
+.kraj-dugmad{display:flex;flex-wrap:wrap;gap:12px}.kraj-dugmad .dugme{flex:1 1 170px}
+@media(max-height:520px){.kraj-tabla{padding:12px 14px;gap:7px}.kraj-slika{width:60px;height:60px}.kraj h2{font-size:23px}.pouka,.bez p{font-size:14.5px;line-height:1.28}.bez{padding:7px 12px}.dugme{min-height:42px}.izbor-red button{min-height:38px;font-size:16px}.izbor-lista{gap:5px}.izbor-lista h3{font-size:14.5px;margin-bottom:2px}}
+.prasak{position:absolute;left:50%;top:0;pointer-events:none}
+.prasak i{position:absolute;width:10px;height:34px;border-radius:5px;background:var(--b);transform:rotate(var(--u)) translateY(-40px);animation:zrak 1.2s var(--k) ease-out both}
+@keyframes zrak{0%{transform:rotate(var(--u)) translateY(-20px) scaleY(.2);opacity:0}25%{opacity:1}100%{transform:rotate(var(--u)) translateY(-150px) scaleY(1);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
