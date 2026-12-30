@@ -119,13 +119,15 @@
   function pozadina(g, N, kam, t, s) {
     if (N.mrak) { C3.soba(g, N, s, kam, t); return; }
     if (N.stvari.length) { C4.zid(g, N, kam); return; }
+    if (N.pekmez.length) { C8.kuhinja(g, N, kam, t); return; }
     var w = kam.w, h = kam.h, i, x, gr = g.createLinearGradient(0, 0, 0, h), dub = (N.H - kam.y - h) / Math.max(1, N.H);
     gr.addColorStop(0, P.n1); gr.addColorStop(1, P.n2); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     var tm = N.opis.tema, sy = h * (tm === 'vece' || tm === 'suton' || tm === 'sumrak' ? .5 : .3) + dub * 60, sx = w * (tm === 'zora' || tm === 'vece' || tm === 'suton' || tm === 'noc' ? .72 : tm === 'podne' ? .5 : .26);
     if (P.noc) { g.fillStyle = '#fff'; for (i = 0; i < 46; i++) { g.globalAlpha = .35 + .5 * Math.abs(Math.sin(t * (.6 + slucaj(i) * .9) + i)); krug2(g, slucaj(i + 3) * w, slucaj(i + 77) * h * .9, .6 + slucaj(i + 30) * 1.1); g.fill(); } g.globalAlpha = 1;
       sjaj(g, sx, sy, 40, '230,232,255', 1.2); g.fillStyle = P.sunce; krug2(g, sx, sy, 15); g.fill(); g.fillStyle = 'rgba(190,188,160,.5)'; krug2(g, sx - 4, sy - 3, 3.2); g.fill(); krug2(g, sx + 5, sy + 4, 2.2); g.fill(); }
     else if (N.podne) sunceU = C3.suncePodne(g, N, s, kam, t);
-    else { sjaj(g, sx, sy, 46, '255,236,170', 1.5); g.fillStyle = P.sunce; krug2(g, sx, sy, 16); g.fill();
+    else if (N.gusti.length && s && s.y < N.cilj.y + 200) C43.more(g, N, s, kam, t); // при врху је Сунце пријатељ, па се оно у позадини више не црта
+    else if (!N.duge.length) { if (N.gusti.length && s) C43.more(g, N, s, kam, t); sjaj(g, sx, sy, 46, '255,236,170', 1.5); g.fillStyle = P.sunce; krug2(g, sx, sy, 16); g.fill();
       g.strokeStyle = P.sunce; g.lineWidth = 2.2; g.lineCap = 'round';
       for (i = 0; i < 10; i++) { var u = i * PI / 5 + t * .12; crta(g, sx + Math.cos(u) * 20, sy + Math.sin(u) * 20, sx + Math.cos(u) * 26, sy + Math.sin(u) * 26); } }
     g.fillStyle = P.noc ? '#8f93c4' : '#fff';
@@ -382,7 +384,7 @@
     return true;
   }
   function prijatelj(g, ko, x, y, t, gori) {
-    if (prij2(g, ko, x, y, t) || C3.prijatelj(g, ko, x, y, t, gori) || C4.prijatelj(g, ko, x, y, t) || C5.prijatelj(g, ko, x, y, t)) return;
+    if (C43.prijatelj(g, ko, x, y, t) || prij2(g, ko, x, y, t) || C3.prijatelj(g, ko, x, y, t, gori) || C4.prijatelj(g, ko, x, y, t) || C5.prijatelj(g, ko, x, y, t) || C6.prijatelj(g, ko, x, y, t) || C7.prijatelj(g, ko, x, y, t) || C8.prijatelj(g, ko, x, y, t)) return;
     if (ko === 'macka') { mace(g, x, y - 13, 1.55, '#9aa0ad', t, true); mace(g, x + 16, y - 7, .8, '#f2a65a', t + 1, true); }
     else if (ko === 'autobus') {
       g.fillStyle = '#ffcc33'; g.strokeStyle = LIN; g.lineWidth = 1.3; zaobljen(g, x - 21, y - 26, 42, 21, 4); g.fill(); g.stroke();
@@ -477,27 +479,43 @@
 
   // ---------- цела слика ----------
   // ef: { t, hod, cestice, pratilac:{x,y}, nadjeni:{} }
+  function prijX(N) { // пријатељ стоји поред циља; у четвртом успону на оној страни на којој има полице
+    var x = N.cilj.x, k = x > N.W / 2 ? -26 : 26, p = null; if (N.opis.deo !== 4) return x + k;
+    N.povrsi.forEach(function (q) { if (Math.abs(q.y - N.cilj.y) < 2 && x > q.x0 && x < q.x1) p = q; }); if (!p) return x + k;
+    if (Math.min(p.x1 - x - k, x + k - p.x0) < Math.min(p.x1 - x + k, x - k - p.x0)) k = -k; return x + k;
+  }
   function nacrtaj(g, N, s, kam, ef) {
     var t = ef.t, i, S = root.Svet, y0 = kam.y - 60, y1 = kam.y + kam.h + 60;
     P = TEME[N.opis.tema] || TEME.zora;
     S.postavi(N, s);
     pozadina(g, N, kam, t, s);
+    if (N.duge.length) C8.nebo45(g, N, s, ef, kam, t);
     var sen = N.podne ? C3.dan(N, s).sen : 0;
     g.save(); g.translate(-kam.x, -kam.y);
+    if (N.krug) C8.danNoc(g, N, kam, t);
     magla(g, N, s, kam, t, 0);
     if (N.pup.length) C4.krosnja(g, N, y0, y1);
     if (N.stvari.length) { C4.krugovi(g, N, s, y0, y1, t); C4.senke(g, N, s, ef, y0, y1, t); }
     tlo(g, N, kam);
-    N.stene.forEach(function (Q) { if (Q.y1 > y0 && Q.y0 < y1) C4.stena(g, Q, P); });
+    N.stene.forEach(function (Q) { if (Q.y1 > y0 && Q.y0 < y1) { if (N.opis.ogledalo) C6.vodopad(g, Q, t); else if (N.opis.tamno) C6.kamen(g, Q); else C4.stena(g, Q, P); } });
+    if (N.opis.rachva) C6.putokazi(g, N, y0, y1);
+    N.kapci.forEach(function (K, j) { if (K.y1 > y0 && K.y0 < y1) C7.kapak(g, K, s.kp[j], 0, S.KAPAK[N.tez], s, ef, t); });
+    if (N.baloni.length) N.trnje.forEach(function (R) { if (R.y1 > y0 && R.y0 < y1) C7.grana(g, N, R, C6.trnje, t); });
     N.hlad.forEach(function (h) { if (h.y1 > y0 && h.y0 - 20 < y1) C3.drvo(g, h, sen, t); });
     N.zuto.forEach(function (z) { if (z.y1 > y0 && z.y0 < y1) zito(g, z, t, false); });
     N.vatre.forEach(function (V, j) { if (V.y > y0 && V.y - V.vis < y1) stub(g, V, s.vt[j], t); });
     N.stab.forEach(function (B, j) { if (B.y > y0 && B.y - s.sh[j] < y1 + 20) stabljika(g, B, s.sh[j], t); });
+    if (N.papuce.length) C8.trag(g, N, s, y0, y1, t);
+    if (N.duge.length) { C8.duge(g, N, s, y0, y1, t); N.trnje.forEach(function (R) { if (R.y1 > y0 && R.y0 < y1) C8.bodlja(g, N, R, t); }); }
     function uOb(p) { var c = Math.floor((p.x0 + p.x1) / 2 / T), q = Math.floor((p.y + 2) / T); return c >= 0 && c < N.w && q >= 0 && q < N.h && N.polja[q * N.w + c] === 2; }
     // светлост лампи иде иза полица, да их не испере
     N.zlampe.forEach(function (L, j) { if (L.y > y0 - 130 && L.y < y1 + 130) C5.zutaLampa(g, L, s.zl[j], N.zlGori, t); });
     N.rojevi.forEach(function (R) { if (R.y > y0 && R.y < y1) C5.plavaLampa(g, R, t); });
-    N.povrsi.forEach(function (p) { if (p.y < y0 || p.y > y1) return; if (p.kad === 0) { if (p.ei !== undefined) C4.leja(g, p, N, s, t); else if (p.ri !== undefined) C5.ploca(g, p, s.rb[p.ri], t); else polica(g, p); } else if (p.kad === 7) C4.pupoljak(g, p, s.pu[p.ui] > 0, s.ps[p.ui], N, t); else if (p.kad === 8) C4.suncokret(g, p, s.ga[p.gi], t); else if (p.kad === 1) magleni(g, p, s.mt[p.mi], t); else if (p.kad === 4) { if (!uOb(p)) cvet(g, p, s.cv[p.ci], s.cs[p.ci] !== 0, t); } else if (p.kad === 5) duga(g, p, s.du[p.li], N.duga, t); });
+    N.povrsi.forEach(function (p) { if (p.y < y0 || p.y > y1) return; if (p.mv !== undefined || p.skr || p.kad === 13 || p.kad === 14 || p.kad === 15 || p.bq !== undefined || p.li2 !== undefined) return; if (p.vrsta === 'grana') { C8.grana(g, p); return; } if (p.ja) C7.jastuk(g, p, s, ef, t); else if (p.fi !== undefined) C7.bojna(g, p, N.farbe[p.fi], s.fa[p.fi], s, ef, t); else if (p.kad === 10) C6.tanak(g, p, s.le[p.le], S.LED_DRZI[N.tez], S.LED_VRATI[N.tez], t); else if (p.kad === 0) { if (p.ei !== undefined) C4.leja(g, p, N, s, t); else if (p.ri !== undefined) C5.ploca(g, p, s.rb[p.ri], t); else polica(g, p); } else if (p.kad === 7) C4.pupoljak(g, p, s.pu[p.ui] > 0, s.ps[p.ui], N, t); else if (p.kad === 8) C4.suncokret(g, p, s.ga[p.gi], t); else if (p.kad === 1) magleni(g, p, s.mt[p.mi], t); else if (p.kad === 4) { if (!uOb(p)) cvet(g, p, s.cv[p.ci], s.cs[p.ci] !== 0, t); } else if (p.kad === 5) duga(g, p, s.du[p.li], N.duga, t); });
+    if (N.papuce.length) { C8.liftovi(g, N, s, y0, y1, t); C8.poklopci(g, N, s, y0, y1, t); C8.papuce(g, N, s, y0, y1, t); }
+    if (N.pekmez.length) { C8.pekmez(g, N, s, y0, y1, t); C8.lampa47(g, N, s, t); }
+    if (N.opis.ogledalo) C6.svoja(g, N, s, ef, polica, y0, y1, t);
+    if (N.pokr.length) C6.korpe(g, N, s, ef, y0, y1, t);
     if (N.plod) C5.semenke(g, N, s, y0, y1, t);
     if (N.sad >= 0) C4.posadjena(g, N, s, ef, t);
     if (N.plod) C5.jabuke(g, N, s, t);
@@ -507,21 +525,26 @@
     if (N.stvari.length) { C4.igracke(g, N, y0, y1, t); C4.fenjer(g, N, s, y0, y1, t); }
     N.sneg.forEach(function (W) { if ((W.r1 + 1) * T > y0 && W.r0 * T < y1) C3.snezniZid(g, W, y0, y1); });
     N.led.forEach(function (L, j) { if (L.y > y0 && L.y < y1) ledenica(g, L, s.du[j] > 0, t); });
-    N.kopriva.forEach(function (K) { if (K.y > y0 && K.y < y1) { if (N.mrak) C3.kocke(g, K); else kopriva(g, K, t); } });
+    N.kopriva.forEach(function (K) { if (K.y > y0 && K.y < y1) { if (N.mrak || N.pekmez.length) C3.kocke(g, K); else if (N.tanak.length) C6.voda(g, K, t); else if (N.opis.deo === 4 && !N.gusti.length) C6.trnje(g, K.x0 + 1, K.x1 - 1, K.y - 13, K.y, true, t); else kopriva(g, K, t); } });
     N.svece.forEach(function (S1, j) { if (S1.y > y0 && S1.y < y1) C3.sveca(g, S1, s.sv[j], t); });
     N.vatre.forEach(function (V, j) { if (V.ri === undefined && V.y > y0 && V.y < y1) vatra(g, V, s.vt[j], t); });
     N.kola.forEach(function (K, j) { if (K.y > y0 && K.y < y1 + 60) kola(g, s.kx[j], K.y, s.ks[j], s.kc[j] > 0 && Math.abs(s.kv[j]) < 1, Math.abs(s.kv[j]) > 4, t + j, S.KOLA_V); });
+    if (N.gusti.length) C43.oblaci(g, N, s, ef, y0, y1, t);
     N.zvezde.forEach(function (z, j) {
       if (z.y < y0 || z.y > y1) return; var ima = s.zvezde >> j & 1;
       if (z.kad === 1) { if (ima) { mace(g, z.x, z.y + Math.abs(Math.sin(t * 5 + j)) * -1.6, 1, '#f2a65a', t + j, true); g.fillStyle = '#ff6b8a'; var hy = z.y - 16 - (t * 9 % 10); g.globalAlpha = 1 - (t * 9 % 10) / 10; srce(g, z.x + 2, hy, 2.6); g.globalAlpha = 1; }
         else { g.globalAlpha = .3 + .08 * Math.sin(t * 3 + j); mace(g, z.x, z.y, 1, '#e6e2e6', t + j, false); g.globalAlpha = 1; } }
-      else if (!ima) zvezdica(g, z, t);
+      else if (!ima && (!N.opis.ogledalo || C6.zvVidi(N, ef, j))) zvezdica(g, z, t);
     });
     if (N.macad.length) { if (N.cilj.y > y0 && N.cilj.y < y1 + 60) C3.mama(g, N, s, t); }
-    else if (N.cilj.y > y0 && N.cilj.y < y1 + 60) prijatelj(g, N.cilj.ko, N.cilj.x + (N.cilj.x > N.W / 2 ? -26 : 26), N.cilj.y, t, !!s.kraj);
+    else if (N.cilj.y > y0 && N.cilj.y < y1 + 60) prijatelj(g, N.cilj.ko, prijX(N), N.cilj.y, t, !!s.kraj);
+    if (N.opis.ogledalo) C6.ogledalo(g, N, s, ef, t, { y0: y0, y1: y1, polica: polica, zvezdica: zvezdica, prijatelj: function (g) { prijatelj(g, N.cilj.ko, prijX(N), N.cilj.y, t, !!s.kraj); }, lik: function (g) { crtajLika(g, s.lik, s.x, s.y + .5, { smer: s.smer, poza: s.kraj ? 'slavi' : !s.tlo ? 'skok' : Math.abs(s.vx) > 12 ? 'hoda' : '', hod: ef.hod }); } });
     if (N.podne && s.tlo) C3.senka(g, s.x, s.y, sen, sunceU, 7);
     if (s.sr > 1 && !s.kraj) svetlo(g, s.x, s.y - 17, s.sr, t);
-    if (s.lik === 'ljubica' && !s.kraj) { g.strokeStyle = 'rgba(150,100,255,.5)'; g.lineWidth = 1.2; g.setLineDash([2, 6]); g.lineDashOffset = -t * 8; krug2(g, s.x, s.y - 17, S.SARA_R); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0; sjaj(g, s.x, s.y - 18, 26, '170,120,255', .8); }
+    function uKorpi(j) { return s.pov >= 0 ? N.povrsi[s.pov].bq === j : !s.tlo && s.y < s.ob[j] + 2; } // дете које стоји на земљи је испред корпе, а не у њој
+    N.baloni.forEach(function (B, j) { C7.balon(g, N, s, j, t); if (!uKorpi(j)) C7.korpaNapred(g, N, s, j); });
+    if (N.pas) C8.pufnica(g, N, s, ef, t);
+    if (s.lik === 'ljubica' && !s.kraj && !N.pekmez.length && !N.duge.length) { g.strokeStyle = 'rgba(150,100,255,.5)'; g.lineWidth = 1.2; g.setLineDash([2, 6]); g.lineDashOffset = -t * 8; if (!N.gusti.length) { krug2(g, s.x, s.y - 17, S.SARA_R); g.stroke(); } g.setLineDash([]); g.lineDashOffset = 0; sjaj(g, s.x, s.y - 18, 26, '170,120,255', .8); }
     if (s.lik === 'belka' && !s.kraj) { sjaj(g, s.x, s.y - 18, 30, '255,255,255', 1.5);
       N.led.forEach(function (L) { var dx = L.x - s.x, dy = L.y - (s.y - 17); if (dx * dx + dy * dy < S.LED_R * S.LED_R) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.6; g.lineCap = 'round'; crta(g, s.x, s.y - 20, L.x, L.y - 2); g.strokeStyle = 'rgba(255,240,170,.8)'; g.lineWidth = 1; crta(g, s.x, s.y - 20, L.x, L.y - 2); } }); }
     if (s.mac.length) C3.macad(g, N, s, t);
@@ -533,11 +556,15 @@
       if (s.lik === 'zlatko' && !uz) sjaj(g, s.x, s.y - 20, 24, '255,220,90', .9);
       var poza = s.kraj ? 'slavi' : s.roj ? 'mase' : s.nepov > 62 ? 'osam' : !s.tlo ? (S.uVatri(N, s, s.x, s.y - 12) >= 0 ? 'lebdi' : 'skok') : Math.abs(s.vx) > 12 ? 'hoda' : s.lik === 'ruzica' && s.mir ? 'ceka' : '';
       if (uz) g.globalAlpha = .5;
-      if (s.lop && !s.kraj) { // Белка лети као лопта: склупчана је и врти се
+      if (s.lop && !s.izl && !s.kraj) { // Белка лети као лопта: склупчана је и врти се
         g.save(); g.translate(s.x, s.y - 17); g.rotate(ef.lopta || 0); g.translate(-s.x, 17 - s.y); crtajLika(g, s.lik, s.x, s.y - 1, { smer: s.vx < 0 ? -1 : 1, poza: 'lopta', hod: 0 }); g.restore();
-      } else crtajLika(g, s.lik, s.x, s.y + .5, { smer: s.smer, poza: poza, hod: ef.hod });
+      } else if (s.zi) crtajLika(g, s.lik, s.x, s.y + .5, { smer: s.zi, poza: s.vy < 0 ? 'hoda' : 'osam', hod: s.y / 22 }); // Жарко на зиду
+      else crtajLika(g, s.lik, s.x, s.y + .5, { smer: s.smer, poza: poza, hod: ef.hod });
+      if (N.krug && !s.lop && (s.x < 16 || s.x > N.W - 16)) crtajLika(g, s.lik, s.x + (s.x < 16 ? N.W : -N.W), s.y + .5, { smer: s.smer, poza: poza, hod: ef.hod }); // на ивици света види се по пола с обе стране
       g.globalAlpha = 1;
     }
+    N.baloni.forEach(function (B, j) { if (uKorpi(j)) C7.korpaNapred(g, N, s, j); });
+    if (N.kapci.length && !s.kraj) C7.bojeOkoBelke(g, s, ef, t);
     N.zuto.forEach(function (z) { if (z.y1 > y0 && z.y0 < y1) zito(g, z, t, true); });
     if (N.glave.length) N.zvezde.forEach(function (z, j) { if (!(s.zvezde >> j & 1) && z.y > y0 && z.y < y1) zvezdica(g, z, t); }); // жуто на жутом: звездица иде испред жита
     // облаци иду преко ликова; у облаку се види само цвет на ком је Љубица насликала шару
@@ -550,7 +577,7 @@
     N.rojevi.forEach(function (R, j) { C5.roj(g, s, j, t); });
     magla(g, N, s, kam, t, 1);
     if (P.sneg) pahulje(g, kam, t);
-    zidovi(g, N, kam);
+    if (!N.krug) zidovi(g, N, kam);
     if (N.podne) C3.jara(g, N, s, kam, t);
     if (N.mrak) C3.mrak(g, N, s, kam, t, ef.krajT || 0);
     if (ef.cestice) ef.cestice.forEach(function (c) {
@@ -562,12 +589,20 @@
       g.globalAlpha = 1;
     });
     if (N.podne) C3.sat(g, N, s, kam, ef.cssK || 1, t);
+    if (N.duge.length) C8.osvrt(g, N, s, t);
+    if (N.krug) { C8.vrabac(g, N, s, t); C8.blesak(g, N, ef, t); C8.strane(g, N, kam); }
     g.restore();
+    if (N.krug) C8.krugovi(g, N, s, kam.w, kam.h - 30, t);
+    if (N.farbe.length) C7.brojac(g, N, s, kam.w, kam.h - 30, t);
   }
 
   var C3 = root.Crtez3({ T: T, LIN: LIN, krug2: krug2, elipsa: elipsa, zaobljen: zaobljen, crta: crta, slucaj: slucaj, sjaj: sjaj, mace: mace, zvezdica: zvezdica, srce: srce });
   var C4 = root.Crtez4({ T: T, LIN: LIN, krug2: krug2, elipsa: elipsa, zaobljen: zaobljen, crta: crta, slucaj: slucaj, sjaj: sjaj, stabljika: stabljika });
   var C5 = root.Crtez5({ T: T, LIN: LIN, krug2: krug2, elipsa: elipsa, zaobljen: zaobljen, crta: crta, slucaj: slucaj, sjaj: sjaj });
-  var Crtez = { nacrtaj: nacrtaj, lik: crtajLika, prijatelj: prijatelj, srce: srce, zvezda: zvezda, GLAVE: GLAVE, kadStigne: null };
+  var C6 = root.Crtez6({ T: T, LIN: LIN, krug2: krug2, elipsa: elipsa, zaobljen: zaobljen, crta: crta, slucaj: slucaj, sjaj: sjaj, zvezda: zvezda });
+  var C7 = root.Crtez7({ T: T, LIN: LIN, krug2: krug2, elipsa: elipsa, zaobljen: zaobljen, crta: crta, slucaj: slucaj, sjaj: sjaj });
+  var C43 = root.Crtez43({ T: T, LIN: LIN, krug2: krug2, crta: crta, sjaj: sjaj, slucaj: slucaj, lik: crtajLika });
+  var C8 = root.Crtez8({ T: T, LIN: LIN, krug2: krug2, elipsa: elipsa, zaobljen: zaobljen, crta: crta, slucaj: slucaj, sjaj: sjaj });
+  var Crtez = { nacrtaj: nacrtaj, lik: crtajLika, prijatelj: prijatelj, srce: srce, zvezda: zvezda, GLAVE: GLAVE, kadStigne: null, oblakKorak: C43.korak };
   root.Crtez = Crtez;
 })(typeof window !== 'undefined' ? window : this);

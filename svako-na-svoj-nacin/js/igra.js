@@ -55,7 +55,7 @@
     if (N) kamera(true);
   }
   function kamera(odmah) {
-    var ty = N.H <= kam.h ? N.H - kam.h : izmedju(s.y - kam.h * 0.62, 0, N.H - kam.h);
+    var ty = N.H <= kam.h ? N.H - kam.h : izmedju(s.y - kam.h * (N.baloni.length || N.gusti.length ? 0.74 : 0.62), 0, N.H - kam.h);
     kam.x = (N.W - kam.w) / 2;
     if (odmah) kam.y = ty; else kam.y += (ty - kam.y) * 0.1;
   }
@@ -96,8 +96,30 @@
       else if (d === 'vatra') { Zvuk.t('vatra'); ef.ucinio = 1; prasak(s.x, s.y - 8, 7, ['#ff9a2e', '#ffd84a']); }
       else if (d === 'uvenuo') Zvuk.t('utonuo');
       else if (d === 'ne-moze') Zvuk.t('utonuo');
-      else if (d === 'zari') { Zvuk.t('udar'); ef.kopriva = 1; prasak(px, py - 12, 6, N.mrak ? ['#fff', '#ffcc33', '#4a8fe0'] : ['#fff', '#7fd15a']); }
-      else if (d === 'odbila') { Zvuk.t('poing'); ef.ucinio = 1; for (var o = 0; o < 9; o++) cestica('tacka', s.x - (s.vx > 0 ? 7 : -7), s.y - 6 - o * 3, (s.vx > 0 ? 1 : -1) * (15 + Math.random() * 45), -40 + Math.random() * 60, 2.2 + Math.random() * 1.8, '#ffffff', 20 + Math.random() * 12); }
+      else if (d === 'zari' && N.tanak.length) { Zvuk.t('pljus'); ef.voda = 1; prasak(px, py - 6, 10, ['#cdeeff', '#4a9fd8', '#fff'], 'tacka'); }
+      else if (d === 'puca') Zvuk.t('puca');
+      else if (d === 'puca2') { Zvuk.t('puca2'); for (var lc = 0; lc < 6; lc++) cestica('tacka', s.x - 12 + lc * 5, s.y + 6, -20 + lc * 8, 10, 1.8, '#d9f3ff', 18); }
+      else if (d === 'pukao') { Zvuk.t('pukao'); ef.ucinio = 1; }
+      else if (d === 'uhvatio') Zvuk.t('uhvatio');
+      else if (d === 'krenulo') Zvuk.t('krenulo');
+      else if (d === 'stalo') { Zvuk.t('stalo'); if (ef.menjao) ef.stao = 1; }
+      else if (d === 'vrata') { Zvuk.t('vrata'); ef.vrata = 14; ef.vrataT = 200; }
+      else if (d === 'odskok') { Zvuk.t('odskok'); Zvuk.t('boja', s.bo); ef.ucinio = 1; ef.c7.sinula = 14; for (var jk = 0; jk < N.povrsi.length; jk++) { var J = N.povrsi[jk]; if (J.ja && s.x > J.x0 - 8 && s.x < J.x1 + 8 && Math.abs(J.y - py) < 30) ef.c7.jast[jk] = 16; } for (var jc = 0; jc < 6; jc++) cestica('tacka', s.x - 10 + jc * 4, py, -40 + jc * 16, -40 - Math.random() * 30, 2.4, '#fff', 20); }
+      else if (d === 'utihnula') Zvuk.t('utihnula');
+      else if (d === 'sunce' || d === 'otvoren' || d === 'zatvoren' || d === 'skokpas' || d === 'popeo') Zvuk.t(d);
+      else if (d === 'usi') { Zvuk.t('usi'); ef.c8.usi = 1; }
+      else if (d === 'sela') { Zvuk.t('sela'); if (ef.c8.usi) ef.c8.sela = 1; }
+      else if (d === 'zalepio') { Zvuk.t('zalepio'); ef.c8.penjao = 1; for (var zc = 0; zc < 5; zc++) cestica('tacka', s.x + s.zi * 8, s.y - 8 - zc * 5, -s.zi * (20 + zc * 8), -20, 2.2, '#a5265e', 18); }
+      else if (d === 'preko') { Zvuk.t('preko'); ef.c8.preko = 34; ef.c8.prY = s.y; }
+      else if (d === 'krug') { Zvuk.t('krug'); prasak(s.x, s.y - 24, 9, ['#e5364c', '#ffd23e', '#62b64a', '#4a8fe0']); }
+      else if (d === 'tvrd') { Zvuk.t('tvrd'); ef.c7.tvrd = 18; if (N.kapci.length) ef.c7.tvrdT = 130; prasak(s.x, s.y - 32, 5, ['#fff', '#9fd8f5'], 'tacka'); }
+      else if (d === 'probila') { Zvuk.t('probila'); ef.c7.tvrdT = 0; for (var lk = 0; lk < 16; lk++) cestica(lk % 3 ? 'tacka' : 'zv', s.x - 26 + lk * 3.4, s.y - 30, -70 + lk * 9, -80 - Math.random() * 60, 3 + Math.random() * 2, ['#e9f8ff', '#9fd8f5', '#e5364c', '#ff9a2e', '#ffd23e', '#62b64a', '#4a8fe0', '#9a6cff'][lk % 8], 36); }
+      else if (d === 'zaledio') Zvuk.t('zaledio');
+      else if (d === 'svoja') { Zvuk.t('svoja'); ef.ucinio = 1; prasak(s.x, s.y - 4, 9, s.lik === 'travka' ? ['#8fdc6e', '#fff', '#4fae3c'] : ['#ffe27a', '#fff', '#ffb81f']); }
+      else if (d === 'tudja') Zvuk.t('tudja');
+      else if (d === 'sveboje') { Zvuk.t('sveboje'); prasak(N.cilj.x, N.cilj.y - 24, 14, ['#8fdc6e', '#ffd23e', '#fff']); }
+      else if (d === 'zari') { Zvuk.t('udar'); ef.trn = N.opis.deo === 4; ef.kopriva = 1; prasak(px, py - 12, 6, N.mrak ? ['#fff', '#ffcc33', '#4a8fe0'] : ['#fff', '#7fd15a']); }
+      else if (d === 'odbila') { Zvuk.t('poing'); if (N.kapci.length) { Zvuk.t('boja', s.bo); ef.c7.sinula = 14; } ef.ucinio = 1; for (var o = 0; o < 9; o++) cestica('tacka', s.x - (s.vx > 0 ? 7 : -7), s.y - 6 - o * 3, (s.vx > 0 ? 1 : -1) * (15 + Math.random() * 45), -40 + Math.random() * 60, 2.2 + Math.random() * 1.8, '#ffffff', 20 + Math.random() * 12); }
       else if (d === 'sveca') { Zvuk.t('sveca'); ef.ucinio = 1; prasak(s.x, s.y - 20, 6, ['#ffd84a', '#fff3b0']); }
       else if (d === 'posadi') { Zvuk.t('posadi'); ef.ucinio = 1; for (var z = 0; z < 7; z++) cestica('tacka', s.x - 9 + z * 3, s.y - 1, -30 + z * 10, -50 - Math.random() * 30, 2, '#7a5038', 18); }
       else if (d === 'otvorio') { Zvuk.t('otvorio'); prasak(s.bx, s.by + 8, 8, ['#ffdbe6', '#fff', '#ffd23e']); }
@@ -110,7 +132,7 @@
       else if (d === 'vrela') { Zvuk.t('vrela'); ef.ucinio = 1; }
       else if (d === 'inje') { Zvuk.t('inje'); prasak(s.x, s.y - 4, 9, ['#fff', '#cfe8ff']); }
       else if (d === 'roj') Zvuk.t('roj');
-      else if (d === 'nemoze') Zvuk.t('nemoze');
+      else if (d === 'nemoze') { Zvuk.t('nemoze'); if (N.pekmez.length) ef.c8.lep = 130; }
       else if (d === 'zlampa') { Zvuk.t('zlampa'); prasak(s.x, s.y - 34, 8, ['#ffe27a', '#fff3b0']); }
       else if (d === 'zlampa-gasi') Zvuk.t('utonuo');
       else if (d === 'prizma') { Zvuk.t('prizma'); ef.ucinio = 1; cestica('krug', s.x, s.y - 18, 0, 0, 8, BOJA[s.lik], 24); prasak(s.x, s.y - 20, 10, [BOJA[s.lik], '#fff']); }
@@ -118,14 +140,25 @@
       else if (d === 'grom') Zvuk.t('grom');
       else if (d === 'nasla') { Zvuk.t('mace'); ef.ucinio = 1; for (var q = 0; q < s.mac.length; q++) if (s.mac[q].nad && s.mac[q].i === 0) prasak(s.mac[q].x, s.mac[q].y - 12, 7, ['#ff6b8a', '#ffd23e'], 'srce'); }
       else if (d === 'mjau' || d === 'macepada') Zvuk.t('mjau');
-      else if (d === 'fali') { Zvuk.t('mjau'); ef.fali = 1; }
+      else if (d === 'fali') { Zvuk.t(N.farbe.length || N.pas ? 'nemoze' : 'mjau'); ef.fali = 1; }
       else if (d === 'faza1') Zvuk.t('cvrcak');
       else if (d === 'opeklo') { Zvuk.t('udar'); ef.opeklo = 1; prasak(s.x, s.y - 26, 8, ['#ff7a2e', '#ffd84a']); }
       else if (d === 'udar') { Zvuk.t('udar'); prasak(px, py - 22, 6, ['#fff', '#ffcb2e']); }
+      else if (d === 'zrak') Zvuk.t('zrak'); // 43
+      else if (d === 'skrenu') { Zvuk.t('kristal', s.obk); prasak(s.x, s.y - 17, 4, ['#fff', '#9fe6ff'], 'tacka'); }
+      else if (d === 'izleti') { Zvuk.t('izleti'); if (s.obk) ef.ucinio = 1; }
       else if (d === 'cilj') { Zvuk.t('cilj'); prasak(s.x, s.y - 26, 16, ['#e5364c', '#ff9a2e', '#ffd23e', '#62b64a', '#5b8cc9', '#9a6cff']); }
       else if (d === 'kraj-srca') Zvuk.t('srca');
     }
+    if (ef.vrata > 0) ef.vrata--; if (ef.vrataT > 0) ef.vrataT--; if (ef.varkaT > 0) ef.varkaT--;
+    if (ef.c8.preko > 0) ef.c8.preko--; if (ef.c8.lep > 0) ef.c8.lep--;
+    for (i in ef.c7.jast) if (ef.c7.jast[i] > 0) ef.c7.jast[i]--; if (ef.c7.sinula > 0) ef.c7.sinula--; if (ef.c7.tvrd > 0) ef.c7.tvrd--; if (ef.c7.tvrdT > 0) ef.c7.tvrdT--;
+    if (N.opis.ogledalo) { // скривена полица остане видљива кад се на њу стане, а варка се распе у иње кад дете пропадне кроз њу
+      if (s.tlo && s.pov >= 0 && N.povrsi[s.pov].skr && !ef.c6.vidim[s.pov]) { ef.c6.vidim[s.pov] = 1; ef.ucinio = 1; Zvuk.t('otkrio'); prasak(s.x, s.y - 4, 8, ['#fff', '#bfe9ff']); }
+      if (s.vy > 0) N.varke.forEach(function (v, j) { if (!ef.c6.pukla[j] && py <= v.y + 1 && s.y > v.y && s.x > v.x0 - 5 && s.x < v.x1 + 5) { ef.c6.pukla[j] = 1; ef.varkaT = 240; Zvuk.t('raspao'); for (var q = v.x0 + 3; q < v.x1; q += 6) cestica(q % 2 ? 'zv' : 'tacka', q, v.y + 3, (Math.random() - .5) * 50, -20 - Math.random() * 30, 2.6, q % 4 ? '#fff' : '#bfe9ff', 34); } });
+    }
     if (s.tlo && s.pov >= 0 && N.povrsi[s.pov].kad === 2) ef.naSenu = 1;
+    if (N.gusti.length && Crtez.oblakKorak) Crtez.oblakKorak(N, s, ef); // 43
     if (s.lop) ef.lopta += (s.vx < 0 ? -1 : 1) * 0.2; else ef.lopta = 0;
     s.dog.length = 0;
     for (i = ef.cestice.length - 1; i >= 0; i--) { var c = ef.cestice[i]; c.z--; if (c.z <= 0) { ef.cestice.splice(i, 1); continue; } if (c.v === 'krug') c.r += 1.6; else { c.x += c.vx * S.DT; c.y += c.vy * S.DT; c.vy += 260 * S.DT; } }
@@ -143,6 +176,16 @@
     if (N.podne && s.faza > 0 && s.lik !== 'ljubica' && !S.uHladu(N, s.x, s.y) && (N.tez === 'L' || s.t < 2 * (N.podne[0] + N.podne[1] + N.podne[2]))) return s.faza === 1 ? 'Сенке се скраћују. Златко, у хлад!' : 'Подне! У хлад, или зови Љубицу.';
     if (N.pcela && s.bz > 15 && s.bc < 0) return 'Медена не може кроз облак. Насликај јој пут кроз рупу.';
     if (N.rojevi.length && s.roj) return 'У роју Љубица не може да скочи. Сиђи, па позови Златка.';
+    if (N.tanak.length && s.tlo && s.pov >= 0 && /^J/.test(N.povrsi[s.pov].tag || '') && N.zvezde.some(function (z, j) { return !(s.zvezde >> j & 1) && z.y > s.y && z.y < s.y + 110; })) return 'Испод је звездица. Стој овде док лед не пукне.';
+    if (N.pokr.length && ef.vrataT > 0 && s.lik === 'travka' && s.gv > 0) return 'Капија је затворена док корпа иде. Позови Ружицу.';
+    if (N.opis.ogledalo && ef.varkaT > 0) return 'Та полица није стварна. Погледај: нема је у огледалу.';
+    if (N.duge.length && s.tlo && s.pov >= 0 && N.povrsi[s.pov].dg !== undefined && s.smer === s.ss && s.dz < S.DUGA_DRZI[N.tez] * 0.55) return 'Дуга бледи! Окрени се на трен ка киши.';
+    if (N.pas && s.fali > 0) return 'Пуфница још није стигла. Нека је Златко сачека овде.';
+    if (N.pekmez.length && ef.c8.lep > 0) return 'Пекмез лепи! Сиђи са њега, па скочи.';
+    if (N.kapci.length && ef.c7.tvrdT > 0) return 'Премало боја за тај лед. Држи скок и одбијај се.';
+    if (N.farbe.length && s.fali > 0) return 'Још нека полица чека своју боју. Погледај горе која.';
+    if (N.baloni.length && s.tlo && !(s.pov >= 0 && N.povrsi[s.pov].bq !== undefined) && s.y > N.cilj.y + 40 && ef.t > 1.5) return 'Балон долази по тебе. Скочи у корпу.';
+    if (N.gusti.length) return ef.ucinio ? '' : N.opis.savet; // 43: савет се не враћа, јер би покрио кристале; после 25 s помаже тачкаста линија
     if (ni >= 24 && ef.zast > 25) return N.opis.savet; // у новим нивоима се савет врати кад дете дуго не напредује
     if (ef.t > 90) return '';
     if (N.plod) return ef.seme ? '' : N.opis.savet;
@@ -150,6 +193,13 @@
     if (N.ploce.length) return s.rb.some(function (v, j) { return !v && N.ploce[j].crna; }) || ef.inje ? (ef.inje = 1, '') : N.opis.savet;
     if (N.glave.length) return s.pov >= 0 && N.povrsi[s.pov].kad === 8 || ef.glava ? (ef.glava = 1, '') : N.opis.savet;
     if (N.pup.length) return s.pz.some(function (v) { return v; }) ? '' : N.opis.savet;
+    if (N.pokr.length) return ef.stao ? '' : N.opis.savet;
+    if (N.pas) return ef.c8.sela ? '' : N.opis.savet;
+    if (N.pekmez.length) return ef.c8.penjao ? '' : N.opis.savet;
+    if (N.duge.length) return s.y < N.pocetak.y - 60 ? '' : N.opis.savet;
+    if (N.krug) return s.kg > 1 ? '' : N.opis.savet;
+    if (N.farbe.length || N.kapci.length) return ef.t > 14 && ef.ucinio ? '' : N.opis.savet;
+    if (N.opis.ogledalo || N.tanak.length) return ef.ucinio ? '' : N.opis.savet;
     if (N.likovi.length > 1) return ef.menjao ? '' : N.opis.savet;
     if (N.likovi[0] === 'ruzica') return ef.probudio ? '' : N.opis.savet;
     if (N.likovi[0] === 'zlatko') return ef.naSenu ? '' : N.opis.savet;
@@ -199,7 +249,7 @@
   function dugmeZvuk() { return '<button class="dugme malo" type="button" data-a="zvuk" aria-pressed="' + zapis.zvuk + '">Звук: ' + (zapis.zvuk ? 'укључен' : 'искључен') + '</button>'; }
   var deo = 1;
   function uDelu(n) { return (n.deo || 1) === deo; }
-  var DELOVI = [1, 2, 3].map(function (d) { var br = []; NV.forEach(function (n, i) { if ((n.deo || 1) === d) br.push(i + 1); }); return { d: d, ime: ['Први успон', 'Други успон: по двоје деце', 'Трећи успон: нова правила'][d - 1], raspon: br[0] + '–' + br[br.length - 1] }; });
+  var DELOVI = [1, 2, 3, 4].map(function (d) { var br = []; NV.forEach(function (n, i) { if ((n.deo || 1) === d) br.push(i + 1); }); return { d: d, ime: ['Први успон', 'Други успон: по двоје деце', 'Трећи успон: нова правила', 'Четврти успон: још нових правила'][d - 1], raspon: br[0] + '–' + br[br.length - 1] }; });
   function dugmeDeo(a) { return (a === 'deo' ? '<span class="t-uspon">Нивои</span>' : '') + '<div class="t-tez t-delovi" role="group" aria-label="Нивои">' + DELOVI.map(function (x) { return '<button type="button" data-a="' + a + ':' + x.d + '" aria-pressed="' + (deo === x.d) + '">' + x.raspon + '</button>'; }).join('') + '</div>'; }
   function tablaPocetak() {
     N = null; s = null; radi = false;
@@ -213,7 +263,7 @@
   }
   function otvori(i) {
     ni = i; deo = NV[i].deo || 1; N = S.napravi(NV[i], zapis.tez); s = S.pocetno(N);
-    ef.t = 0; ef.vrh = Infinity; ef.zast = 0; ef.hod = 0; ef.cestice = []; ef.pratilac = null; ef.krajT = 0; ef.mrtavT = 0; ef.nadjeni = {}; ef.probudio = 0; ef.naSenu = 0; ef.menjao = 0; ef.ucinio = 0; ef.glava = 0; ef.seme = 0; ef.lampa = 0; ef.inje = 0; ef.kopriva = 0; ef.opeklo = 0; ef.lopta = 0; ef.c4 = {}; hudStaro = '';
+    ef.t = 0; ef.vrh = Infinity; ef.zast = 0; ef.hod = 0; ef.cestice = []; ef.pratilac = null; ef.krajT = 0; ef.mrtavT = 0; ef.nadjeni = {}; ef.probudio = 0; ef.naSenu = 0; ef.menjao = 0; ef.ucinio = 0; ef.glava = 0; ef.seme = 0; ef.lampa = 0; ef.inje = 0; ef.kopriva = 0; ef.opeklo = 0; ef.lopta = 0; ef.c4 = {}; ef.c6 = { vidim: {}, pukla: {} }; ef.c7 = { jast: {}, sinula: 0, tvrd: 0, tvrdT: 0 }; ef.c43 = null; ef.c8 = {}; ef.voda = 0; ef.trn = 0; ef.stao = 0; ef.vrata = 0; ef.vrataT = 0; ef.varkaT = 0; hudStaro = '';
     dugmadLikova();
     mere(); kamera(true); crtaj();
     var n = NV[i], h = '<h2>' + (i + 1) + '. ' + esc(n.ime) + '</h2><p class="t-pod">' + IME_T[zapis.tez] + '</p>';
@@ -230,7 +280,7 @@
   function nastavi() { if (stanje !== 'pauza') return; pocni(); }
   function tablaSrca() {
     stani();
-    pokazi('srca', '<h2>Срца су потрошена</h2><p class="t-pod">' + (N.mrak ? 'Коцкице су те уболе три пута.' : ef.opeklo ? 'Подне је пекло, а кола су журила.' : ef.kopriva && !s.udaraKola ? 'Коприва те је ожарила три пута.' : 'Три пута те је нешто гурнуло или ожарило.') + ' Ниво креће испочетка.</p><div class="t-red"><button class="dugme glavno" type="button" data-a="ponovo">Поново</button><button class="dugme" type="button" data-a="nivoi">Нивои</button></div>');
+    pokazi('srca', '<h2>Срца су потрошена</h2><p class="t-pod">' + (N.mrak || N.pekmez.length ? 'Коцкице су те уболе три пута.' : ef.opeklo ? 'Подне је пекло, а кола су журила.' : ef.voda ? 'Три пута те је расхладила ледена вода.' : ef.trn ? 'Трње те је уболо три пута.' : ef.kopriva && !s.udaraKola ? 'Коприва те је ожарила три пута.' : 'Три пута те је нешто гурнуло или ожарило.') + ' Ниво креће испочетка.</p><div class="t-red"><button class="dugme glavno" type="button" data-a="ponovo">Поново</button><button class="dugme" type="button" data-a="nivoi">Нивои</button></div>');
   }
   function zavrsi() {
     stani();
@@ -259,7 +309,7 @@
       try {
         if (c.dataset.nema) { q.fillStyle = '#8f88a8'; q.font = '800 44px "Shantell Sans",sans-serif'; q.textAlign = 'center'; q.fillText('?', 46, 56); }
         else if (ko === 'autobus') { q.translate(46, 66); q.scale(1.7, 1.7); Crtez.prijatelj(q, ko, 0, 0, 0.4); }
-        else if (/^(snesko|ognjiste|lipa|klica|jabuka|smesko|senka|semenka|orao|slepimis|duga)$/.test(ko)) { q.translate(46, 73); q.scale(1.35, 1.35); Crtez.prijatelj(q, ko, 0, 0, 0.4); }
+        else if (/^(snesko|ognjiste|lipa|klica|jabuka|smesko|senka|semenka|orao|slepimis|duga|jelka|pingvin|guska|senica|lisica|lasta|kameleon|roda|jez|mrav|mesec|halo)$/.test(ko)) { q.translate(46, 73); q.scale(1.35, 1.35); Crtez.prijatelj(q, ko, 0, 0, 0.4); }
         else if (ko === 'semafor') { q.translate(46, 76); q.scale(1.45, 1.45); Crtez.prijatelj(q, ko, 0, 0, 0.4); }
         else { q.translate(38, 66); q.scale(1.7, 1.7); Crtez.prijatelj(q, ko, 0, 0, 0.4); }
       } catch (e) { }

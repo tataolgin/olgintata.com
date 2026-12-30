@@ -256,6 +256,27 @@
         else if (v === 'a') g.pcela(a[1], B - a[2]);
         else if (v === 'y') g.suncokret(a[1], a[2], B - a[3], { tag: a[4] });
         else if (v === 't') g.stvar(a[1], B - a[2], a[3], { tag: a[4], lik: a[5] });
+        else if (v === 'I') g.tanak(a[1], a[2], B - a[3], { tag: a[4] });
+        else if (v === 'K') g.korpa(a[1], B - a[2], a[3], a[4], a[5], a[6], a[7], { tag: a[8] });
+        else if (v === 'V') g.tocak(a[1], B - a[2], a[3], a[4], a[5], a[6], { tag: a[7] });
+        else if (v === 'U') g.gust(a[1], B - a[2] - 2 * a[3].length, a[3], { tag: a[4] });
+        else if (v === 'N') g.trnje(a[1], a[2], B - a[4], B - a[3]);
+        else if (v === 'Q') g.krug(B - a[1]);
+        else if (v === 'C') g.jastuk(a[1], a[2], B - a[3], { tag: a[4] });
+        else if (v === 'L') g.kapak(a[1], a[2], B - a[4], B - a[3], a[5], { tag: a[6] });
+        else if (v === 'B') g.balon(a[1], B - a[2], B - a[3], { tag: a[4] });
+        else if (v === 'O') g.bojna(a[1], a[2], B - a[3], a[4], { tag: a[5] });
+        else if (v === 'D') g.lukduga(a[1], a[2], B - a[3], a[4], { tag: a[5] });
+        else if (v === 'Y') g.sunce(B - a[1], a[2]);
+        else if (v === 'W') g.pas(a[1], B - a[2]);
+        else if (v === 'F') g.papuca(a[1], a[2], B - a[3], { tag: a[4] });
+        else if (v === 'M') g.poklopac(a[1], a[2], B - a[4], B - a[3], a[5], { tag: a[6] });
+        else if (v === 'G') g.lift(a[1], B - a[2], B - a[3], a[4], a[5], { tag: a[6] });
+        else if (v === 'A') g.polica(a[1], a[2], B - a[3], { tag: a[4], vrsta: 'grana', grana: 1 });
+        else if (v === 'J') g.pekzid(a[1], a[2], B - a[4], B - a[3], { tag: a[5], gr: a[6] });
+        else if (v === 'E') g.pekpod(a[1], a[2], B - a[3], { tag: a[4] });
+        else if (v === 'S') g.skrivena(a[1], a[2], B - a[3], { tag: a[4] });
+        else if (v === 'X') g.varka(a[1], a[2], B - a[3], { tag: a[4] });
         else if (v === 'd') g.fenjer(a[1], B - a[2], a[3], a[4], { tag: a[5] });
       });
     };
@@ -393,7 +414,13 @@
     ['L', 'S', 'T'].forEach(function (t) { var P = TR.PLAN[n.id][t], r = P.redovi.slice(); r.poc = P.poc; PLAN[n.id][t] = r; r.forEach(function (a) { if (a[0] === 'g') vrh = Math.max(vrh, a[2]); }); });
     n.visina = Math.ceil(vrh + 8); n.sirina = 15; n.deo = 3; lista.push(n);
   });
-  var RED = ['magla', 'put', 'zajedno', 'stabljike', 'sare', 'basta', 'ledenice', 'vatre', 'snegvatra', 'troje1', 'troje2', 'vrh', 'rz', 'lb', 'tr', 'tz', 'tk', 'tb', 'rl', 'rb', 'zl', 'kb', 'kz', 'kl'].concat(TR.NIVOI.map(function (n) { return n.id; }));
+  var CE = typeof module !== 'undefined' && module.exports ? require('./cetvrti.js') : root.Cetvrti;
+  CE.NIVOI.forEach(function (n) {
+    PLAN[n.id] = {}; var vrh = 0;
+    ['L', 'S', 'T'].forEach(function (t) { var P = CE.PLAN[n.id][t], r = P.redovi.slice(); r.poc = P.poc; PLAN[n.id][t] = r; r.forEach(function (a) { if (a[0] === 'g') vrh = Math.max(vrh, a[2]); }); });
+    n.visina = Math.ceil(vrh + 8); n.sirina = 15; n.deo = 4; lista.push(n);
+  });
+  var RED = ['magla', 'put', 'zajedno', 'stabljike', 'sare', 'basta', 'ledenice', 'vatre', 'snegvatra', 'troje1', 'troje2', 'vrh', 'rz', 'lb', 'tr', 'tz', 'tk', 'tb', 'rl', 'rb', 'zl', 'kb', 'kz', 'kl'].concat(TR.NIVOI.map(function (n) { return n.id; }), CE.NIVOI.map(function (n) { return n.id; }));
   lista.sort(function (a, b) { return RED.indexOf(a.id) - RED.indexOf(b.id); });
   lista.forEach(function (n) { n.gradi = gradi(n.id, n.visina); });
   var Nivoi = { lista: lista, PLAN: PLAN, PUT2: PUT2,
@@ -404,5 +431,6 @@
     opisi: { ruzica: 'Ружица, стрпљива', zlatko: 'Златко, брз', travka: 'Травка, биљке расту', ljubica: 'Љубица, тиха', belka: 'Белка, све боје', zarko: 'Жарко, топао' },
     kratko: { ruzica: 'чека', zlatko: 'кола', travka: 'расте', ljubica: 'облак', belka: 'дуга', zarko: 'ватра' } };
   Object.keys(TR.PRIJATELJI).forEach(function (k) { Nivoi.prijatelji[k] = TR.PRIJATELJI[k]; });
+  Object.keys(CE.PRIJATELJI).forEach(function (k) { Nivoi.prijatelji[k] = CE.PRIJATELJI[k]; });
   if (typeof module !== 'undefined' && module.exports) module.exports = Nivoi; else root.Nivoi = Nivoi;
 })(typeof window !== 'undefined' ? window : this);
