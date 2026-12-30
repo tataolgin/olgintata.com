@@ -96,6 +96,11 @@
         <span class="pl-tekst"><strong>Мехурићи у Меховима</strong><span>Нишани и споји три мехурића исте боје.</span></span>
         <span class="dugme dugme-glavno">Играј</span>
       </a>
+      <a class="plakat pl-odbrana" href="#odbrana">
+        <span class="pl-slika" aria-hidden="true"></span>
+        <span class="pl-tekst"><strong>Одбрана Страже</strong><span>Вози Гутача, облепи уљезе и сачувај ћелије.</span></span>
+        <span class="dugme dugme-glavno">Играј</span>
+      </a>
       <a class="plakat pl-robot" href="../../ruzicin-robot/">
         <span class="pl-slika" aria-hidden="true"></span>
         <span class="pl-tekst"><strong>Ружичин робот</strong><span>Из Породице Зракић: сложи упутство, а робот ради тачно оно што пише.</span></span>
@@ -299,6 +304,23 @@
   </div>
 </div>
 
+<!-- Одбрана Страже -->
+<div class="prikaz igra" id="p-odbrana" hidden>
+  <div class="traka">
+    <a class="nazad" href="#igre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a>
+    <div class="stanje" id="od-stanje"><h1>Одбрана Страже</h1></div>
+    <button class="zvuk" type="button"></button>
+  </div>
+  <div class="teren od-teren" id="od-teren">
+    <div class="sto" id="od-sto">
+      <div class="polje" id="od-polje">
+        <canvas id="od-platno" width="360" height="540" role="img" aria-label="Поље игре: чета уљеза се спушта, а лик на Гутачу их гађа Ипсилонкама и чува ћелије"></canvas>
+        <div class="u-ploca" id="od-ploca" hidden></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Албум -->
 <div class="prikaz" id="p-album" hidden>
   <div class="okvir">
@@ -332,6 +354,7 @@
 <script src="plovidba.js"></script>
 <script src="lavirint.js"></script>
 <script src="mehurici.js"></script>
+<script src="odbrana.js"></script>
 <script>Igre.kreni();</script>
 </body>
 </html>
