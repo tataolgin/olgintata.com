@@ -708,6 +708,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 #od-ploca.u-meni.s3 .u-komande{display:none} /* исто пише и у уводу */
 #od-ploca.u-meni.s3 .u-likovi img{width:2.8rem;height:2.8rem}
 #od-ploca.u-meni.s3 .t-dugmad{margin-top:.55rem}
+#od-ploca.u-meni.s3 .u-tezina+.u-nivoi{margin-top:.45rem;gap:.3rem}
 #od-ploca.u-meni.s4 .u-likovi button{display:flex;align-items:center;justify-content:center;gap:.4rem;width:auto;min-width:7.2rem;padding:.25rem .8rem .25rem .35rem} /* сличица лево, име десно */
 #od-ploca.u-meni.s4 .u-likovi img{width:2.2rem;height:2.2rem;margin:0}
 #od-ploca.u-meni.s4 #od-odakle{margin-top:.45rem}
@@ -715,6 +716,8 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 #od-ploca.u-meni.s5 .u-tezina{margin-top:.4rem}
 #od-ploca.u-meni.s5 .u-tezina button{min-height:1.95rem}
 #od-ploca.u-meni.s5 .dugme{min-height:2.4rem;font-size:1rem}
+#od-ploca.u-meni.s5 .u-tezina+.u-nivoi{margin-top:.35rem;max-width:calc(var(--kol,6)*2.45rem)}
+#od-ploca.u-meni.s5 .u-nivoi button{width:min(2.1rem,calc((100% - (var(--kol,6) - 1)*.3rem)/var(--kol,6)))}
 #od-ploca.u-meni.s6 #od-odakle{display:none}
 #od-ploca:not(.u-meni).s1{width:min(94vw,23rem);padding:.7rem 1rem .85rem}
 #od-ploca:not(.u-meni).s1 p{margin-top:.35rem;line-height:1.36}
@@ -736,11 +739,13 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 @media (orientation:landscape) and (max-height:600px){
   #od-ploca.u-meni{display:grid;grid-template-columns:auto 1fr;column-gap:1.1rem;align-items:center;width:min(94vw,34rem)}
   #od-ploca.u-meni h2,#od-ploca.u-meni .u-opis{grid-column:1/-1}
-  #od-ploca.u-meni .od-izbor{grid-column:1;grid-row:3/6;margin-top:.3rem}
+  #od-ploca.u-meni .od-izbor{grid-column:1;grid-row:3/7;margin-top:.3rem}
   #od-ploca.u-meni .u-tezina{grid-column:2;grid-row:3;width:100%;margin:.3rem 0 0}
-  .u-ploca.u-meni #od-odakle{grid-column:2;grid-row:4;margin-top:.4rem}
-  #od-ploca.u-meni .u-komande{display:block;grid-column:2;grid-row:5}
-  #od-ploca.u-meni .t-dugmad{grid-column:1/-1;grid-row:6}
+  #od-ploca.u-meni .u-tezina+.u-nivoi{grid-column:2;grid-row:4;width:100%;margin-top:.45rem;gap:.3rem;max-width:calc(var(--kol,6)*2.6rem)}
+  #od-ploca.u-meni .u-nivoi button{width:min(2.3rem,calc((100% - (var(--kol,6) - 1)*.3rem)/var(--kol,6)))}
+  .u-ploca.u-meni #od-odakle{grid-column:2;grid-row:5;margin-top:.4rem}
+  #od-ploca.u-meni .u-komande{grid-column:2;grid-row:6}
+  #od-ploca.u-meni .t-dugmad{grid-column:1/-1;grid-row:7}
   #od-ploca.u-meni.s3 .u-komande{display:none}
   #od-ploca:not(.u-meni):not(.u-pauza).s1{width:min(92vw,37rem)}
 }
