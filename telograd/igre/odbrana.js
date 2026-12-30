@@ -252,14 +252,14 @@
        {talasi:[{red:['1122333','1122333','4442211','4442211']},{red:['3344455','3344455','1155222','1155222']},{red:['5533441','5533441','2211445','2211445','.33522.']}]}]},
 
     // iz: талас долази из места тог нивоа, са његовом позадином и правилима; sef vrsta najveci: мења капуте, а кад га Памтиша слика, свака Ипсилонка вреди за три
-    {id:'velika',mesto:'straza',ime:'Велика навала',telo:'цео Телоград',zitelj:'Памтиша',boje:'straza3',mere:[null,{kapT:[1.15,2.2]},{kapT:[.6,1.2]}],
+    {id:'velika',mesto:'straza',ime:'Велика навала',telo:'цео Телоград',zitelj:'Памтиша',boje:'straza3',mere:[null,{kapT:[1.45,2.65]},{kapT:[.6,1.2]}],
      uvod:['Уљези нападају са свих страна: кроз нос, Мехове, Градски зид и Млин!',
        'На крају стиже највећи уљез, који мења капуте. Кад га Памтиша слика, свака Ипсилонка вреди за три.',
        'Сад знаш све што зна и стража. Срећно!'],
      kraj:'Цео Телоград је одбрањен, а Памтиша све уљезе лепи у свој албум!',
-     talasi:[{iz:'nos',red:['.222.','11111']},{iz:'baloncici',red:['22222','11111']},{iz:'rana',red:['.222.','.111.'],kvota:2,poj:'1'},{iz:'kiselina',red:['22222','11111']},{red:['.111.'],sef:{treba:18,vrsta:'najveci'}}],
-     tez:[{talasi:[{iz:'nos',red:['3.33.3','222222','111111']},{iz:'baloncici',red:['222222','222222','111111']},{iz:'rana',red:['22222','11111'],kvota:2,poj:'12'},{iz:'kiselina',red:['3.33.3','222222','111111']},{red:['11111'],sef:{treba:27,vrsta:'najveci'}}]},
-       {talasi:[{iz:'nos',red:['333333','222222','222222','111111']},{iz:'baloncici',red:['3.3.3.3','2222222','2222222','1111111']},{iz:'rana',red:['222222','222222'],kvota:3,poj:'122'},{iz:'kiselina',red:['333333','222222','222222','111111']},{red:['222222'],sef:{treba:36,vrsta:'najveci'}}]}]}
+     talasi:[{iz:'nos',red:['.222.','11111']},{iz:'baloncici',red:['22222','11111']},{iz:'rana',red:['.222.','.111.'],kvota:2,poj:'1'},{iz:'kiselina',red:['22222','11111']},{red:['.111.'],sef:{treba:30,vrsta:'najveci'}}],
+     tez:[{talasi:[{iz:'nos',red:['3.33.3','222222','111111']},{iz:'baloncici',red:['222222','222222','111111']},{iz:'rana',red:['22222','11111'],kvota:2,poj:'12'},{iz:'kiselina',red:['3.33.3','222222','111111']},{red:['11111'],sef:{treba:36,vrsta:'najveci'}}]},
+       {talasi:[{iz:'nos',red:['333333','222222','222222','111111']},{iz:'baloncici',red:['3.3.3.3','2222222','2222222','1111111']},{iz:'rana',red:['222222','222222'],kvota:3,poj:'122'},{iz:'kiselina',red:['333333','222222','222222','111111']},{red:['222222'],sef:{treba:48,vrsta:'najveci'}}]}]}
   ];
   function opisNivoa(i){
     var d=NIVOI[i],o={},t=tez&&d.tez&&d.tez[tez-1],k;
@@ -1045,7 +1045,7 @@
     if(u.znan)for(i=0;i<2;i++)u.nal.push([izmedju(-20,20),izmedju(-14,18),izmedju(-.5,.5)]);
     else if(++u.pog>=3){u.znan=true;N.blesak=.16;natpis(u.x,u.y+58,'Памтиша га је сликао!',1.6);Igre.zvuk([[1568,0,.03,.07],[784,.05,.08,.07],[1047,.13,.08,.07],[1319,.21,.14,.06]]);}
     k=Math.floor(u.nal.length/deo+.001);
-    if(k>u.kaput&&k<3){u.kaput=k;u.izgled=KAPUTI[k];u.znan=false;u.pog=0;u.nal.length=Math.round(k*deo);N.trese=.3;natpis(u.x,u.y+58,'Променио је капут!',1.6);Igre.zvuk('uljez');
+    if(k>u.kaput&&k<3){u.kaput=k;u.izgled=KAPUTI[k];u.znan=false;u.pog=0;u.nal.length=Math.round(k*deo);N.trese=.3;N.natpisi=N.natpisi.filter(function(q){return!/сликао/.test(q.tekst);});natpis(u.x,u.y+58,'Променио је капут!',1.6);Igre.zvuk('uljez');
       for(i=0;i<18;i++)N.cestice.push({x:u.x+izmedju(-26,26),y:u.y+izmedju(-26,26),vx:izmedju(-110,110),vy:izmedju(-130,40),t:0,T:izmedju(.5,1),b:BOJA_SEFA[KAPUTI[k-1]][0]});
       if(k===2)for(i=0;i<5;i++){var m=noviUljez(tez&&i%2?1:0,0,0,0);m.pr=i;m.prN=5;m.t=-i*.1;m.ux=W/2+(i%2?66:-66);N.u.push(m);N.ukTalas++;}}
   }
