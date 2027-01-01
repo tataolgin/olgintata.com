@@ -158,6 +158,9 @@ export class Zvuk {
   dodatna() { this.niz([[7], [12], [16], [12], [16], [19, 3]], { korak: 0.1, sjaj: true, jacina: 0.22 }); }
   vestina() { this.niz([[12], [19], [24], [31, 2]], { korak: 0.05, sjaj: true, jacina: 0.2 }); }
   nagrada() { this.niz([[5], [9], [12, 2]], { korak: 0.07, jacina: 0.16 }); }
+  // сто „Млин”: камен кратко заструже; Грелиново звонце
+  melji(pan = 0) { this.sum({ filter: 'lowpass', f: 650, t: 0.1, jacina: 0.14, pan }); }
+  zvonce() { for (const [f, k] of [[2349, 0], [3136, 0.03], [2349, 0.16], [3136, 0.19]]) this.ton({ f0: f, t: 0.45, jacina: 0.12, kasni: k }); }
   kucaj(n = 0) { this.ton({ vrsta: 'square', f0: 660 + n * 40, t: 0.04, jacina: 0.06 }); }
   pocetak() { this.sum({ f: 300, f1: 2500, q: 1.2, t: 0.5, jacina: 0.2, napad: 0.3 }); this.niz([[-5], [0], [4], [7, 2]], { kasni: 0.25, korak: 0.1, sjaj: true }); }
   krajIgre() { this.niz([[7, 2], [4, 2], [0, 2], [-5, 4]], { korak: 0.16, jacina: 0.2 }); }

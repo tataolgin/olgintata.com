@@ -4,7 +4,7 @@
 
 export const STOLOVI = [
   { id: 'pumpa', ime: 'Велика пумпа', telo: 'срце и плућа', mapa: [0.30692, 0.35292, 0.33482, 0.1875], gotov: true },
-  { id: 'mlin', ime: 'Млин', telo: 'желудац', mapa: [0.3923, 0.54, 0.33482, 0.1875], gotov: false },
+  { id: 'mlin', ime: 'Млин', telo: 'желудац', mapa: [0.3923, 0.54, 0.33482, 0.1875], gotov: true },
   { id: 'donji', ime: 'Доњи град', telo: 'црева', mapa: [0.30971, 0.77083, 0.40179, 0.225], gotov: false },
   { id: 'skele', ime: 'Скеле', telo: 'кости', mapa: [0.64286, 0.7375, 0.35714, 0.2], gotov: false },
   { id: 'radionica', ime: 'Велика радионица', telo: 'јетра', mapa: [0.625, 0.47083, 0.3125, 0.175], gotov: false },

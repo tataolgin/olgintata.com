@@ -169,6 +169,9 @@ export class Svet {
         nx: -dy / len, ny: dx / len, ugao: 0, brzina: 0, polu: 0,
       };
     });
+    // успоривачи: трака табле која кочи лопту бржу од v (smer 'dole': само лопту која силази)
+    // успоривач је правоугаоник (x0..x1, y0..y1) или трака дуж дужи a-b, пола ширине `sirina`
+    this.usporivaci = (def.usporivaci || []).map((u) => ({ id: u.id, x0: u.x0, y0: u.y0, x1: u.x1, y1: u.y1, a: u.a ?? null, b: u.b ?? null, sirina: u.sirina ?? 30, v: u.v ?? 500, k: u.k ?? 25, smer: u.smer ?? null }));
     this.odvodi = (def.odvodi || []).map((o) => ({ id: o.id, x0: o.x0, y0: o.y0, x1: o.x1, y1: o.y1 }));
     this.vracaci = (def.vracaci || []).map((v) => ({ id: v.id, x: v.x, y: v.y, r: v.r ?? 16, vx: v.vx ?? 0, vy: v.vy ?? 3200, puls: 0 }));
     this.klip = def.klip ? { x: def.klip.x, y: def.klip.y, pola: def.klip.pola ?? 15, vmin: def.klip.vmin ?? 1500, vmax: def.klip.vmax ?? 3500, nateg: 0, puls: 0 } : null;
@@ -176,7 +179,7 @@ export class Svet {
     this.palice = (def.palice || []).map((p) => {
       const mir = rad(p.mir), gore = rad(p.gore);
       return {
-        id: p.id, px: p.x, py: p.y, duz: p.duz ?? 70, rb: p.rb ?? 11.8, rt: p.rt ?? 7.6,
+        id: p.id, taster: p.taster ?? p.id, px: p.x, py: p.y, duz: p.duz ?? 70, rb: p.rb ?? 11.8, rt: p.rt ?? 7.6,
         mir, smer: Math.sign(gore - mir), hod: Math.abs(gore - mir),
         u: 0, w: 0, pritisnuta: false, tPritiska: 0,
         inercija: p.inercija ?? 1500,
@@ -258,12 +261,16 @@ export class Svet {
 
   ugaoPalice(p) { return p.mir + p.smer * p.u; }
 
+  // id је тастер ('L' или 'D'): помера све палице које раде на њега (доњу и, ако је има, горњу)
   pritisni(id, da) {
-    for (const p of this.palice) if (p.id === id) {
-      if (da && !p.pritisnuta) { p.tPritiska = this.vreme; this.dogadjaji.push({ t: 'palica', id, gore: true }); }
-      if (!da && p.pritisnuta) this.dogadjaji.push({ t: 'palica', id, gore: false });
+    let gore = false, dole = false;
+    for (const p of this.palice) if (p.taster === id) {
+      if (da && !p.pritisnuta) { p.tPritiska = this.vreme; gore = true; }
+      if (!da && p.pritisnuta) dole = true;
       p.pritisnuta = !!da;
     }
+    if (gore) this.dogadjaji.push({ t: 'palica', id, gore: true });
+    if (dole) this.dogadjaji.push({ t: 'palica', id, gore: false });
   }
 
   _korakPalice(p, dt) {
@@ -474,7 +481,7 @@ export class Svet {
       const k = sn.izlazV ? Math.min(1, sn.izlazV / Math.max(1, Math.abs(l.vs))) : 1;
       l.vx *= k; l.vy *= k;
       l.stanje = 'sto'; l.sina = null; l.px = l.x; l.py = l.y;
-      l.wx = -l.vy / R; l.wy = l.vx / R;
+      l.wx = -l.vy / R; l.wy = l.vx / R; l.tSaSine = this.vreme;
       this.dogadjaji.push({ t: 'sinaKraj', sina: sn.id, lopta: l.id, v: l.vs });
       return;
     }
@@ -704,7 +711,7 @@ export class Svet {
       if (!r.aktivna) continue;
       const dx = l.x - r.x, dy = l.y - r.y;
       if (dx * dx + dy * dy < r.r * r.r && l.z < R + 4) {
-        if (r.smer != null) {
+        if (r.smer != null && !(this.vreme - (l.tSaSine ?? -9) < 0.4)) {
           // у рупу се улази само из задатог смера (на пример одоздо, из правца палица)
           const a = rad(r.smer), v = Math.hypot(l.vx, l.vy) || 1;
           const cosu = (l.vx * Math.cos(a) + l.vy * Math.sin(a)) / v;
@@ -717,6 +724,21 @@ export class Svet {
         this.dogadjaji.push({ t: 'rupa', id: r.id, lopta: l.id, v: l.ulazV });
         return;
       }
+    }
+    // успоривачи
+    for (const u of this.usporivaci) {
+      if (l.z > R + 2) continue;
+      if (u.a) {
+        const dx = u.b[0] - u.a[0], dy = u.b[1] - u.a[1], t = ((l.x - u.a[0]) * dx + (l.y - u.a[1]) * dy) / (dx * dx + dy * dy);
+        if (t < 0 || t > 1) continue;
+        const px = u.a[0] + dx * t - l.x, py = u.a[1] + dy * t - l.y;
+        if (px * px + py * py > u.sirina * u.sirina) continue;
+      } else if (l.x < u.x0 || l.x > u.x1 || l.y < u.y0 || l.y > u.y1) continue;
+      if (u.smer === 'dole' && l.vy >= 0) continue;
+      const v = Math.hypot(l.vx, l.vy);
+      if (v <= u.v) continue;
+      const k = (u.v + (v - u.v) * Math.exp(-u.k * DT)) / v;
+      l.vx *= k; l.vy *= k; l.wx = -l.vy / R; l.wy = l.vx / R;
     }
     // одводи
     for (const o of this.odvodi) {
@@ -739,6 +761,17 @@ export class Svet {
     l.vx = Math.cos(a) * v; l.vy = Math.sin(a) * v; l.wx = -l.vy / R; l.wy = l.vx / R; l.wz = 0;
     l.tIzRupe = this.vreme;
     this.dogadjaji.push({ t: 'izbacena', id: r.id, lopta: l.id, x: l.x, y: l.y });
+    return l;
+  }
+
+  // лопта из рупе одлази право у цев која почиње испод стола (правила одлучују када)
+  izRupeNaSinu(idRupe, idSine, vs = 500) {
+    const r = this.rupe.find((x) => x.id === idRupe), sn = this.sine[idSine];
+    if (!r || !sn || !r.lopte.length) return null;
+    const l = r.lopte.shift();
+    l.stanje = 'sina'; l.rupa = null; l.sina = sn; l.s = 0; l.vs = vs; l.bok = 0; l.bokZ = 0; l.naPalici = null;
+    this._polozajNaSini(l);
+    this.dogadjaji.push({ t: 'sinaUlaz', sina: sn.id, lopta: l.id, v: vs, izRupe: r.id });
     return l;
   }
 

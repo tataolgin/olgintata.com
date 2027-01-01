@@ -57,6 +57,9 @@ export function nacrtajPodlogu(sto, izgled, slike, sirinaPx) {
     }
   }
 
+  // оно што сто сам штампа на табли (трагови, шаре), испод рупа, уметака и натписа
+  if (izgled.podlogaCrtez) { x.save(); izgled.podlogaCrtez(x, { X, Y, k, sto, slike }); x.restore(); }
+
   // 3) рупе (Бубањ): тамна јама са сенком и металним рубом
   for (const r of sto.rupe || []) {
     const cx = X(r.x), cy = Y(r.y), rr = X(r.r + 1.5);

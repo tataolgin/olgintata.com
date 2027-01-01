@@ -62,7 +62,8 @@ export class Prikaz {
     this.trzaj = { x: 0, y: 0 };
     this.blicevi = {};
 
-    const r = this.crtac = new T.WebGLRenderer({ canvas: platno, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
+    // цртач (веза са графичком картицом) је један за целу игру: кад лопта пређе на други сто, нови приказ га преузима
+    const r = this.crtac = op.crtac || new T.WebGLRenderer({ canvas: platno, antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
     r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     r.shadowMap.enabled = this.K.senke > 0; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false;
     this.najvecaSlika = r.capabilities.maxTextureSize;
@@ -125,7 +126,7 @@ export class Prikaz {
       providno: new F({ color: 0xeaf6ff, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.13, side: T.DoubleSide, depthWrite: false, envMapIntensity: 1.0, clearcoat: 1 }),
       drvo: new F({ color: 0x1a1412, metalness: 0, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25 }),
       drvoSvetlo: new S({ color: 0x4a2c1a, metalness: 0, roughness: 0.6 }),
-      kecelja: new F({ color: 0x7a1414, metalness: 0.35, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
+      kecelja: new F({ color: (this.izgled.kecelja && this.izgled.kecelja.boja) || 0x7a1414, metalness: 0.35, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
       tamno: new S({ color: 0x0b0a0d, metalness: 0, roughness: 0.9 }),
     };
   }
@@ -267,7 +268,8 @@ export class Prikaz {
 
     // одбојници (балончићи)
     const bal = this.izgled.balon || { boja: 0xff9ec4 };
-    const natB = bal.natpis ? new T.CanvasTexture(slikaNatpisa(bal.natpis, { w: 128, h: 128, vel: 70, boja: '#ffffff', ivica: 'rgba(120,30,70,0.55)' })) : null;
+    const sijB = bal.sij || [1, 0.75, 0.82];
+    const natB = bal.natpis ? new T.CanvasTexture(slikaNatpisa(bal.natpis, { w: 128, h: 128, vel: bal.slova || 70, boja: '#ffffff', ivica: bal.ivica || 'rgba(120,30,70,0.55)' })) : null;
     if (natB) natB.colorSpace = T.SRGBColorSpace;
     this.odbojnici = (s.odbojnici || []).map((o) => {
       const g = new T.Group();
@@ -290,7 +292,7 @@ export class Prikaz {
       }
       g.position.copy(P(o.x, o.y, 0));
       gr.add(g);
-      return { g, prsten, kapaM, sijM };
+      return { g, prsten, kapaM, sijM, sijB };
     });
 
     // мете
@@ -299,7 +301,8 @@ export class Prikaz {
       const dx = m.b[0] - m.a[0], dy = m.b[1] - m.a[1], len = Math.hypot(dx, dy);
       const nx = -dy / len, ny = dx / len;
       const g = new T.Group();
-      const lm = new T.MeshPhysicalMaterial({ color: 0xffb020, roughness: 0.25, clearcoat: 0.6, emissive: 0xff9a00, emissiveIntensity: 0.08 });
+      const bm = (this.izgled.mete && (this.izgled.mete[m.id] || this.izgled.mete.sve)) || { boja: 0xffb020, sjaj: 0xff9a00 };
+      const lm = new T.MeshPhysicalMaterial({ color: bm.boja, roughness: 0.25, clearcoat: 0.6, emissive: bm.sjaj ?? bm.boja, emissiveIntensity: 0.08 });
       const lice = new T.Mesh(new T.BoxGeometry(len, 21, 3), lm);
       lice.position.set(0, 12.5, 1.6);
       const nosac = new T.Mesh(new T.BoxGeometry(5, 14, 7), mat.metal);
@@ -531,8 +534,9 @@ export class Prikaz {
       : K.svetla === 2 ? [[240, 330, 190], [240, 860, 190]] : [[240, 560, 300]];
     this.sijalice = mesta.map((p) => { const l = new T.PointLight(0xffd2a0, 0, 0, 2); l.position.copy(P(p[0], p[1], p[2])); l.userData.E = (K.svetla === 1 ? 5 : K.svetla === 2 ? 2.2 : 1.5) * E; sc.add(l); return l; });
     // блицеви
-    const bl = K.svetla >= 3 ? { baloni: [240, 860, 70, 0xff7ab0], srce: [240, 720, 90, 0xff4030], levo: [96, 690, 90, 0x5ac8ff], desno: [384, 690, 90, 0xff5a40] }
-      : K.svetla === 2 ? { baloni: [240, 860, 80, 0xff7ab0], srce: [240, 700, 100, 0xff4030] } : {};
+    // (сто може да их премести и обоји: izgled.blicevi, прва два остају и на средњој слици)
+    const svi = this.izgled.blicevi || { baloni: [240, 860, 70, 0xff7ab0], srce: [240, 720, 90, 0xff4030], levo: [96, 690, 90, 0x5ac8ff], desno: [384, 690, 90, 0xff5a40] };
+    const bl = K.svetla >= 3 ? svi : K.svetla === 2 ? Object.fromEntries(Object.entries(svi).slice(0, 2)) : {};
     this.blicSvetla = {};
     for (const k in bl) { const [x, y, z, boja] = bl[k]; const l = new T.PointLight(boja, 0, 0, 2); l.position.copy(P(x, y, z)); sc.add(l); this.blicSvetla[k] = l; }
     // Светла собе: виде се само у одсјају на лопти (слој 1). Мрачна соба са неколико јаких светала
@@ -576,7 +580,7 @@ export class Prikaz {
       m.castShadow = true; m.visible = false;
       const senka = new T.Mesh(new T.PlaneGeometry(R * 3.1, R * 3.1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: senkaT, transparent: true, depthWrite: false, opacity: 0.8 }));
       senka.renderOrder = 2; senka.visible = false;
-      const aura = new T.Mesh(new T.PlaneGeometry(R * 7, R * 7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: sjajT, color: 0xff2a1a, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }));
+      const aura = new T.Mesh(new T.PlaneGeometry(R * 7, R * 7).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: sjajT, color: (this.izgled.aura && this.izgled.aura.boja) || 0xff2a1a, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0 }));
       aura.renderOrder = 3; aura.visible = false;
       this.grupa.add(m, senka, aura);
       this.lopte.push({ m, senka, aura });
@@ -729,7 +733,7 @@ export class Prikaz {
         const b = this.odbojnici[i]; if (!b) return;
         b.prsten.position.y = 22 - 9 * Math.min(1, o.puls * 1.4);
         b.kapaM.emissiveIntensity = 0.05 + 0.10 * puls + 1.6 * o.puls;
-        b.sijM.color.setRGB(1, 0.75, 0.82).multiplyScalar(0.22 + 0.16 * puls + 3.2 * o.puls);
+        b.sijM.color.setRGB(b.sijB[0], b.sijB[1], b.sijB[2]).multiplyScalar(0.22 + 0.16 * puls + 3.2 * o.puls);
         if (o.puls > 0.5) this.blic('baloni', o.puls);
       });
       svet.mete.forEach((m, i) => {
@@ -777,7 +781,7 @@ export class Prikaz {
       const c = this.cevi[k], v = (st.cevi && st.cevi[k]) || 0;
       c.m.emissiveIntensity = 0.03 + 0.5 * v * (0.7 + 0.3 * Math.sin(t * 9));
     }
-    if (this.ukras) this.ukras.korak({ puls, blicSrca: st.blicSrca || 0, t });
+    if (this.ukras) this.ukras.korak({ puls, blicSrca: st.blicSrca || 0, t, dt, st });
 
     // лопте
     let glavna = null;
@@ -799,7 +803,8 @@ export class Prikaz {
       }
       if (!glavna || l.y < glavna.y) glavna = l;
     }
-    this.loptaM.uniforms.sjaj.value.setRGB(st.kiseonik != null ? 0.16 : 0, st.kiseonik != null ? 0.012 : 0, st.kiseonik != null ? 0.008 : 0);
+    const sl = st.kiseonik != null ? ((this.izgled.aura && this.izgled.aura.lopta) || [0.16, 0.012, 0.008]) : [0, 0, 0];
+    this.loptaM.uniforms.sjaj.value.setRGB(sl[0], sl[1], sl[2]);
 
     this._kamera(svet, dt);
 
@@ -830,9 +835,28 @@ export class Prikaz {
     return [(v.x * 0.5 + 0.5) * this.sirina, (-v.y * 0.5 + 0.5) * this.visina];
   }
 
-  ugasi() {
-    if (this.slagac) this.slagac.dispose();
-    this.kockaRT.dispose();
-    this.crtac.dispose();
+  // zadrziCrtac: цртач преузима приказ следећег стола (нови Prikaz са op.crtac)
+  ugasi(zadrziCrtac = false) {
+    const slike = new Set();
+    const ugasiMat = (m) => {
+      if (!m) return;
+      for (const k in m) { const v = m[k]; if (v && v.isTexture) slike.add(v); }
+      if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k].value; if (v && v.isTexture) slike.add(v); }
+      m.dispose();
+    };
+    this.scena.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(ugasiMat);
+      if (o.isLight && o.dispose) o.dispose();
+    });
+    ugasiMat(this.loptaZamena);
+    for (const k in this.mat) ugasiMat(this.mat[k]);
+    slike.delete(this.kockaRT.texture); slike.delete(this.okolina);
+    for (const sl of slike) sl.dispose();
+    if (this.slagac) { for (const pr of this.slagac.passes) if (pr.dispose) pr.dispose(); this.slagac.dispose(); this.slagac = null; }
+    this.kockaRT.dispose(); this.pozadina.dispose(); this.okolina.dispose();
+    this.scena.environment = null; this.scena.background = null;
+    this.ugasen = true;
+    if (zadrziCrtac) this.crtac.renderLists.dispose(); else this.crtac.dispose();
   }
 }

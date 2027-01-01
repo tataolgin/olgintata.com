@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Телоград флипер: Велика пумпа</title>
-<meta name="claude:search" content="Телоград флипер, пробни сто „Велика пумпа”: 3D флипер (pinball) који се игра у прегледачу. Играч палицама држи челичну лопту на столу, гађа две цеви, мете и Бубањ, скупља поене и отвара Капију ка суседном месту. Сто је нацртан као мапа срца и плућа из дечјег серијала о Телограду, на тамној позадини, са светлећим уметцима.">
-<meta name="description" content="3D флипер из Телограда. Сто „Велика пумпа”: удахни у Меховима, разнеси кисеоник Црвеном линијом и отвори Капију ка суседном месту. Игра се у прегледачу, без пријаве.">
+<title>Телоград флипер: Велика пумпа и Млин</title>
+<meta name="claude:search" content="Телоград флипер, два пробна стола, „Велика пумпа” и „Млин”: 3D флипер (pinball) који се игра у прегледачу. Играч палицама држи челичну лопту на столу, гађа цеви, мете и рупе, скупља поене и отвара Капију, кроз коју лопта прелази на следећи сто. Столови су нацртани као мапе места из дечјег серијала о Телограду (срце и плућа, желудац), на тамној позадини, са светлећим уметцима.">
+<meta name="description" content="3D флипер из Телограда, два стола. „Велика пумпа”: удахни у Меховима и разнеси кисеоник Црвеном линијом. „Млин”: самељи три оброка. Кроз Капију лопта прелази са стола на сто. Игра се у прегледачу, без пријаве.">
 <meta name="theme-color" content="#08060c">
 <link rel="icon" href="../../ikonica-sunce.svg" type="image/svg+xml">
 <link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
@@ -52,9 +52,10 @@
 
   <div class="tabla skrivena" id="tNaslov">
     <div class="kartica">
-      <p class="nad">Телоград флипер · пробни сто</p>
-      <h1>Велика пумпа</h1>
-      <p class="pod">срце и плућа Телограда</p>
+      <p class="nad">Телоград флипер · пробни столови</p>
+      <div class="stolovi skrivena"><div class="opcije" data-ime="sto" role="group" aria-label="Сто од ког игра почиње"></div></div>
+      <h1 id="naslovSto">Велика пумпа</h1>
+      <p class="pod" id="naslovPod">срце и плућа Телограда</p>
       <div class="tezina">
         <div class="opcije" data-ime="tezina" role="group" aria-label="Тежина"><button type="button" data-v="lako">Лако</button><button type="button" data-v="srednje">Средње</button><button type="button" data-v="tesko">Тешко</button></div>
         <p class="sitno" id="tezinaOpis"></p>

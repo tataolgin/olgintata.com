@@ -5,7 +5,7 @@ import { Svet, R, DT } from './fizika.js';
 import { Prikaz, KVALITETI } from './prikaz.js';
 import { Zvuk } from './zvuk.js';
 import { ucitajSliku } from './podloga.js';
-import { STOLOVI, MAPA, sledeci, ucitajModule } from './stolovi/spisak.js';
+import { STOLOVI, MAPA, sledeci, ucitajModule, sto as mesto } from './stolovi/spisak.js';
 
 const $ = (id) => document.getElementById(id);
 const LOKALNO = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
@@ -14,7 +14,7 @@ const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 // ---------- памћење (само у овом прегледачу) ----------
 const KLJUC = 'telograd-fliper';
-const pam = { zvuk: true, kamera: 'auto', kvalitet: 'auto', tezina: 'lako', rekordi: {} };
+const pam = { zvuk: true, kamera: 'auto', kvalitet: 'auto', tezina: 'lako', sto: 'pumpa', rekordi: {} };
 try { Object.assign(pam, JSON.parse(localStorage.getItem(KLJUC) || '{}')); } catch (e) { /* без памћења */ }
 function sacuvaj() { try { localStorage.setItem(KLJUC, JSON.stringify(pam)); } catch (e) { /* без памћења */ } }
 
@@ -34,6 +34,10 @@ const TEZINE = {
     opis: 'Лопта је бржа, штит је кратак и нема друге прилике.' },
 };
 if (!TEZINE[pam.tezina]) pam.tezina = 'lako';
+// сто од ког игра почиње (играч га бира на првој табли); даље лопту води Капија
+const GOTOVI = STOLOVI.filter((m) => m.gotov);
+if (!GOTOVI.some((m) => m.id === pam.sto)) pam.sto = GOTOVI[0].id;
+if (GOTOVI.some((m) => m.id === upit.get('sto'))) pam.sto = upit.get('sto');     // веза ?sto=mlin отвара тај сто (не памти се док играч сам не изабере)
 if (!pam.rekordi || typeof pam.rekordi !== 'object') pam.rekordi = {};
 // резултат из прве пробе (пре тежина) био је на садашњем „Средње”
 if (pam.rekord > 0) { pam.rekordi.srednje = Math.max(pam.rekordi.srednje || 0, pam.rekord); }
@@ -44,7 +48,8 @@ function zabelezi(e) { if (greske.length < 30) greske.push(String((e && e.stack)
 
 const I = {
   stanje: 'ucitavanje', faza: '', pauza: false,
-  stoId: 'pumpa', STO: null, IZGLED: null, pravila: null, svet: null, prikaz: null, zvuk: new Zvuk(),
+  stoId: pam.sto,
+  STO: null, IZGLED: null, pravila: null, svet: null, prikaz: null, zvuk: new Zvuk(),
   poeni: 0, lopta: 1, LOPTI: 3, dodatne: 0, uIgri: 0, red: [],
   tez: TEZINE[pam.tezina], povratak: 0,
   stitDo: 0, stitDat: false,
@@ -116,13 +121,14 @@ function zadatakHud() {
   if (I.tilt.pao) tekst = 'Љуљање: палице су угашене до краја лопте';
   else if (I.faza === 'lansiranje') tekst = I.dodirUredjaj ? 'Држи десну страну екрана, па пусти' : 'Држи размак, па пусти: лопта креће';
   if (tekst !== hud.zadatak) { hud.zadatak = tekst; $('zadatak').textContent = tekst; }
-  let n = '<span class="grupa">Кисеоник ';
-  const sl = z.kiseonik.indexOf(false);
-  z.kiseonik.forEach((da, i) => { n += `<b class="${da ? 'da' : (i === sl && z.nosi ? 'sad' : '')}"></b>`; });
-  n += '</span><span class="grupa">Такт ';
-  z.takt.forEach((da) => { n += `<b class="takt ${da ? 'da' : ''}"></b>`; });
-  n += z.zakljucano ? ` <em>${z.zakljucano}/2</em>` : '';
-  n += '</span>';
+  // напредак: групе тачкица које даје сто ({ ime, vrsta, tacke: [{ da, sad }], em })
+  let n = '';
+  for (const g of z.grupe || []) {
+    n += `<span class="grupa">${g.ime} `;
+    for (const b of g.tacke) n += `<b class="${g.vrsta ? g.vrsta + ' ' : ''}${b.da ? 'da' : b.sad ? 'sad' : ''}"></b>`;
+    n += g.em ? ` <em>${g.em}</em>` : '';
+    n += '</span>';
+  }
   if (z.mnozilac > 1) n += `<span class="grupa"><em>награда ×${z.mnozilac}</em></span>`;
   if (z.krug > 1) n += `<span class="grupa"><em>круг ${z.krug}</em></span>`;
   if (n !== hud.napredak) { hud.napredak = n; $('napredak').innerHTML = n; }
@@ -200,63 +206,144 @@ function naNaslov() {
   I.svet.lopte.length = 0; for (const r of I.svet.rupe) r.lopte.length = 0;
   I.svet.pritisni('L', false); I.svet.pritisni('D', false);
   $('igra').className = 'stanje-naslov';
-  tezinaHud();
+  tezinaHud(); naslovHud();
   tabla('tNaslov');
+  if (I.stoId !== pam.sto) postaviSto(pam.sto);       // игра се завршила на другом столу: на наслову је опет изабрани
+}
+// „Играј” и „Још једном”: игра почиње од стола изабраног на првој табли
+async function pokreniIgru() {
+  if (I.pokrece) return;
+  I.pokrece = true;
+  try {
+    if (I.stoId !== pam.sto || I.menja) {
+      for (const id of ['dIgraj', 'dPonovo']) $(id).classList.add('ceka');
+      await postaviSto(pam.sto);
+    }
+    novaIgra();
+  } finally {
+    I.pokrece = false;
+    for (const id of ['dIgraj', 'dPonovo']) $(id).classList.remove('ceka');
+  }
+}
+function naslovHud() {
+  const m = mesto(pam.sto);
+  $('naslovSto').textContent = m.ime;
+  $('naslovPod').textContent = m.telo + ' Телограда';
+}
+function postaviPocetniSto(id) {
+  if (!GOTOVI.some((m) => m.id === id) || id === pam.sto) return;
+  pam.sto = id; sacuvaj();
+  osveziPodesavanja(); naslovHud();
+  if (I.stanje !== 'igra') postaviSto(id);
+}
+
+// ---------- сто: склапање и замена ----------
+// Подаци стола (распоред, изглед, правила, слике) су већ учитани; овде се склапају физика, приказ и правила.
+// Замена је у једном кораку, па петља игре никад не види пола старог и пола новог стола.
+function primeniSto(d, op = {}) {
+  const stari = I.prikaz;
+  I.stoId = d.STO.id; I.STO = d.STO; I.IZGLED = d.IZGLED; I.slike = d.slike; I.modul = d.pravila;
+  I.svet = new Svet(I.STO);
+  if (stari) stari.ugasi(true);
+  I.prikaz = new Prikaz($('platno'), I.STO, I.IZGLED, I.slike, { kvalitet: I.kvalitet, kamera: kamera(), crtac: stari ? stari.crtac : null });
+  I.pravila = d.pravila.napraviPravila(zaPravila);
+  I.pravila.novaIgra(op);
+  I.st = { svetla: {}, puls: 0 };
+  I.uIgri = 0; I.red.length = 0; I.stitDo = 0; akum = 0;
+  $('uputstvo').innerHTML = (d.pravila.UPUTSTVO || []).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  hud.zadatak = ''; hud.napredak = '';
+  velicina();
+}
+// учита и постави сто `id`; позиви иду један за другим, а последњи тражени сто је онај који остане
+let redStolova = Promise.resolve();
+function postaviSto(id) {
+  I.menja = (I.menja || 0) + 1;
+  redStolova = redStolova.then(async () => {
+    try {
+      if (I.stoId !== id && I.stanje !== 'igra') primeniSto(await ucitajSto(id, () => {}));
+    } catch (e) { zabelezi(e); } finally { I.menja--; }
+  });
+  return redStolova;
 }
 
 // ---------- прелаз на суседни сто ----------
+// Капија води у следеће место на путу Црвене линије. Ако тај сто још није направљен, лопта иде даље,
+// до првог направљеног; ако је направљен само овај, враћа се на њега. Поени после сваке Капије вреде више.
 function pocniPrelaz() {
   const { naPutu, gotov } = sledeci(I.stoId);
-  const ovaj = STOLOVI.find((s) => s.id === I.stoId);
+  const ovaj = mesto(I.stoId);
   I.faza = 'prelaz';
   I.svet.pritisni('L', false); I.svet.pritisni('D', false);
   I.zvuk.putovanje();
   const isti = !gotov || gotov.id === I.stoId;
-  I.prelaz = { t: 0, cilj: isti ? I.stoId : gotov.id, naPutu, isti };
+  const cilj = isti ? ovaj : gotov;
+  I.prelaz = { t: 0, cilj: cilj.id, naPutu, isti, podaci: null, ceka: false };
+  // нови сто се учитава док лопта путује по мапи
+  if (!isti) {
+    I.prelaz.ucitava = ucitajSto(cilj.id, () => {}).then((d) => { if (I.prelaz && I.prelaz.cilj === cilj.id) I.prelaz.podaci = d; return d; });
+    I.prelaz.ucitava.catch((e) => zabelezi(e));
+  }
   $('prelazNad').textContent = 'Црвена линија носи лопту даље';
   const krug = I.pravila.s.krug + 1;
   $('prelazTekst').textContent = isti
     ? `Следеће место на путу је ${naPutu.ime} (${naPutu.telo}). Тај сто још није направљен, па се лопта враћа у место ${ovaj.ime}. Круг ${krug}: сви поени вреде ${krug} пута више.`
-    : `Следеће место је ${gotov.ime} (${gotov.telo}).`;
-  nacrtajMapu(ovaj, naPutu);
+    : cilj.id === naPutu.id
+      ? `Следеће место је ${cilj.ime} (${cilj.telo}). Тамо сви поени вреде ${krug} пута више.`
+      : `Следеће место на путу је ${naPutu.ime} (${naPutu.telo}). Тај сто још није направљен, па Црвена линија носи лопту даље, до места ${cilj.ime} (${cilj.telo}). Тамо сви поени вреде ${krug} пута више.`;
+  $('dDalje').textContent = 'Даље';
+  nacrtajMapu(ovaj, naPutu, cilj);
   tabla('tPrelaz');
 }
-function nacrtajMapu(ovaj, naPutu) {
+function nacrtajMapu(ovaj, naPutu, cilj) {
   const W = 1000, H = 1339, sr = (m) => [(m.mapa[0] + m.mapa[2] / 2) * W, (m.mapa[1] + m.mapa[3] / 2) * H];
   let s = '';
   for (const m of STOLOVI) {
     const [x, y, w, h] = m.mapa;
     s += `<rect x="${x * W}" y="${y * H}" width="${w * W}" height="${h * H}" rx="18" fill="${m.id === ovaj.id ? 'rgba(255,207,90,0.22)' : 'none'}" stroke="${m.gotov ? '#ffcf5a' : 'rgba(255,255,255,0.45)'}" stroke-width="${m.gotov ? 7 : 3}" ${m.gotov ? '' : 'stroke-dasharray="14 12"'}/>`;
   }
-  const a = sr(ovaj), b = sr(naPutu);
-  s += `<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" stroke="#ff4a3d" stroke-width="12" stroke-linecap="round" fill="none"/>`;
-  s += `<circle id="mapaLopta" cx="${a[0]}" cy="${a[1]}" r="20" fill="#eef2f5" stroke="#3a3f47" stroke-width="5"/>`;
+  // пут лопте: до суседног места, па (ако тог стола нема) даље до готовог или назад
+  const put = [sr(ovaj), sr(naPutu)];
+  if (cilj.id !== naPutu.id) put.push(sr(cilj));
+  s += `<path d="M${put.map((q) => q[0] + ' ' + q[1]).join(' L')}" stroke="#ff4a3d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  s += `<circle id="mapaLopta" cx="${put[0][0]}" cy="${put[0][1]}" r="20" fill="#eef2f5" stroke="#3a3f47" stroke-width="5"/>`;
   $('mapaCrtez').innerHTML = s;
-  I.prelaz.a = a; I.prelaz.b = b;
+  I.prelaz.put = put;
 }
 function korakPrelaza(dt) {
   const p = I.prelaz; if (!p) return;
   p.t += dt;
   const el = document.getElementById('mapaLopta');
-  if (el) {
-    // лопта оде до суседног места и, ако тог стола још нема, врати се
-    const u = Math.min(1, p.t / 1.6), v = p.isti ? (u < 0.5 ? u * 2 : 2 - u * 2) : u;
-    const k = v * v * (3 - 2 * v);
-    el.setAttribute('cx', p.a[0] + (p.b[0] - p.a[0]) * k); el.setAttribute('cy', p.a[1] + (p.b[1] - p.a[1]) * k);
+  if (el && p.put) {
+    const delova = p.put.length - 1, u = Math.min(1, p.t / (0.8 + 0.8 * delova)) * delova;
+    const i = Math.min(delova - 1, Math.floor(u)), v = u - i, k = v * v * (3 - 2 * v), a = p.put[i], b = p.put[i + 1];
+    el.setAttribute('cx', a[0] + (b[0] - a[0]) * k); el.setAttribute('cy', a[1] + (b[1] - a[1]) * k);
   }
   if (p.t > 7) zavrsiPrelaz();
 }
 function zavrsiPrelaz() {
-  if (!I.prelaz) return;
+  const p = I.prelaz;
+  if (!p) return;
+  if (!p.isti && !p.podaci) {
+    // сто још стиже (спора веза): сачекај га; ако не стигне, лопта се враћа на овај сто
+    if (p.ceka) return;
+    p.ceka = true;
+    $('dDalje').textContent = 'Сто се склапа…';
+    p.ucitava.then(() => {}, () => { p.isti = true; }).then(() => { if (I.prelaz === p) { p.ceka = false; zavrsiPrelaz(); } });
+    return;
+  }
   I.prelaz = null;
   const r = I.pravila.posleKapije();
+  let ime = '';
+  if (!p.isti) {
+    try { primeniSto(p.podaci, { krug: r.krug, dolazak: true }); ime = I.STO.ime + ': '; }
+    catch (e) { zabelezi(e); }
+  }
   tabla(null);
   I.faza = 'tece';
-  // (кад буде више столова, овде се учитава сто p.cilj; за сада се лопта враћа на исти)
   I.svet.dodajNaSinu('dolazak', 520, 0);
   I.uIgri++;
   I.stitDo = I.svet.vreme + 8;
-  poruka(`Круг ${r.krug}: поени ×${r.krug}`, { traje: 2.4 });
+  poruka(ime ? `${ime}поени ×${r.krug}` : `Круг ${r.krug}: поени ×${r.krug}`, { traje: 2.4 });
   I.zvuk.kapija();
 }
 
@@ -266,8 +353,8 @@ function obradi(dog) {
   const z = I.zvuk, pr = I.prikaz;
   for (const d of dog) {
     switch (d.t) {
-      case 'palica': z.palica(d.gore, d.id === 'L' ? -0.5 : 0.5); break;
-      case 'palicaKraj': z.palicaKraj(d.id === 'L' ? -0.5 : 0.5); break;
+      case 'palica': z.palica(d.gore, d.id[0] === 'L' ? -0.5 : 0.5); break;
+      case 'palicaKraj': z.palicaKraj(d.id[0] === 'L' ? -0.5 : 0.5); break;
       case 'odbojnik': z.odbojnik(pan(d.x)); pr.trzni((Math.random() - 0.5) * 1.6, 0.8); break;
       case 'pracka': z.pracka(pan(d.x)); pr.trzni(d.x < 240 ? 1.2 : -1.2, 0.4); break;
       case 'meta': z.meta(pan(d.x)); break;
@@ -301,13 +388,12 @@ function obradi(dog) {
   }
 }
 function loptaOtisla() {
+  // лопта коју штит враћа и даље се броји (игра са више лопти се не завршава док се она враћа)
+  const vraca = stitAktivan() && I.faza !== 'prelaz' && I.faza !== 'bonus';
+  if (vraca) I.red.push({ kad: I.svet.vreme + 0.7, dodata: false, ispali: 0 });
   I.pravila.loptaIzgubljena(I.uIgri + I.red.length);
   if (I.faza === 'prelaz' || I.faza === 'bonus') return;
-  if (stitAktivan()) {
-    I.red.push({ kad: I.svet.vreme + 0.7, dodata: false, ispali: 0 });
-    poruka('Штит: лопта се враћа', { vrsta: 'mala' });
-    return;
-  }
+  if (vraca) { poruka('Штит: лопта се враћа', { vrsta: 'mala' }); return; }
   if (I.uIgri + I.red.length > 0) return;
   // друга прилика (на лакшим тежинама): последња лопта се врати и кад је штит истекао
   if (I.povratak > 0 && !I.tilt.pao) {
@@ -394,7 +480,7 @@ function tezinaHud() {
 }
 function osveziPodesavanja() {
   for (const g of document.querySelectorAll('.opcije')) {
-    const v = g.dataset.ime === 'zvuk' ? (pam.zvuk ? 'da' : 'ne') : g.dataset.ime === 'kamera' ? kamera() : pam[g.dataset.ime];
+    const v = g.dataset.ime === 'zvuk' ? (pam.zvuk ? 'da' : 'ne') : g.dataset.ime === 'kamera' ? kamera() : pam[g.dataset.ime];   // и 'sto'
     for (const b of g.children) b.classList.toggle('izabrano', b.dataset.v === v);
   }
   brzinaHud();
@@ -619,14 +705,13 @@ async function pokreni() {
     napredak(0.05, 'слике стола');
     const pismo = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 40px "Shantell Sans"', 'АБВ ×2'), new Promise((r) => setTimeout(r, 4000))]).catch(() => {}) : Promise.resolve();
     const [d] = await Promise.all([ucitajSto(I.stoId, (u) => napredak(0.05 + 0.75 * u)), pismo]);
-    I.STO = d.STO; I.IZGLED = d.IZGLED; I.slike = d.slike;
     napredak(0.85, 'склапање стола');
     await new Promise((r) => setTimeout(r, 30));
-    I.svet = new Svet(I.STO);
-    I.prikaz = new Prikaz($('platno'), I.STO, I.IZGLED, I.slike, { kvalitet: I.kvalitet, kamera: kamera() });
-    I.pravila = d.pravila.napraviPravila(zaPravila);
-    I.pravila.novaIgra();
-    $('uputstvo').innerHTML = (d.pravila.UPUTSTVO || []).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+    // избор стола на првој табли (само направљени столови; док је један, избора нема)
+    const izbor = document.querySelector('.opcije[data-ime="sto"]');
+    izbor.innerHTML = GOTOVI.map((m) => `<button type="button" data-v="${m.id}">${m.ime}</button>`).join('');
+    izbor.parentElement.classList.toggle('skrivena', GOTOVI.length < 2);
+    primeniSto(d);
     $('mapaSlika').src = MAPA;
     I.zvuk.postavi(pam.zvuk);
     $('dZvuk').classList.toggle('iskljuceno', !pam.zvuk);
@@ -636,7 +721,7 @@ async function pokreni() {
     veze();
     naNaslov();
     radi = true; prosli = performance.now(); trazi();
-    if (LOKALNO) window.__proba = { I, pam, greske, TEZINE, postaviTezinu, okvir: jedanOkvir, novaIgra, naNaslov, zaPravila, palica, klip, gurni, pauza, zavrsiPrelaz, kamera, promeniKameru, tabla, pocniPrelaz, krajLopte, krajIgre, stanjePetlje: () => ({ ceka, radi }), petlja(da) { radi = da; if (da) { prosli = performance.now(); trazi(); } } };
+    if (LOKALNO) window.__proba = { I, pam, greske, TEZINE, postaviTezinu, postaviSto, postaviPocetniSto, pokreniIgru, primeniSto, ucitajSto, okvir: jedanOkvir, novaIgra, naNaslov, zaPravila, palica, klip, gurni, pauza, zavrsiPrelaz, kamera, promeniKameru, tabla, pocniPrelaz, krajLopte, krajIgre, stanjePetlje: () => ({ ceka, radi }), petlja(da) { radi = da; if (da) { prosli = performance.now(); trazi(); } } };
   } catch (e) {
     zabelezi(e);
     $('greskaTekst').textContent = 'Сто није могао да се склопи. Освежи страну, а ако се понови, пробај у другом прегледачу.';
@@ -655,8 +740,8 @@ function veze() {
   d.addEventListener('lostpointercapture', dodirGore);
   d.addEventListener('contextmenu', (e) => e.preventDefault());
   for (const el of document.querySelectorAll('button, a')) el.addEventListener('pointerdown', () => I.zvuk.probudi());
-  $('dIgraj').addEventListener('click', novaIgra);
-  $('dPonovo').addEventListener('click', novaIgra);
+  $('dIgraj').addEventListener('click', pokreniIgru);
+  $('dPonovo').addEventListener('click', pokreniIgru);
   $('dNaslov').addEventListener('click', naNaslov);
   $('dKako').addEventListener('click', () => podTabla('tKako'));
   $('dKako2').addEventListener('click', () => podTabla('tKako'));
@@ -675,6 +760,7 @@ function veze() {
     else if (g.dataset.ime === 'kamera') { if (kamera() !== b.dataset.v) promeniKameru(b.dataset.v); }
     else if (g.dataset.ime === 'kvalitet') postaviKvalitet(b.dataset.v);
     else if (g.dataset.ime === 'tezina') postaviTezinu(b.dataset.v);
+    else if (g.dataset.ime === 'sto') postaviPocetniSto(b.dataset.v);
   });
   window.addEventListener('resize', velicina);
   window.addEventListener('orientationchange', () => setTimeout(velicina, 250));

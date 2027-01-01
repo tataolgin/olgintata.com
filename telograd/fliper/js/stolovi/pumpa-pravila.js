@@ -17,15 +17,17 @@ const BALONA_ZA_KISEONIK = 8;
 export function napraviPravila(igra) {
   const s = {};
 
-  function novaIgra() {
+  // op.krug: лопта је стигла кроз Капију са другог стола (поени већ вреде више); op.dolazak: није испаљена клипом
+  function novaIgra(op = {}) {
     Object.assign(s, {
-      krug: 1, isporuceno: MESTA.map(() => false), kiseonik: false, kapija: false,
+      krug: op.krug || 1, isporuceno: MESTA.map(() => false), kiseonik: false, kapija: false,
       takt: { T1: false, A: false, K: false, T2: false }, bravaSpremna: false, zakljucano: 0,
       viseLopti: false, dzekpot: 'meh', dzekpota: 0,
       dodatnaSpremna: false, dodatnaData: false,
       baloni: 0, nivoBalona: 1, ukupnoIsporuka: 0, baloniDah: 0,
     });
     novaLopta();
+    if (op.dolazak) s.vestinaAktivna = false;
   }
 
   function novaLopta() {
@@ -320,8 +322,13 @@ export function napraviPravila(igra) {
     else if (s.kapija) tekst = 'Капија је отворена: десна цев води даље';
     else if (s.kiseonik) tekst = 'Носиш кисеоник: погоди десну цев или Бубањ';
     else tekst = 'Удахни: погоди леву цев (Мехови)';
+    const sl = sledeceMesto();
     return {
       tekst,
+      grupe: [
+        { ime: 'Кисеоник', tacke: s.isporuceno.map((da, i) => ({ da, sad: i === sl && s.kiseonik })) },
+        { ime: 'Такт', vrsta: 'takt', tacke: METE.map((k) => ({ da: s.takt[k] || s.bravaSpremna })), em: s.zakljucano ? s.zakljucano + '/2' : '' },
+      ],
       kiseonik: s.isporuceno.slice(), nosi: s.kiseonik,
       takt: METE.map((k) => s.takt[k] || s.bravaSpremna), zakljucano: s.zakljucano, brava: s.bravaSpremna,
       mnozilac: s.mnozilac, krug: s.krug, viseLopti: s.viseLopti,

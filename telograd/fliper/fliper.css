@@ -132,6 +132,10 @@ dl#uputstvo dd{margin:0;color:rgba(255,244,220,.9)}
 .opcije{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .opcije button{padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);font:600 13.5px var(--tekst)}
 .opcije button.izabrano{background:#ffcf5a;border-color:#ffcf5a;color:#3a0d06}
+.stolovi{margin:2px 0 8px}
+.stolovi .opcije{justify-content:center;gap:8px}
+.stolovi .opcije button{padding:6px 14px;font-size:14.5px}
+.glavno.ceka{opacity:.6;pointer-events:none}
 .tezina{margin:0 0 14px}
 .tezina .opcije{justify-content:center;gap:8px}
 .tezina .opcije button{padding:8px 16px;font-size:15px}
@@ -181,6 +185,8 @@ dl#uputstvo dd{margin:0;color:rgba(255,244,220,.9)}
   .kartica h1{font-size:30px}
   .kartica .sitno{margin-top:6px}
   #tNaslov .nad{display:none}
+  .stolovi{margin:0 0 4px}
+  .stolovi .opcije button{padding:4px 12px;font-size:13.5px}
   .tezina{margin:0 0 9px}
   .tezina .sitno{min-height:0;margin-top:4px}
   .prelaz .mapa{width:min(100%,38vh)}
