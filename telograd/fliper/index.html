@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Телоград флипер: Велика пумпа</title>
+<meta name="description" content="3D флипер из Телограда. Сто „Велика пумпа”: удахни у Меховима, разнеси кисеоник Црвеном линијом и отвори Капију ка суседном месту. Игра се у прегледачу, без пријаве.">
+<meta name="claude:search" content="Телоград флипер, пробни сто Велика пумпа">
+<meta name="theme-color" content="#08060c">
+<link rel="icon" href="../../ikonica-sunce.svg" type="image/svg+xml">
+<link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preload" href="../../assets/fonts/shantell-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fliper.css">
+</head>
+<body>
+<div id="igra" class="stanje-ucitavanje">
+  <canvas id="platno" aria-label="Сто флипера"></canvas>
+
+  <div id="dodir" aria-hidden="true">
+    <div class="jastuk levi"><span>лева палица</span></div>
+    <div class="jastuk desni"><span>десна палица</span></div>
+  </div>
+
+  <div id="hud">
+    <div class="traka">
+      <a class="nazad" href="../igre/" aria-label="Назад на игрице">‹<span> Игрице</span></a>
+      <div class="sredina"><div class="lopte" id="lopte" aria-label="Лопта"></div><div class="poeni" id="poeni" aria-live="off">0</div></div>
+      <div class="dugmad">
+        <button type="button" id="dKamera" title="Камера (C)" aria-label="Промени камеру">◱</button>
+        <button type="button" id="dZvuk" title="Звук" aria-label="Звук">♪</button>
+        <button type="button" id="dPauza" title="Пауза (P)" aria-label="Пауза">Ⅱ</button>
+      </div>
+    </div>
+    <div class="ispod-trake">
+      <div class="zadatak"><span id="zadatak"></span></div>
+      <div class="napredak" id="napredak"></div>
+    </div>
+    <div class="vest" id="vest"></div>
+    <div class="poruka" id="poruka"></div>
+    <div class="snaga" id="snaga"><i></i><span>Држи, па пусти</span></div>
+    <div class="savet" id="savet"></div>
+  </div>
+
+  <div class="tabla" id="tUcitavanje">
+    <div class="kartica uska">
+      <h1>Телоград флипер</h1>
+      <p class="pod">Сто се склапа…</p>
+      <div class="linija"><i id="ucitano"></i></div>
+      <p class="sitno" id="ucitavaSe"></p>
+    </div>
+  </div>
+
+  <div class="tabla skrivena" id="tNaslov">
+    <div class="kartica">
+      <p class="nad">Телоград флипер · пробни сто</p>
+      <h1>Велика пумпа</h1>
+      <p class="pod">срце и плућа Телограда</p>
+      <button type="button" class="glavno" id="dIgraj">Играј</button>
+      <p class="rekord" id="rekord"></p>
+      <div class="red">
+        <button type="button" class="sporedno" id="dKako">Како се игра</button>
+        <button type="button" class="sporedno" id="dPodesi">Подешавања</button>
+      </div>
+      <p class="sitno za-tastere">Палице: стрелице лево и десно (или Z и M). Лопту испаљује размак: држи га, па пусти. Гуркање стола: стрелица горе.</p>
+      <p class="sitno za-dodir">Палице: додирни леву или десну страну екрана. Лопту испаљујеш тако што држиш десну страну, па пустиш.</p>
+    </div>
+  </div>
+
+  <div class="tabla skrivena" id="tKako">
+    <div class="kartica siroka">
+      <h2>Како се игра</h2>
+      <dl id="uputstvo"></dl>
+      <h3>Команде</h3>
+      <ul class="komande">
+        <li><b>Палице</b>: стрелице ← и → (или Z и M, или леви и десни Shift). На телефону: лева и десна страна екрана.</li>
+        <li><b>Испаљивање</b>: држи размак (или стрелицу ↓), па пусти. На телефону: држи десну страну, па пусти.</li>
+        <li><b>Гуркање стола</b>: стрелица ↑ или X. Ко претера, остане без палица до краја лопте.</li>
+        <li><b>Камера</b>: C. <b>Пауза</b>: P или Esc.</li>
+      </ul>
+      <button type="button" class="glavno" data-zatvori>У реду</button>
+    </div>
+  </div>
+
+  <div class="tabla skrivena" id="tPodesi">
+    <div class="kartica">
+      <h2>Подешавања</h2>
+      <div class="izbor"><span>Звук</span><div class="opcije" data-ime="zvuk"><button type="button" data-v="da">Укључен</button><button type="button" data-v="ne">Искључен</button></div></div>
+      <div class="izbor"><span>Камера</span><div class="opcije" data-ime="kamera"><button type="button" data-v="ceo">Цео сто</button><button type="button" data-v="prati">Прати лопту</button></div></div>
+      <div class="izbor"><span>Слика</span><div class="opcije" data-ime="kvalitet"><button type="button" data-v="auto">Сама бира</button><button type="button" data-v="visok">Висока</button><button type="button" data-v="srednji">Средња</button><button type="button" data-v="nizak">Ниска</button></div></div>
+      <p class="sitno">Ако игра сецка, изабери нижу слику. Резултат се чува само у овом прегледачу.</p>
+      <button type="button" class="glavno" data-zatvori>У реду</button>
+    </div>
+  </div>
+
+  <div class="tabla skrivena" id="tPauza">
+    <div class="kartica uska">
+      <h2>Пауза</h2>
+      <button type="button" class="glavno" id="dNastavi">Настави</button>
+      <div class="red">
+        <button type="button" class="sporedno" id="dKako2">Како се игра</button>
+        <button type="button" class="sporedno" id="dPodesi2">Подешавања</button>
+      </div>
+      <button type="button" class="sporedno" id="dPrekini">Заврши игру</button>
+    </div>
+  </div>
+
+  <div class="tabla skrivena providna" id="tBonus">
+    <div class="kartica uska">
+      <h2 id="bonusNaslov">Крај лопте</h2>
+      <ul id="bonusStavke" class="stavke"></ul>
+      <p class="zbir" id="bonusZbir"></p>
+    </div>
+  </div>
+
+  <div class="tabla skrivena" id="tKraj">
+    <div class="kartica uska">
+      <p class="nad">Крај игре</p>
+      <h1 id="krajPoeni">0</h1>
+      <p class="pod" id="krajOpis"></p>
+      <button type="button" class="glavno" id="dPonovo">Још једном</button>
+      <a class="sporedno veza" href="../igre/">Друге игрице</a>
+    </div>
+  </div>
+
+  <div class="tabla skrivena" id="tPrelaz">
+    <div class="kartica siroka prelaz">
+      <p class="nad" id="prelazNad">Црвена линија носи лопту даље</p>
+      <div class="mapa" id="mapa"><img id="mapaSlika" alt="Мапа Телограда" draggable="false"><svg id="mapaCrtez" viewBox="0 0 1000 1339" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <p class="pod" id="prelazTekst"></p>
+      <button type="button" class="glavno" id="dDalje">Даље</button>
+    </div>
+  </div>
+
+  <div class="tabla skrivena" id="tGreska">
+    <div class="kartica uska">
+      <h2>Сто не може да се прикаже</h2>
+      <p class="pod" id="greskaTekst">Овом прегледачу недостаје 3D графика (WebGL 2). Пробај у новијем прегледачу.</p>
+      <a class="sporedno veza" href="../igre/">Друге игрице</a>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/igra.js"></script>
+</body>
+</html>
