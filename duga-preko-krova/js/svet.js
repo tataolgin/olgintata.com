@@ -14,6 +14,11 @@
   // лебдење на пахуљи маслачка: dize слика се диже брзином gore, па тоне брзином dole; ветар га носи strana. raste: за колико слика израсте нова пахуља.
   var LEB = { dize: 30, gore: 48, dole: 36, strana: 110, raste: 180 };
   var TEZINE = ['L', 'S', 'T'];
+  // седми свет. Гусеница: дужина кад је скупљена и кад је испружена, брзина пружања и бежања, колико слика чека без јахача.
+  var GUS = { min: 30, max: 102, brz: 130, nazad: 240, ceka: 120 };
+  // Пузавица: висина саксије, пола ширине врха, највише водоравних делова и листова, ширина листа.
+  var NAL = { prag: 0.12, puni: 0.8, ceka: 20 }; // налепнице: испод prag не држе; дању се напуне за puni секунди
+  var LOZ = { sak: 24, pola: 18, nv: 12, nl: 48, list: 22 };
 
   // ---------- градња нивоа ----------
   // opis.gradi(g) зове алатке испод. Свака прима и samo: 'L', 'LS', 'ST'... (на којим тежинама постоји).
@@ -21,6 +26,10 @@
     var w = opis.sirina, h = opis.visina || 14;
     var N = { id: opis.id, tez: tez, w: w, h: h, W: w * T, H: h * T, polja: new Uint8Array(w * h), povrsi: [], pcele: [], zvezde: [], lampe: [],
       ekrani: [], znaci: [], ukrasi: [], suncokreti: [], semena: [], oblaci: [], voda: [], pokretne: [], potoci: [], vetrovi: [], zmajevi: [], maslacci: [], ledovi: [], snegovi: [], grudve: [], hladovi: [], kapije: [], tockovi: [], sante: [], prozori: [], tacke: [], crte: [], jutra: [], kapci: [], zatv: null, hub: null, kruzi: [], slama: null, kisa: null, duga: null, tra: 1.3, jez: null, cilj: null, pocetak: null, dnoY: (h - 1) * T + 6, opis: opis };
+    N.bacaci = []; N.gusenice = []; N.ptice = []; N.ovce = []; N.loze = [];
+    N.nalepnice = []; N.nalTraje = 5; N.reke = []; N.stene = []; N.ploce = []; N.dvo = false; N.dvoje = false; N.pocetak2 = null; N.poljaG = null; N.poljaD = null;
+    var strana = null, oznake = { ukrasi: 0, znaci: 0, lampe: 0, zvezde: 0, pcele: 0 };
+    function obelezi() { var lik = strana === 'dole' ? 'mracko' : 'plavka'; for (var k in oznake) { if (strana) for (var i = oznake[k]; i < N[k].length; i++) { N[k][i].str = lik; if (k === 'zvezde') N[k][i].kad = strana === 'dole' ? 2 : 1; } oznake[k] = N[k].length; } }
     function ima(o) { return !o || !o.samo || o.samo.indexOf(tez) >= 0; }
     function povrs(p) { p.i = N.povrsi.length; N.povrsi.push(p); return p; }
     function pokretna(c0, c1, r, o, p) {
@@ -111,7 +120,7 @@
           sx: o.cvet !== undefined ? o.cvet * T + T / 2 : c * T, sy: o.cvetR !== undefined ? o.cvetR * T - 20 : r * T + (o.ay === undefined ? 1 : Math.abs(o.ay)) * T });
       },
       cvet: function (c, rTla, boja) { N.ukrasi.push({ vrsta: 'cvet', x: c * T + T / 2, y: rTla * T, boja: boja || 0 }); },
-      lampa: function (c, rTla, o) { if (ima(o)) N.lampe.push({ x: c * T + T / 2, y: rTla * T }); },
+      lampa: function (c, rTla, o) { if (ima(o)) N.lampe.push({ x: c * T + T / 2, y: rTla * T, str: null }); },
       zvezda: function (c, r, kad, o) { if (ima(o)) N.zvezde.push({ x: c * T + T / 2, y: r * T + T / 2, kad: kad || 0 }); },
       ekran: function (c, rTla, R, o) { if (ima(o)) N.ekrani.push({ x: c * T + T / 2, y: rTla * T, R: (R || 5) * T }); },
       znak: function (c, rTla, lik, o) { if (ima(o || { samo: 'L' })) N.znaci.push({ x: c * T + T / 2, y: rTla * T, lik: lik }); },
@@ -121,7 +130,7 @@
       kuca: function (c, rTla) { N.ukrasi.push({ vrsta: 'kuca', x: c * T + T / 2, y: rTla * T }); },
       jez: function (c, rTla, cZbun) { N.jez = { x: c * T + T / 2, y: rTla * T, zbun: cZbun * T + T / 2 }; },
       // o.glava: [најмање, највише] полупречник грудве (у пољима) коју Снешко прима као главу; без ње циљ не важи
-      cilj: function (c, rTla, ko, o) { N.cilj = { x: c * T + T / 2, y: rTla * T, ko: ko, glava: o && o.glava ? [o.glava[0] * T, o.glava[1] * T] : null }; },
+      cilj: function (c, rTla, ko, o) { N.cilj = { x: c * T + T / 2, y: rTla * T, ko: ko, str: strana ? (strana === 'dole' ? 'mracko' : 'plavka') : null, glava: o && o.glava ? [o.glava[0] * T, o.glava[1] * T] : null }; },
       // ---------- четврти свет: ветар дању дува удесно (уз брдо), ноћу улево (низ брдо) ----------
       // појас ветра: лика који је у ваздуху носи у страну, jak јединица у секунди. Ко стоји, тога ветар не помера.
       vetar: function (c0, c1, r0, r1, o) { if (ima(o)) N.vetrovi.push({ x0: c0 * T, x1: (c1 + 1) * T, y0: r0 * T, y1: (r1 + 1) * T, jak: (o && o.jak) || 60 }); },
@@ -205,6 +214,58 @@
         if (!ima(o)) return; N.duga = { delovi: [] }; var n = 10, u = function (i) { i /= n; return [(c0 + (c1 - c0) * i) * T, (r0 + (r1 - r0) * i * (1.3 - 0.3 * i)) * T]; };
         for (var i = 0; i < n; i++) { var a = u(i), b = u(i + 1); N.duga.delovi.push(povrs({ x0: a[0], y0: a[1], x1: b[0], y1: b[1], kad: 1, vrsta: 'duga' }).i); }
       },
+      // ---------- седми свет: Цветна башта ----------
+      // цвет који баца: затворен пупољак је степеник, а кад се под ликом отвори, баци га o.jak поља увис.
+      // o.otv 'dan': жути, отвара се дању (степеник је Мрачку); o.otv 'noc': бели, отвара се ноћу (степеник је Плавки).
+      bacac: function (c, rTla, vis, o) {
+        if (!ima(o)) return; o = o || {};
+        var x = c * T + T / 2, y = (rTla - vis) * T, dan = o.otv !== 'noc', jak = o.jak || 5;
+        var p = povrs({ x0: x - 20, y0: y, x1: x + 20, y1: y, kad: dan ? 2 : 1, vrsta: 'pupoljak', baca: Math.sqrt(2 * G_GORE * jak * T) });
+        N.bacaci.push({ x: x, yTla: rTla * T, y: y, dan: dan, p: p.i, jak: jak });
+      },
+      // гусеница мерач на гранчици од колоне c0 до c1 у реду r. Гранчица не држи лика, држе га само гусеничина леђа.
+      // Миче се само док је неко јаше: дању пружи предњи крај, ноћу привуче задњи. Без јахача се после две секунде врати на почетак.
+      gusenica: function (c0, c1, r, o) {
+        if (!ima(o)) return;
+        var p = povrs({ x0: c0 * T, y0: r * T - 9, x1: c0 * T + GUS.min, y1: r * T - 9, dx: 0, dy: 0, kad: 0, vrsta: 'gusenica', gu: N.gusenice.length });
+        N.gusenice.push({ x0: c0 * T, x1: c1 * T, y: r * T, p: p.i });
+      },
+      // птица: сваких o.per секунди прелети изнад голог дела гранчице од колоне c0 до c1 (лет траје o.leti секунди, пре њега o.opom секунди опомене).
+      // Док је птица изнад голог дела, гусеница на њему мора да буде испружена и мирна; иначе побегне на почетак гранчице.
+      ptica: function (c0, c1, r, o) { if (!ima(o)) return; o = o || {}; N.ptice.push({ x0: c0 * T, x1: c1 * T, y: r * T, per: o.per || 6, leti: o.leti || 1.5, opom: o.opom || 1.2, faza: o.faza || 0 }); },
+      // овца: дању шета између колона c0 и c1 по тлу у реду r, ноћу легне где се затекла. Од овце која спава лик се одбије o.jak поља увис.
+      ovca: function (c0, c1, r, o) {
+        if (!ima(o)) return; o = o || {};
+        var p = povrs({ x0: 0, y0: r * T - 20, x1: 1, y1: r * T - 20, kad: 2, vrsta: 'ovca', ov: N.ovce.length, odb: Math.sqrt(2 * G_GORE * (o.jak || 4.2) * T) });
+        N.ovce.push({ x0: c0 * T + 19, x1: (c1 + 1) * T - 19, y: r * T, od: (o.od === undefined ? c0 : o.od) * T + T / 2, smer: o.smer || 1, brz: (o.brz || 1.4) * T, p: p.i, jak: o.jak || 4.2 });
+      },
+      // пузавица: саксија је на тлу у реду rTla, на граници колона c-1 и c. Расте само док лик стоји на њеном врху:
+      // дању удесно, ноћу увис. Водоравна стабљика и листови остају као степеници. Кад лик са тла додирне саксију, креће испочетка.
+      loza: function (c, rTla, o) {
+        if (!ima(o)) return; o = o || {};
+        var Lz = { x: c * T, y: rTla * T - LOZ.sak, yTla: rTla * T, max: (o.max || 40) * T, brz: (o.brz || (tez === 'L' ? 1.6 : tez === 'S' ? 1.9 : 2.2)) * T, vod: [], lis: [] }, k;
+        Lz.vrh = povrs({ x0: Lz.x - LOZ.pola, y0: Lz.y, x1: Lz.x + LOZ.pola, y1: Lz.y, dx: 0, dy: 0, kad: 0, vrsta: 'loza-vrh', lz: N.loze.length }).i;
+        for (k = 0; k < LOZ.nv; k++) Lz.vod.push(povrs({ x0: -999, y0: 0, x1: -998, y1: 0, kad: 0, vrsta: 'loza' }).i);
+        for (k = 0; k < LOZ.nl; k++) Lz.lis.push(povrs({ x0: -999, y0: 0, x1: -998, y1: 0, kad: 0, vrsta: 'loza-list' }).i);
+        N.loze.push(Lz);
+      },
+      // ---------- осми свет ----------
+      // налепница која светли: држи само ноћу и само док светли. Дању се све налепнице пуне, ноћу се полако гасе.
+      nalepnica: function (c, r, o) { if (!ima(o)) return; o = o || {}; var sir = (o.sir || 2) * T; N.nalepnice.push(povrs({ x0: c * T, y0: r * T, x1: c * T + sir, y1: r * T, kad: 2, vrsta: 'nalepnica', nal: true }).i); },
+      // поток са сплавом од колоне c0 до c1: ноћу је вода у реду rN, дању надође до реда rV. Сплав плови удесно само док је лик на њему.
+      reka: function (c0, c1, rN, rV, o) {
+        o = o || {}; var R = { x0: c0 * T, x1: (c1 + 1) * T, yN: rN * T, yV: rV * T, sir: (o.sir || 2.5) * T, brz: (o.brz || 2) * T, dize: (o.dize || 1.2) * T, od: (o.od === undefined ? c0 : o.od) * T, i: N.reke.length };
+        R.p = povrs({ x0: R.od, y0: R.yN - 5, x1: R.od + R.sir, y1: R.yN - 5, dx: 0, dy: 0, kad: 0, vrsta: 'splav', rk: R.i }).i; N.reke.push(R);
+      },
+      // камен у потоку, врх му је у реду r: сплав прелази преко њега само кад је вода изнад врха
+      kamen: function (c0, c1, r, o) { if (ima(o)) N.stene.push({ x0: c0 * T + 4, x1: (c1 + 1) * T - 4, y: r * T }); },
+      // плоча на тлу и мост који постоји само док неко стоји на плочи (враћа број плоче за most)
+      ploca: function (c, rTla, o) { if (!ima(o)) return -1; N.ploce.push({ x: c * T + T / 2, y: rTla * T }); return N.ploce.length - 1; },
+      most: function (c0, c1, r, pl, o) { if (ima(o)) povrs({ x0: c0 * T, y0: r * T, x1: (c1 + 1) * T, y1: r * T, kad: 0, vrsta: 'most', plo: pl }); },
+      // две стране Земље: све што се после гради иде на ту страну ('gore' је дан и Плавка, 'dole' ноћ и Мрачко). Обе стране имају исте мере.
+      strana: function (ko) { obelezi(); if (!N.dvo) { N.dvo = true; N.poljaG = N.polja; N.poljaD = new Uint8Array(w * h); } strana = ko; N.polja = ko === 'dole' ? N.poljaD : N.poljaG; },
+      // два лика на два места: Мрачко почиње овде, а замена пребацује на оног другог
+      pocetak2: function (c, rTla) { N.pocetak2 = { x: c * T + T / 2, y: rTla * T }; N.dvoje = true; },
       pocetak: function (c, rTla) { N.pocetak = { x: c * T + T / 2, y: rTla * T }; }
     };
     N.brSanti = 0;
@@ -212,6 +273,10 @@
     if (opis.led) N.led = { ledi: opis.led[tez].ledi, topi: opis.led[tez].topi, drzi: opis.led.drzi };
     if (opis.grudva) { var og = opis.grudva; N.gr = { raste: og[tez].raste, topi: og[tez].topi * T, r0: og.r0 * T, min: og.min * T, max: og.max * T, gura: og.gura }; }
     opis.gradi(g);
+    N.basta = N.gusenice.length + N.ovce.length + N.loze.length > 0;
+    obelezi(); if (N.dvo) N.polja = N.poljaG;
+    if (opis.nalepnice) N.nalTraje = opis.nalepnice[tez];
+    N.svet8 = N.nalepnice.length + N.reke.length + N.ploce.length > 0;
     if (N.jutra.length || N.kapci.length) sagradiJutra(N, povrs);
     N.povrsi.forEach(function (p) { p.nagib = (p.y1 - p.y0) / (p.x1 - p.x0); });
     namesti(N, pocetno(N));
@@ -294,7 +359,108 @@
     for (var i = 0; i < N.grudve.length; i++) { var p = N.povrsi[N.grudve[i].p], r = s.gr[i * 4 + 2], x = r ? s.gr[i * 4] : -999; p.x0 = x - GW * r; p.x1 = x + GW * r; p.y0 = p.y1 = s.gr[i * 4 + 1] - 2 * r; }
   }
   // намести све што се креће онако како је у стању s (за алате и слику)
-  function namesti(N, s) { if (N.zatv) postaviKapke(N, s.kap); postavi(N, s.t); postaviZmajeve(N, s.luk, s.luk); postaviTok(N, s.tok, s.tok); postaviGrudve(N, s); }
+  function namesti(N, s) { if (N.zatv) postaviKapke(N, s.kap); postavi(N, s.t); postaviZmajeve(N, s.luk, s.luk); postaviTok(N, s.tok, s.tok); postaviGrudve(N, s); if (N.basta) postaviBastu(N, s); if (N.svet8) postaviOsmi(N, s); if (N.dvo) N.polja = s.lik === 'mracko' ? N.poljaD : N.poljaG; }
+  // ---------- осми свет ----------
+  function pritisnuta(N, s, i) { var q = N.ploce[i]; return s.tlo && Math.abs(s.x - q.x) < 20 && Math.abs(s.y - q.y) < 4 || N.dvoje && Math.abs(s.ox - q.x) < 20 && Math.abs(s.oy - q.y) < 4; }
+  function splavY(N, R, x, v) { var y = v, k; for (k = 0; k < N.stene.length; k++) { var K = N.stene[k]; if (x + R.sir > K.x0 && x < K.x1 && K.y - 3 < y) y = K.y - 3; } return y - 5; }
+  function postaviOsmi(N, s) { for (var i = 0; i < N.reke.length; i++) { var R = N.reke[i], p = N.povrsi[R.p]; p.x0 = s.rk[i * 2]; p.x1 = p.x0 + R.sir; p.y0 = p.y1 = splavY(N, R, p.x0, s.rk[i * 2 + 1]); } }
+  function vratiOsmi(N, s) { for (var i = 0; i < N.reke.length; i++) s.rk[i * 2] = N.reke[i].od; postaviOsmi(N, s); }
+  function koracajOsmi(N, s, noc) {
+    var i, k, p;
+    postaviOsmi(N, s);
+    if (N.nalepnice.length) { var n0 = s.nal; if (noc) { s.nald = 0; s.nal = Math.max(0, s.nal - DT / N.nalTraje); } else if (++s.nald > NAL.ceka) s.nal = Math.min(1, s.nal + DT / NAL.puni); // пуне се тек кад дан потраје: брзо трептање дан-ноћ их не пуни
+      if (!noc && n0 < 1 && s.nal >= 1) s.dog.push('nal-pune'); if (noc && n0 > NAL.prag && s.nal <= NAL.prag) s.dog.push('nal-gasne'); }
+    if (N.ploce.length) { var m = 0; for (i = 0; i < N.ploce.length; i++) if (pritisnuta(N, s, i)) m |= 1 << i; if (m !== s.plo) { s.dog.push(m & ~s.plo ? 'ploca' : 'ploca-pusti'); s.plo = m; } }
+    for (i = 0; i < N.reke.length; i++) {
+      var R = N.reke[i], j = i * 2, x = s.rk[j], v = s.rk[j + 1], cilj = noc ? R.yN : R.yV, nx = x, nv, q, K; p = N.povrsi[R.p]; var jase = s.tlo && s.pov === R.p;
+      nv = v < cilj ? Math.min(cilj, v + R.dize * DT) : Math.max(cilj, v - R.dize * DT);
+      if (jase && nv < v) { q = Math.floor((s.y - (v - nv) - VIS) / T); if (cvrsto(N, Math.floor((s.x - POLA + .5) / T), q) || cvrsto(N, Math.floor((s.x + POLA - .5) / T), q)) nv = v; } // глава под граном: вода не може да га дигне
+      if (jase) {
+        nx = Math.min(R.x1 - R.sir, x + R.brz * DT);
+        for (k = 0; k < N.stene.length; k++) { K = N.stene[k]; if (x + R.sir <= K.x0 + .01 && nx + R.sir > K.x0 && nv > K.y - 3) { nx = K.x0 - R.sir; if (x < nx - .01 || s.rkud !== k) { s.rkud = k; s.dog.push('splav-kamen'); } } }
+        if (nx > x) { var c = Math.floor((s.x + nx - x + POLA) / T); for (q = Math.floor((s.y - VIS) / T); q <= Math.floor((s.y - 1) / T); q++) if (cvrsto(N, c, q)) { nx = x; if (s.rkud !== -2 - c && !cvrsto(N, c, Math.floor((s.y - 1) / T))) { s.rkud = -2 - c; s.dog.push('splav-grana'); } break; } }
+      }
+      var ry = splavY(N, R, nx, nv); p.dx = nx - x; p.dy = ry - p.y0; p.x0 = nx; p.x1 = nx + R.sir; p.y0 = p.y1 = ry;
+      if (jase) ponesi(N, s, p);
+      s.rk[j] = nx; s.rk[j + 1] = nv;
+    }
+  }
+  // сме ли замена: на две стране Земље друга страна мора да буде слободна на том месту; код два лика мора се стајати на чврстом
+  function smeZamena(N, s, novi) {
+    var sme = true, c, q;
+    if (N.dvo) { var pg = novi === 'mracko' ? N.poljaD : N.poljaG; for (c = Math.floor((s.x - POLA) / T); sme && c <= Math.floor((s.x + POLA) / T); c++) for (q = Math.floor((s.y - VIS) / T); q <= Math.floor((s.y - 1) / T); q++) if (c < 0 || c >= N.w || q >= 0 && q < N.h && pg[q * N.w + c] === 1) { sme = false; break; } }
+    if (N.dvoje && !(s.tlo && s.pov < 0)) sme = false; // само са чврстог тла: онај који чека не сме да остане на мосту који може да нестане
+    if (!sme) { s.hlad = 14; s.dog.push('ne-moze'); }
+    return sme;
+  }
+  // ---------- седми свет ----------
+  // птица: где је у свом кругу. gleda: баш је изнад голог дела гранчице.
+  function pticaGde(B, t) {
+    var f = ((t / 60 + B.faza) % B.per + B.per) % B.per, leti = f < B.leti, x = leti ? B.x0 - 50 + (B.x1 - B.x0 + 100) * f / B.leti : B.x0 - 50;
+    return { leti: leti, opom: !leti && f >= B.per - B.opom, x: x, gleda: leti && x >= B.x0 && x <= B.x1, f: f };
+  }
+  function postaviLozu(N, Lz, a) {
+    var x = Lz.x, y = Lz.y, iv = 0, il = 0, k, p, str = 1, h;
+    for (k = 0; k < a.length; k++) {
+      if (a[k] > 0) { if (iv < LOZ.nv) { p = N.povrsi[Lz.vod[iv++]]; p.x0 = x; p.x1 = x + a[k]; p.y0 = p.y1 = y; } x += a[k]; }
+      else { for (h = T * .75; h < -a[k] - 8; h += T, str = -str) if (il < LOZ.nl) { p = N.povrsi[Lz.lis[il++]]; p.x0 = str > 0 ? x + 3 : x - 3 - LOZ.list; p.x1 = p.x0 + LOZ.list; p.y0 = p.y1 = y - h; p.str = str; } y += a[k]; }
+    }
+    for (; iv < LOZ.nv; iv++) { p = N.povrsi[Lz.vod[iv]]; p.x0 = -999; p.x1 = -998; }
+    for (; il < LOZ.nl; il++) { p = N.povrsi[Lz.lis[il]]; p.x0 = -999; p.x1 = -998; }
+    p = N.povrsi[Lz.vrh]; p.x0 = x - LOZ.pola; p.x1 = x + LOZ.pola; p.y0 = p.y1 = y;
+  }
+  function postaviBastu(N, s) {
+    var i, p;
+    for (i = 0; i < N.gusenice.length; i++) { p = N.povrsi[N.gusenice[i].p]; p.x0 = s.gus[i * 4]; p.x1 = p.x0 + s.gus[i * 4 + 1]; }
+    for (i = 0; i < N.ovce.length; i++) { p = N.povrsi[N.ovce[i].p]; p.x0 = s.ov[i * 2] - 19; p.x1 = s.ov[i * 2] + 19; }
+    for (i = 0; i < N.loze.length; i++) postaviLozu(N, N.loze[i], s.lz[i]);
+  }
+  function vratiBastu(N, s) { // после пада: гусенице на почетак гранчице, пузавице у саксију
+    var i; for (i = 0; i < N.gusenice.length; i++) { s.gus[i * 4] = N.gusenice[i].x0; s.gus[i * 4 + 1] = GUS.min; s.gus[i * 4 + 2] = s.gus[i * 4 + 3] = 0; }
+    for (i = 0; i < N.loze.length; i++) s.lz[i] = [];
+  }
+  function koracajBastu(N, s, noc) {
+    var i, j, p, d, k;
+    postaviBastu(N, s);
+    for (i = 0; i < N.gusenice.length; i++) {
+      var G = N.gusenice[i]; j = i * 4; p = N.povrsi[G.p];
+      var jase = s.tlo && s.pov === G.p, r0 = s.gus[j], l0 = s.gus[j + 1], r1 = r0, l1 = l0;
+      if (s.gus[j + 3]) { r1 = Math.max(G.x0, r0 - GUS.nazad * DT); l1 = Math.max(GUS.min, l0 - GUS.brz * DT); if (r1 === G.x0 && l1 === GUS.min) s.gus[j + 3] = 0; }
+      else if (jase) {
+        s.gus[j + 2] = 0;
+        if (!noc) l1 = Math.min(GUS.max, G.x1 - r0, l0 + GUS.brz * DT); else { d = Math.min(l0 - GUS.min, GUS.brz * DT); r1 = r0 + d; l1 = l0 - d; }
+        if (noc || l1 !== l0) for (k = 0; k < N.ptice.length; k++) { var B = N.ptice[k]; if (r0 + l0 > B.x0 && r0 < B.x1 && pticaGde(B, s.t).gleda) { s.gus[j + 3] = 1; s.dog.push('kljun'); break; } }
+      } else if (r0 > G.x0 + .5 || l0 > GUS.min + .5) { if (++s.gus[j + 2] > GUS.ceka) s.gus[j + 3] = 1; }
+      if (r1 !== r0 || l1 !== l0) {
+        if (jase) { var nx = s.x <= r0 ? s.x + r1 - r0 : s.x >= r0 + l0 ? s.x + r1 + l1 - r0 - l0 : r1 + (s.x - r0) / l0 * l1; p.dx = nx - s.x; p.dy = 0; ponesi(N, s, p); }
+        s.gus[j] = r1; s.gus[j + 1] = l1; p.x0 = r1; p.x1 = r1 + l1;
+      }
+    }
+    if (!noc) for (i = 0; i < N.ovce.length; i++) {
+      var O = N.ovce[i], ox; j = i * 2; ox = s.ov[j] + s.ov[j + 1] * O.brz * DT;
+      if (ox > O.x1) { ox = O.x1; s.ov[j + 1] = -1; } else if (ox < O.x0) { ox = O.x0; s.ov[j + 1] = 1; }
+      s.ov[j] = ox; p = N.povrsi[O.p]; p.x0 = ox - 19; p.x1 = ox + 19;
+    }
+    for (i = 0; i < N.loze.length; i++) {
+      var Lz = N.loze[i], a = s.lz[i], n = a.length; p = N.povrsi[Lz.vrh];
+      if (s.tlo && s.pov === Lz.vrh) {
+        var hx = (p.x0 + p.x1) / 2, hy = p.y0, duz = 0, ok = true, c, q; for (k = 0; k < n; k++) duz += Math.abs(a[k]); d = Lz.brz * DT;
+        if (duz >= Lz.max) continue;
+        if (!noc) {
+          c = Math.floor((hx + LOZ.pola + d) / T); if (c >= N.w - 1) ok = false;
+          for (q = Math.floor((hy - VIS) / T); ok && q <= Math.floor((hy - 1) / T); q++) if (cvrsto(N, c, q)) ok = false;
+          if (ok) { if (n && a[n - 1] > 0) a[n - 1] += d; else a.push(d); p.dx = d; p.dy = 0; }
+        } else {
+          q = Math.floor((hy - d - VIS) / T); if (q < 1) ok = false;
+          for (c = Math.floor((Math.min(hx - LOZ.pola, s.x - POLA) + .5) / T); ok && c <= Math.floor((Math.max(hx + LOZ.pola, s.x + POLA) - .5) / T); c++) if (cvrsto(N, c, q)) ok = false;
+          if (ok) { if (n && a[n - 1] < 0) a[n - 1] -= d; else a.push(-d); p.dx = 0; p.dy = -d; }
+        }
+        if (ok) { postaviLozu(N, Lz, a); ponesi(N, s, p); if (a.length > n && n) s.dog.push('loza-skrece'); }
+      } else if (n && s.tlo && s.pov === -1 && Math.abs(s.x - Lz.x) < 16 && Math.abs(s.y - Lz.yTla) < 3) { s.lz[i] = []; postaviLozu(N, Lz, s.lz[i]); s.dog.push('loza-nova'); }
+    }
+  }
+  // од овце која спава лик се одбије
+  function odbij(N, s) { s.vy = -N.povrsi[s.pov].odb; s.tlo = 0; s.pov = -1; s.sk = 0; s.kojot = 0; s.bafer = 0; s.dog.push('odskok'); }
   function uHladu(N, x) { for (var i = 0; i < N.hladovi.length; i++) if (x >= N.hladovi[i].x0 && x <= N.hladovi[i].x1) return true; return false; }
   function naSnegu(N, x, y) { for (var i = 0; i < N.snegovi.length; i++) { var q = N.snegovi[i]; if (x >= q.x0 && x <= q.x1 && Math.abs(q.y - y) < 3) return true; } return false; }
   function vratiGrudvu(N, s, i) { var q = N.grudve[i], j = i * 4; s.gr[j] = q.x; s.gr[j + 1] = q.y; s.gr[j + 2] = N.gr.r0; s.gr[j + 3] = 0; }
@@ -340,9 +506,11 @@
   function aktivna(N, s, p) {
     if (p.vrsta === 'led') return s.led > N.led.drzi;
     if (p.vrsta === 'santa') return p.x1 - p.x0 > 2 && (p.deb < 0 || s.deb[p.deb] > N.led.drzi);
+    if (p.plo !== undefined) return p.plo < 0 || pritisnuta(N, s, p.plo);
     if (p.kad === 0) return true;
     var noc = s.lik === 'mracko';
     if (p.kad === 1 ? noc : !noc) return false;
+    if (p.nal) return s.nal > NAL.prag;
     if (p.seme !== undefined && !(s.seme >> p.seme & 1)) return false;
     if (p.nebo && N.oblaci.length && podOblakom(N, s.t || 0, (p.x0 + p.x1) / 2, s)) return false;
     if (p.kad === 1) return p.vrsta === 'jutro' ? krajZraka(N, s.kap, p.j) > p.c0 : p.vrsta === 'duga' ? dugaIma(N, s.kap) : true;
@@ -367,13 +535,14 @@
   function pocetno(N) {
     var p = N.pocetak;
     return { t: 0, x: p.x, y: p.y, vx: 0, vy: 0, lik: 'plavka', tlo: 1, pov: -1, kojot: 0, bafer: 0, drzi: 0, sk: 0, smer: 1, srca: 3, nepov: 0, stoj: 0, hlad: 0,
-      zvezde: 0, lampa: -1, ekrani: 0, seme: 0, jx: N.jez ? N.jez.x : 0, jsmer: 1, jstig: 0, jhod: 0, kraj: 0, mrtav: 0, padova: 0, zamena: 0,
+      zvezde: 0, lampa: -1, ekrani: 0, seme: 0, jx: N.jez ? N.jez.x : 0, jsmer: 1, jstig: 0, jhod: 0, kraj: 0, mrtav: 0, padova: 0, zamena: 0, nal: 0, nald: 0, plo: 0, rkud: -1, rk: [].concat.apply([], N.reke.map(function (R) { return [R.od, R.yN]; })), ox: N.pocetak2 ? N.pocetak2.x : 0, oy: N.pocetak2 ? N.pocetak2.y : 0, vrx: p.x, vry: p.y,
       luk: 1, leb: 0, obl: N.oblaci.map(function (o) { return o.vetar ? o.od : 0; }), mas: N.maslacci.map(function () { return 0; }), dog: [],
+      gus: [].concat.apply([], N.gusenice.map(function (G) { return [G.x0, GUS.min, 0, 0]; })), ov: [].concat.apply([], N.ovce.map(function (O) { return [O.od, O.smer]; })), lz: N.loze.map(function () { return []; }),
       tok: 0, led: 0, gura: 0, glava: 0, oci: 0, jos: 0, josj: 0, nebo: 0, upal: 0, uze: 0, kap: N.kapci.reduce(function (m, k, i) { return k.gore ? m | 1 << i : m; }, 0), deb: nizOd(N.brSanti, 1), gr: [].concat.apply([], N.grudve.map(function (q) { return [q.x, q.y, N.gr.r0, 0]; })) };
   }
   function pomeriKapak(N, s, bit) { var bila = dugaIma(N, s.kap); s.kap ^= bit; s.dog.push('kapak'); if (!bila && dugaIma(N, s.kap)) s.dog.push('duga'); postaviKapke(N, s.kap); }
   function nizOd(n, v) { var r = []; while (n-- > 0) r.push(v); return r; }
-  function kopija(s) { var n = {}; for (var k in s) n[k] = s[k]; n.dog = []; if (s.obl.length) n.obl = s.obl.slice(); if (s.mas.length) n.mas = s.mas.slice(); if (s.deb.length) n.deb = s.deb.slice(); if (s.gr.length) n.gr = s.gr.slice(); return n; }
+  function kopija(s) { var n = {}; for (var k in s) n[k] = s[k]; n.dog = []; if (s.obl.length) n.obl = s.obl.slice(); if (s.mas.length) n.mas = s.mas.slice(); if (s.deb.length) n.deb = s.deb.slice(); if (s.gr.length) n.gr = s.gr.slice(); if (s.gus.length) n.gus = s.gus.slice(); if (s.ov.length) n.ov = s.ov.slice(); if (s.rk.length) n.rk = s.rk.slice(); if (s.lz.length) n.lz = s.lz.map(function (a) { return a.slice(); }); return n; }
 
   // покретна стаза или змај носи лика; зид га зауставља
   function ponesi(N, s, p) {
@@ -388,6 +557,7 @@
   function korak(N, s, u) {
     if (s.kraj || s.mrtav) return s;
     s.t++;
+    if (N.dvo) N.polja = s.lik === 'mracko' ? N.poljaD : N.poljaG;
     var L = LIK[s.lik], i, p;
     if (N.zatv) postaviKapke(N, s.kap);
     // покретне стазе: намести их за ову слику и понеси лика који стоји на једној од њих
@@ -425,9 +595,14 @@
     // замена лика: тренутна, свуда, и усред скока
     if (u.z && s.hlad === 0 && s.stoj === 0) {
       var novi = u.z === 1 || u.z === true ? (s.lik === 'plavka' ? 'mracko' : 'plavka') : u.z;
-      if (novi !== s.lik) { s.lik = novi; s.hlad = 10; s.zamena++; L = LIK[s.lik]; s.dog.push(novi === 'mracko' ? 'noc' : 'dan'); if (N.kruzi.length && novi === 'plavka') s.nebo = (s.nebo + 1) % N.opis.nebo.koraka; }
+      if (novi !== s.lik && smeZamena(N, s, novi)) { var pb = s.tlo && s.pov >= 0 ? N.povrsi[s.pov] : null; s.lik = novi; s.hlad = 10; s.zamena++; L = LIK[s.lik];
+        if (pb && pb.baca) { s.vy = -pb.baca; s.tlo = 0; s.pov = -1; s.sk = 0; s.kojot = 0; s.bafer = 0; s.dog.push('bacaj'); } s.dog.push(novi === 'mracko' ? 'noc' : 'dan'); if (N.dvo) N.polja = novi === 'mracko' ? N.poljaD : N.poljaG;
+        if (N.dvoje) { var zx = s.x, zy = s.y; s.x = s.ox; s.y = s.oy; s.ox = zx; s.oy = zy; s.vx = s.vy = 0; s.tlo = 1; s.pov = -1; s.sk = 0; s.kojot = 0; s.vrx = s.x; s.vry = s.y; }
+        if (N.kruzi.length && novi === 'plavka') s.nebo = (s.nebo + 1) % N.opis.nebo.koraka; }
     }
     var noc = s.lik === 'mracko';
+    if (N.basta) koracajBastu(N, s, noc);
+    if (N.svet8) koracajOsmi(N, s, noc);
     // очи се навикавају на мрак: дан и светло прозора враћају бројач на нулу, а слаба звезда држи још мало кад Мрачка заслепи
     if (N.oci) {
       if (s.jos > 0) s.jos = Math.max(0, s.jos - DT);
@@ -449,6 +624,7 @@
         else for (i = 0; i < N.povrsi.length; i++) { p = N.povrsi[i]; if (s.x < p.x0 - OSL || s.x > p.x1 + OSL) continue; if (Math.abs(Y(p, s.x) - s.y) <= 5 && aktivna(N, s, p)) { os = i; break; } }
       }
       if (os === -2) { if (s.pov >= 0 && N.povrsi[s.pov].klizi) s.vy = N.povrsi[s.pov].nagib * s.vx; s.tlo = 0; s.pov = -1; s.kojot = KOJOT; } else { s.pov = os; if (os >= 0) s.y = Y(N.povrsi[os], s.x); }
+      if (s.tlo && s.pov >= 0 && N.povrsi[s.pov].odb) odbij(N, s);
     } else if (s.kojot > 0) s.kojot--;
     // скок: мало памти притисак пре тла и мало прашта после ивице
     if (u.s && !s.drzi) s.bafer = 7; else if (s.bafer > 0) s.bafer--;
@@ -490,7 +666,7 @@
           var ys = Y(p, s.x); if (ys >= naj || ny < ys || py > Y(p, px) - (p.kr || p.zm || p.nosi ? p.dy : 0) + 1.5) continue;
           if (aktivna(N, s, p)) { naj = ys; koja = i; }
         }
-        if (naj < Infinity) { ny = naj; s.vy = 0; s.tlo = 1; s.leb = 0; s.pov = koja; s.dog.push('tlo'); }
+        if (naj < Infinity) { ny = naj; s.vy = 0; s.tlo = 1; s.leb = 0; s.pov = koja; if (koja >= 0 && N.povrsi[koja].odb) odbij(N, s); else s.dog.push('tlo'); }
       } else {
         q = Math.floor((ny - VIS) / T);
         if (cvrsto(N, c0, q) || cvrsto(N, c1, q)) { ny = (q + 1) * T + VIS + 0.01; s.vy = 0; s.sk = 0; }
@@ -504,7 +680,7 @@
       if (z.kad === 1 && noc || z.kad === 2 && (!noc || uPlavom(N, s, z.x, z.y))) continue;
       if (Math.abs(z.x - sx) < 17 && Math.abs(z.y - sy) < 24) { s.zvezde |= 1 << i; s.dog.push('zvezda'); }
     }
-    for (i = 0; i < N.lampe.length; i++) { if (i !== s.lampa && Math.abs(N.lampe[i].x - s.x) < 14 && Math.abs(N.lampe[i].y - s.y) < 30 && i > s.lampa) { s.lampa = i; s.dog.push('lampa'); } }
+    for (i = 0; i < N.lampe.length; i++) { if (i !== s.lampa && !(N.lampe[i].str && N.lampe[i].str !== s.lik) && Math.abs(N.lampe[i].x - s.x) < 14 && Math.abs(N.lampe[i].y - s.y) < 30 && i > s.lampa) { s.lampa = i; s.dog.push('lampa'); } }
     for (i = 0; i < N.ekrani.length; i++) { if (!(s.ekrani >> i & 1) && Math.abs(N.ekrani[i].x - s.x) < 15 && Math.abs(N.ekrani[i].y - s.y) < 30) { s.ekrani |= 1 << i; s.dog.push('ekran'); } }
     // маслачак: ко га додирне, ухвати пахуљу
     if (!s.leb && s.stoj === 0) for (i = 0; i < N.maslacci.length; i++) { if (s.mas[i] === 0 && Math.abs(N.maslacci[i].x - s.x) < 10 && Math.abs(N.maslacci[i].y - s.y) < 40) { s.mas[i] = LEB.raste; s.leb = 1; s.tlo = 0; s.pov = -1; s.sk = 0; s.kojot = 0; s.bafer = 0; s.vx = 0; s.dog.push('pahulja'); break; } }
@@ -528,6 +704,7 @@
     // пчеле сметају само дању, а ноћни лептири само ноћу
     if (s.nepov === 0) for (i = 0; i < N.pcele.length; i++) {
       if (N.pcele[i].nocna ? !noc : noc) continue;
+      if (N.pcele[i].str && N.pcele[i].str !== s.lik) continue; // на Земљи са две стране: пчела је само на својој страни
       var b = pcelaGde(N.pcele[i], s.t, !!N.pcele[i].nocna);
       if (Math.abs(b.x - s.x) < UBOD && b.y > s.y - VIS - 5 && b.y < s.y + 5) {
         s.srca--; s.nepov = 90; s.vy = -260; s.vx = (s.x < b.x ? -1 : 1) * 130; s.tlo = 0; s.pov = -1; s.sk = 0; s.leb = 0; s.dog.push('udar');
@@ -537,12 +714,13 @@
     }
     // пад у рупу или бару: назад на последњу лампу. На „Лако” пад не кошта срце.
     var upao = s.y > N.dnoY;
+    for (i = 0; !upao && i < N.reke.length; i++) if (s.x > N.reke[i].x0 && s.x < N.reke[i].x1 && s.y > s.rk[i * 2 + 1] + 16) upao = true;
     if (!upao) for (i = 0; i < N.potoci.length; i++) { if (s.x > N.potoci[i].x0 && s.x < N.potoci[i].x1 && s.y > N.potoci[i].y + 14 && s.y < N.potoci[i].y + T) { upao = true; break; } }
     if (upao && !s.mrtav) {
-      s.padova++; s.dog.push('pad');
+      s.padova++; s.dog.push('pad'); if (N.basta) vratiBastu(N, s); if (N.svet8) vratiOsmi(N, s);
       if (N.tez !== 'L') s.srca--;
       if (s.srca <= 0) { s.mrtav = 1; s.dog.push('kraj-srca'); }
-      else { var m = s.lampa >= 0 ? N.lampe[s.lampa] : N.pocetak; s.x = m.x; s.y = m.y; s.vx = s.vy = 0; s.tlo = 1; s.pov = -1; s.nepov = 80; s.stoj = 24; s.sk = 0; s.kojot = 0; s.leb = 0; }
+      else { var m = N.dvoje ? { x: s.vrx, y: s.vry } : s.lampa >= 0 ? N.lampe[s.lampa] : N.pocetak; if (N.dvo) { s.lik = m.str || 'plavka'; N.polja = s.lik === 'mracko' ? N.poljaD : N.poljaG; } s.x = m.x; s.y = m.y; s.vx = s.vy = 0; s.tlo = 1; s.pov = -1; s.nepov = 80; s.stoj = 24; s.sk = 0; s.kojot = 0; s.leb = 0; }
     }
     // јеж: дању спава, ноћу иде за ликом, али само по равном и никад не пада
     if (N.jez && !s.jstig) {
@@ -556,7 +734,7 @@
       }
       if (Math.abs(s.jx - J.zbun) < 16) { s.jstig = 1; s.dog.push('jez'); }
     }
-    if (!s.mrtav && Math.abs(s.x - N.cilj.x) < 16 && Math.abs(s.y - N.cilj.y) < 30 && s.tlo && (!N.jez || s.jstig) && (!N.cilj.glava || s.glava)) { s.kraj = 1; s.dog.push('cilj'); }
+    if (!s.mrtav && Math.abs(s.x - N.cilj.x) < 16 && Math.abs(s.y - N.cilj.y) < 30 && s.tlo && (!N.jez || s.jstig) && (!N.cilj.glava || s.glava) && (!N.cilj.str || N.cilj.str === s.lik) && (!N.dvoje || Math.abs(s.ox - N.cilj.x) < 44 && Math.abs(s.oy - N.cilj.y) < 30)) { s.kraj = 1; s.dog.push('cilj'); }
     return s;
   }
 
@@ -587,7 +765,7 @@
     return redovi.map(function (x) { return x.join(''); }).join('\n');
   }
 
-  var Svet = { hendikep: function (m) { OSL = POLA - m; UBOD = POLA + 7 + m; KOJOT = m > 0 ? 0 : 6; }, T: T, DT: DT, POLA: POLA, VIS: VIS, LIK: LIK, TEZINE: TEZINE, napravi: napravi, pocetno: pocetno, kopija: kopija, korak: korak, cvrsto: cvrsto, Y: Y, oblakGde: oblakGde, podOblakom: podOblakom, postavi: postavi, postaviZmajeve: postaviZmajeve, vetarGde: vetarGde, trag: trag, namesti: namesti, postaviTok: postaviTok, uHladu: uHladu, naSnegu: naSnegu, GW: GW, LEB: LEB, krajZraka: krajZraka, dugaIma: dugaIma, prozorSija: prozorSija, uSvetlu: uSvetlu, pragOciju: pragOciju,
+  var Svet = { hendikep: function (m) { OSL = POLA - m; UBOD = POLA + 7 + m; KOJOT = m > 0 ? 0 : 6; }, T: T, DT: DT, POLA: POLA, VIS: VIS, LIK: LIK, TEZINE: TEZINE, napravi: napravi, pocetno: pocetno, kopija: kopija, korak: korak, cvrsto: cvrsto, Y: Y, oblakGde: oblakGde, podOblakom: podOblakom, postavi: postavi, postaviZmajeve: postaviZmajeve, vetarGde: vetarGde, trag: trag, namesti: namesti, postaviTok: postaviTok, uHladu: uHladu, naSnegu: naSnegu, GW: GW, LEB: LEB, krajZraka: krajZraka, dugaIma: dugaIma, prozorSija: prozorSija, uSvetlu: uSvetlu, pragOciju: pragOciju, GUS: GUS, LOZ: LOZ, pticaGde: pticaGde, postaviBastu: postaviBastu, NAL: NAL, postaviOsmi: postaviOsmi, pritisnuta: pritisnuta, splavY: splavY,
     aktivna: aktivna, uPlavom: uPlavom, pcelaGde: pcelaGde, oslonac: oslonac, brojZvezda: brojZvezda, tekst: tekst };
   if (typeof module !== 'undefined' && module.exports) module.exports = Svet; else root.Svet = Svet;
 })(typeof window !== 'undefined' ? window : this);

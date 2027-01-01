@@ -72,6 +72,7 @@ body.dodir .lik kbd{display:none}
 .t-svet button{flex:1;border:0;background:var(--papir);padding:8px 4px 6px;font:800 15px/1.15 "Shantell Sans","Comic Sans MS",sans-serif;font-variation-settings:"BNCE" 6;min-height:44px;border-right:3px solid var(--linija);color:inherit;touch-action:manipulation}
 .t-svet button:last-child{border-right:0}
 .t-svet button[aria-pressed=true]{background:var(--zuta)}
+.t-svet button.jos{flex:0 0 auto;padding-left:12px;padding-right:12px;white-space:nowrap}
 .nivoi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
 .nivo{border:3px solid var(--linija);border-radius:16px;background:var(--karton);padding:8px 6px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 var(--linija);touch-action:manipulation}
 .nivo:active{transform:translateY(3px);box-shadow:0 1px 0 var(--linija)}

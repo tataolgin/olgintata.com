@@ -135,14 +135,20 @@
   // шести свет: дан је рано јутро над крововима. trava је цреп, zemlja је зид, а dalje су куће у позадини.
   var ZORA = { nebo1: [138, 160, 226], nebo2: [255, 212, 190], brdo1: [206, 184, 214], brdo2: [178, 156, 196], trava: [208, 98, 74], travaT: [158, 64, 52], zemlja: [240, 218, 184], zemljaT: [214, 188, 152],
     voda: [122, 164, 218], voda2: [255, 222, 208], stablo: [118, 80, 60], krosnja: [110, 156, 96], krosnja2: [140, 180, 110], oblak: [255, 236, 230], list: [84, 150, 80], drvo: [206, 154, 104], drvoT: [120, 78, 50], linija: [75, 46, 43], dalje: [198, 170, 196], daljeT: [168, 136, 170] };
+  // седми свет: цветна башта у пролеће, све је светлије и зеленије
+  var BASTA = { nebo1: [112, 196, 240], nebo2: [234, 248, 222], brdo1: [198, 232, 158], brdo2: [150, 210, 118], trava: [112, 198, 72], travaT: [70, 152, 54], zemlja: [160, 108, 68], zemljaT: [128, 84, 52],
+    voda: [96, 190, 232], voda2: [206, 240, 250], stablo: [130, 88, 54], krosnja: [88, 178, 84], krosnja2: [136, 206, 96], oblak: [255, 255, 255], list: [66, 164, 70], drvo: [204, 154, 98], drvoT: [120, 80, 46], linija: [75, 46, 43] };
+  // соба у осмом свету: под и намештај су дрво
+  var SOBA = { nebo1: [250, 236, 212], nebo2: [240, 216, 184], brdo1: [236, 214, 184], brdo2: [226, 200, 166], trava: [226, 170, 110], travaT: [170, 116, 70], zemlja: [196, 140, 88], zemljaT: [172, 118, 72],
+    voda: [96, 184, 234], voda2: [200, 236, 252], stablo: [128, 86, 52], krosnja: [84, 170, 84], krosnja2: [116, 194, 100], oblak: [255, 255, 255], list: [70, 160, 70], drvo: [222, 176, 120], drvoT: [150, 104, 62], linija: [75, 46, 43] };
   var NOC6 = { trava: [126, 62, 92], travaT: [84, 40, 72], zemlja: [78, 70, 122], zemljaT: [60, 54, 100] };
-  NOC.dalje = [40, 40, 92]; NOC.daljeT = [28, 28, 70]; DAN.dalje = VECE.dalje = JESEN.dalje = ZIMA.dalje = ZORA.dalje; DAN.daljeT = VECE.daljeT = JESEN.daljeT = ZIMA.daljeT = ZORA.daljeT; ZORA.sneg = ZIMA.sneg; ZORA.snegT = ZIMA.snegT; ZORA.bor = ZORA.krosnja; ZORA.bor2 = ZORA.krosnja2;
-  DAN.sneg = VECE.sneg = JESEN.sneg = ZIMA.sneg; DAN.snegT = VECE.snegT = JESEN.snegT = ZIMA.snegT; NOC.sneg = [176, 190, 236]; NOC.snegT = [122, 138, 196];
+  NOC.dalje = [40, 40, 92]; NOC.daljeT = [28, 28, 70]; DAN.dalje = VECE.dalje = JESEN.dalje = ZIMA.dalje = BASTA.dalje = SOBA.dalje = ZORA.dalje; DAN.daljeT = VECE.daljeT = JESEN.daljeT = ZIMA.daljeT = BASTA.daljeT = SOBA.daljeT = ZORA.daljeT; ZORA.sneg = ZIMA.sneg; ZORA.snegT = ZIMA.snegT; ZORA.bor = ZORA.krosnja; ZORA.bor2 = ZORA.krosnja2;
+  DAN.sneg = VECE.sneg = JESEN.sneg = BASTA.sneg = ZIMA.sneg; DAN.snegT = VECE.snegT = JESEN.snegT = BASTA.snegT = ZIMA.snegT; BASTA.bor = BASTA.krosnja; BASTA.bor2 = BASTA.krosnja2; SOBA.sneg = ZIMA.sneg; SOBA.snegT = ZIMA.snegT; SOBA.bor = SOBA.krosnja; SOBA.bor2 = SOBA.krosnja2; NOC.sneg = [176, 190, 236]; NOC.snegT = [122, 138, 196];
   DAN.bor = DAN.krosnja; DAN.bor2 = DAN.krosnja2; VECE.bor = VECE.krosnja; VECE.bor2 = VECE.krosnja2; NOC.bor = NOC.krosnja; NOC.bor2 = NOC.krosnja2;
   var P = {}, Pm = -1, Pv = false, Ps = 0;
   function paleta(m, svet) {
-    svet = svet >= 2 && svet <= 5 ? svet : 0; if (m === Pm && svet === Ps) return P; Pm = m; Ps = svet; Pv = svet === 2;
-    var D = svet === 2 ? VECE : svet === 3 ? JESEN : svet === 4 ? ZIMA : svet === 5 ? ZORA : DAN;
+    svet = svet >= 2 && svet <= 6 || svet === 8 ? svet : 0; if (m === Pm && svet === Ps) return P; Pm = m; Ps = svet; Pv = svet === 2;
+    var D = svet === 2 ? VECE : svet === 3 ? JESEN : svet === 4 ? ZIMA : svet === 5 ? ZORA : svet === 6 ? BASTA : svet === 8 ? SOBA : DAN;
     for (var k in DAN) { var a = D[k], b = svet === 5 && NOC6[k] || NOC[k]; P[k] = 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * m) + ',' + Math.round(a[1] + (b[1] - a[1]) * m) + ',' + Math.round(a[2] + (b[2] - a[2]) * m) + ')'; }
     return P;
   }
@@ -187,7 +193,7 @@
         if (r > 0 && N.polja[(r - 1) * N.w + c] === 0 || r === 0) {
           g.fillStyle = P.trava; g.fillRect(c * T - .3, r * T - 2, T + .6, 8);
           g.fillStyle = P.travaT; g.fillRect(c * T - .3, r * T + 5, T + .6, 1.6);
-          g.fillStyle = P.trava; for (var i = 0; i < 3; i++) { var tx = c * T + 3 + i * 8 + slucaj(c * 3 + i) * 3; g.beginPath(); g.moveTo(tx - 2, r * T - 1); g.lineTo(tx, r * T - 5 - slucaj(c + i) * 3); g.lineTo(tx + 2, r * T - 1); g.fill(); }
+          g.fillStyle = P.trava; if (!N.opis.soba) for (var i = 0; i < 3; i++) { var tx = c * T + 3 + i * 8 + slucaj(c * 3 + i) * 3; g.beginPath(); g.moveTo(tx - 2, r * T - 1); g.lineTo(tx, r * T - 5 - slucaj(c + i) * 3); g.lineTo(tx + 2, r * T - 1); g.fill(); }
         }
         r = q;
       }
@@ -1041,7 +1047,303 @@
     g.fillStyle = '#e5364c'; elipsa(g, x + 14, y - 32 + gl, 2.2, 3.6); g.fill(); g.stroke(); g.fillStyle = '#20140c'; krug2(g, x + 11, y - 39.6 + gl, 1.4); g.fill(); g.fillStyle = 'rgba(80,30,20,.3)'; g.beginPath(); g.moveTo(x + 3, y - 19); g.quadraticCurveTo(x - 9, y - 21, x - 11, y - 12); g.quadraticCurveTo(x - 2, y - 8, x + 3, y - 19); g.fill();
   }
   // пријатељ који чека на циљу (и у албуму)
+  // ---------- осми свет: око Земље ----------
+  // соба: зид са тапетом и прозори кроз које се види дан или ноћ
+  function pozadinaSoba(g, N, kam, m, t) {
+    var w = kam.w, h = kam.h, x, y, i, gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, 'rgb(' + mes([250, 236, 212], [44, 46, 92], m) + ')'); gr.addColorStop(1, 'rgb(' + mes([240, 216, 184], [30, 32, 70], m) + ')'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(' + mes([226, 190, 150], [72, 76, 132], m) + ',.5)'; // тапета: ситни ромбови
+    var ox = -((kam.x * .6) % 48), oy = -((kam.y * .6) % 48);
+    for (y = oy - 48; y < h + 48; y += 24) for (x = ox - 48 + ((Math.round((y - oy) / 24) & 1) ? 24 : 0); x < w + 48; x += 48) { g.beginPath(); g.moveTo(x, y - 3); g.lineTo(x + 3, y); g.lineTo(x, y + 3); g.lineTo(x - 3, y); g.closePath(); g.fill(); }
+    for (i = -1; i < 6; i++) { // прозори, на сваких 430 јединица зида
+      var px = i * 430 + 150 - kam.x * .6, py = 52 - kam.y * .6; if (px < -120 || px > w + 20) continue;
+      g.fillStyle = 'rgb(' + mes([134, 204, 248], [18, 22, 60], m) + ')'; g.strokeStyle = 'rgb(' + mes([150, 104, 66], [60, 50, 84], m) + ')'; g.lineWidth = 5; zaobljen(g, px, py, 92, 112, 6); g.fill();
+      if (m < .98) { g.fillStyle = 'rgba(255,214,84,' + (1 - m).toFixed(2) + ')'; krug2(g, px + 64, py + 30, 12); g.fill(); g.fillStyle = 'rgba(255,255,255,' + (.9 * (1 - m)).toFixed(2) + ')'; elipsa(g, px + 28, py + 58, 16, 6); g.fill(); elipsa(g, px + 40, py + 53, 11, 6); g.fill(); }
+      if (m > .02) { g.fillStyle = 'rgba(255,250,226,' + m.toFixed(2) + ')'; krug2(g, px + 62, py + 32, 11); g.fill(); g.fillStyle = 'rgb(' + mes([134, 204, 248], [18, 22, 60], m) + ')'; krug2(g, px + 67, py + 29, 9.4); g.fill();
+        g.fillStyle = 'rgba(255,255,240,' + (m * .8).toFixed(2) + ')'; [[18, 22], [34, 70], [52, 88], [76, 74], [22, 96]].forEach(function (q, j) { krug2(g, px + q[0], py + q[1], .9 + (j % 2) * .5); g.fill(); }); }
+      zaobljen(g, px, py, 92, 112, 6); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(px + 46, py); g.lineTo(px + 46, py + 112); g.moveTo(px, py + 56); g.lineTo(px + 92, py + 56); g.stroke();
+      g.fillStyle = 'rgba(' + mes([232, 120, 110], [96, 70, 130], m) + ',.9)'; g.beginPath(); g.moveTo(px - 10, py - 8); g.lineTo(px + 18, py - 8); g.quadraticCurveTo(px + 10, py + 60, px - 10, py + 118); g.closePath(); g.fill(); g.beginPath(); g.moveTo(px + 102, py - 8); g.lineTo(px + 74, py - 8); g.quadraticCurveTo(px + 82, py + 60, px + 102, py + 118); g.closePath(); g.fill();
+    }
+  }
+  // налепница која светли: nal је колико је пуна (0–1). Дању се види блед обрис који се пуни, ноћу сија и држи.
+  function nalepnica(g, p, nal, noc, m, t, lako) {
+    var w = p.x1 - p.x0, n = Math.max(2, Math.round(w / 22)), y = p.y0, i, drzi = nal > root.Svet.NAL.prag, tr = noc && nal < .36 ? (Math.sin(t * 22) > 0 ? 1 : .35) : 1;
+    if (m > .3 && drzi) { g.fillStyle = 'rgba(190,255,140,' + (.16 * nal * tr * m).toFixed(3) + ')'; zaobljen(g, p.x0 - 6, y - 14, w + 12, 26, 12); g.fill(); }
+    // степеник: танка трака. Ноћу светли, дању је само испрекидана црта.
+    if (m > .5 && drzi) { g.fillStyle = 'rgba(214,255,150,' + ((.35 + .6 * nal) * tr).toFixed(2) + ')'; zaobljen(g, p.x0, y - 1, w, 4, 2); g.fill(); }
+    else { g.strokeStyle = 'rgba(' + mes([150, 130, 90], [150, 160, 210], m) + ',.55)'; g.lineWidth = 1.4; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(p.x0, y + 1); g.lineTo(p.x1, y + 1); g.stroke(); g.setLineDash([]); }
+    for (i = 0; i < n; i++) { var x = p.x0 + (i + .5) * w / n, yy = y - 7 + (i % 2 ? 2 : -1), r = i % 2 ? 6.2 : 7.6;
+      g.fillStyle = 'rgba(' + mes([236, 240, 196], [70, 84, 96], m) + ',' + (m > .5 ? .5 : .95) + ')'; g.strokeStyle = 'rgba(' + mes([170, 176, 110], [96, 112, 120], m) + ',.9)'; g.lineWidth = .9; zvezda(g, x, yy, r, i * .4); g.fill(); g.stroke();
+      if (nal > 0.02) { g.globalAlpha = Math.min(1, nal * 1.1) * tr * (m > .5 ? 1 : .8); g.fillStyle = m > .5 ? '#d6ff8c' : '#c6ec6a'; zvezda(g, x, yy, r * (m > .5 ? 1 : .35 + .6 * nal), i * .4); g.fill(); g.globalAlpha = 1; }
+      if (m > .5 && drzi) { g.fillStyle = 'rgba(255,255,255,' + (.7 * nal * tr).toFixed(2) + ')'; krug2(g, x, yy, 1.6); g.fill(); } }
+    if (lako && m < .5 && nal < 1) { g.fillStyle = 'rgba(255,214,84,.8)'; for (i = 0; i < 2; i++) { var f = (t * 1.2 + i * .5) % 1; krug2(g, p.x0 + w * (.25 + i * .5), y - 26 + f * 16, 1.6 * (1 - f) + .6); g.fill(); } }
+  }
+  function konjic(g, x, y, t, m) { // дрвени коњић за љуљање
+    var lj = Math.sin(t * 2.2) * .13, b = 'rgb(' + mes([214, 150, 92], [120, 100, 150], m) + ')', bT = 'rgb(' + mes([160, 100, 56], [84, 66, 112], m) + ')', gr = 'rgb(' + mes([232, 86, 86], [140, 80, 150], m) + ')';
+    g.save(); g.translate(x, y); g.rotate(lj); g.strokeStyle = P.linija; g.lineWidth = 1;
+    g.lineWidth = 4.6; g.strokeStyle = P.linija; g.beginPath(); g.moveTo(-24, -5); g.quadraticCurveTo(0, 5, 24, -5); g.stroke(); g.lineWidth = 3; g.strokeStyle = gr; g.beginPath(); g.moveTo(-24, -5); g.quadraticCurveTo(0, 5, 24, -5); g.stroke();
+    g.strokeStyle = P.linija; g.lineWidth = 1; g.fillStyle = bT; [[-12, -1], [11, -1]].forEach(function (n) { zaobljen(g, n[0] - 2, -19, 4, 19 + n[1], 1.6); g.fill(); g.stroke(); });
+    g.fillStyle = b; zaobljen(g, -16, -30, 30, 14, 7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(8, -26); g.quadraticCurveTo(12, -44, 19, -47); g.quadraticCurveTo(27, -47, 29, -38); g.quadraticCurveTo(24, -35, 20, -35); g.quadraticCurveTo(18, -27, 14, -19); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = bT; g.beginPath(); g.moveTo(18, -48); g.lineTo(20, -53); g.lineTo(23, -47); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = gr; g.beginPath(); g.moveTo(9, -27); g.quadraticCurveTo(10, -42, 17, -47); g.quadraticCurveTo(12, -36, 13, -25); g.closePath(); g.fill(); zaobljen(g, -8, -32, 13, 6, 2.4); g.fill(); g.stroke();
+    g.strokeStyle = gr; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-16, -26); g.quadraticCurveTo(-24, -24, -23, -14); g.stroke();
+    g.fillStyle = '#1a1420'; krug2(g, 22.4, -42, 1.3); g.fill();
+    g.restore();
+  }
+  // поток: вода до висине v, камење које вири кад је вода ниска, сплав
+  function kamenR(g, N, K, m) {
+    g.fillStyle = 'rgb(' + mes([150, 152, 160], [84, 88, 128], m) + ')'; g.strokeStyle = P.linija; g.lineWidth = 1; var a = K.x0 - 4, b = K.x1 + 4, y = K.y;
+    g.beginPath(); g.moveTo(a - 6, N.H + 30); g.quadraticCurveTo(a - 2, y + 6, a + 8, y + 1); g.quadraticCurveTo((a + b) / 2, y - 3, b - 8, y + 1); g.quadraticCurveTo(b + 2, y + 6, b + 6, N.H + 30); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.28)'; elipsa(g, (a + b) / 2 - 5, y + 5, (b - a) * .22, 2.2); g.fill();
+  }
+  function reka(g, N, R, v, noc, m, t, lako) {
+    var x;
+    N.stene.forEach(function (K) { if (K.x1 > R.x0 && K.x0 < R.x1) kamenR(g, N, K, m); });
+    g.globalAlpha = .86; g.fillStyle = P.voda; g.fillRect(R.x0, v, R.x1 - R.x0, N.H - v + 90); g.globalAlpha = 1;
+    g.strokeStyle = P.voda2; g.lineWidth = 1.8; g.beginPath(); for (x = R.x0; x <= R.x1; x += 4) { var y = v + Math.sin(x * .09 - t * 3.2) * 1.5; if (x === R.x0) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
+    g.globalAlpha = .45; for (x = R.x0 + 10; x < R.x1 - 12; x += 38) { var pom = (t * 26 + x) % 38; g.beginPath(); g.moveTo(x + pom, v + 9 + (x % 3) * 5); g.lineTo(x + pom + 9, v + 9 + (x % 3) * 5); g.stroke(); } g.globalAlpha = 1;
+    // мерка на обали: докле вода стиже дању и ноћу, и стрелица куда сада иде
+    if (lako) { var cilj = noc ? R.yN : R.yV; if (Math.abs(cilj - v) > 1) { g.fillStyle = noc ? 'rgba(206,196,255,.8)' : 'rgba(255,226,90,.85)'; var sm = cilj < v ? -1 : 1; for (x = R.x0 + 60; x < R.x1; x += 140) { var yy = v - 12 * sm + Math.sin(t * 8) * 2; g.beginPath(); g.moveTo(x, yy + sm * 7); g.lineTo(x - 5, yy); g.lineTo(x + 5, yy); g.closePath(); g.fill(); } } }
+  }
+  function splav(g, p, m, t) {
+    var w = p.x1 - p.x0, y = p.y0 + Math.sin(t * 3) * .5, i, n = 5, b = 'rgb(' + mes([190, 136, 82], [112, 92, 120], m) + ')', bT = 'rgb(' + mes([140, 94, 54], [76, 60, 92], m) + ')';
+    g.strokeStyle = P.linija; g.lineWidth = 1;
+    for (i = 0; i < n; i++) { g.fillStyle = i % 2 ? b : bT; zaobljen(g, p.x0 + i * w / n, y, w / n + .6, 8.5, 3.6); g.fill(); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.22)'; zaobljen(g, p.x0 + 2, y + 1.2, w - 4, 1.6, .8); g.fill();
+    g.strokeStyle = '#e8dcc0'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p.x0 + w * .2, y); g.lineTo(p.x0 + w * .2, y + 8.5); g.moveTo(p.x0 + w * .8, y); g.lineTo(p.x0 + w * .8, y + 8.5); g.stroke();
+  }
+  function vidra(g, x, y, t, m) { // видра стоји на задњим ногама и држи камичак
+    var b = 'rgb(' + mes([134, 92, 62], [86, 72, 116], m) + ')', sv = 'rgb(' + mes([226, 200, 170], [160, 150, 200], m) + ')', nj = Math.sin(t * 2.4) * 1.5;
+    g.strokeStyle = P.linija; g.lineWidth = 6.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 6, y - 4); g.quadraticCurveTo(x - 22, y - 2, x - 26, y - 12 + nj); g.stroke(); g.strokeStyle = b; g.lineWidth = 4.8; g.beginPath(); g.moveTo(x - 6, y - 4); g.quadraticCurveTo(x - 22, y - 2, x - 26, y - 12 + nj); g.stroke();
+    g.strokeStyle = P.linija; g.lineWidth = 1; g.fillStyle = b; elipsa(g, x - 5, y - 2, 5, 2.6); g.fill(); g.stroke(); elipsa(g, x + 6, y - 2, 5, 2.6); g.fill(); g.stroke();
+    elipsa(g, x, y - 18, 10, 17); g.fill(); g.stroke(); g.fillStyle = sv; elipsa(g, x + 1.5, y - 16, 6, 12); g.fill();
+    g.fillStyle = b; krug2(g, x + 1, y - 38, 9); g.fill(); g.stroke(); krug2(g, x - 6, y - 45, 2.6); g.fill(); g.stroke(); krug2(g, x + 8, y - 45, 2.6); g.fill(); g.stroke();
+    g.fillStyle = sv; elipsa(g, x + 2.5, y - 35, 6, 4.6); g.fill();
+    g.fillStyle = '#1a1420'; krug2(g, x - 2, y - 40, 1.2); g.fill(); krug2(g, x + 5.6, y - 40, 1.2); g.fill(); elipsa(g, x + 2.5, y - 36.6, 1.9, 1.3); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = .6; g.beginPath(); [-1, 1].forEach(function (k) { g.moveTo(x + 2.5 + k * 3, y - 34.6); g.lineTo(x + 2.5 + k * 10, y - 35.6); g.moveTo(x + 2.5 + k * 3, y - 33.6); g.lineTo(x + 2.5 + k * 9.6, y - 32.4); }); g.stroke();
+    g.strokeStyle = P.linija; g.lineWidth = 1; g.fillStyle = b; elipsa(g, x - 3, y - 22, 5, 2.4, .5); g.fill(); g.stroke(); elipsa(g, x + 6, y - 22, 5, 2.4, -.5); g.fill(); g.stroke();
+    g.fillStyle = 'rgb(' + mes([170, 174, 184], [120, 126, 170], m) + ')'; krug2(g, x + 1.5, y - 23.4, 3.2); g.fill(); g.stroke();
+  }
+  // плоча са звездом и мост који она отвара
+  function ploca(g, q, prit, m, t) {
+    var y = q.y, d = prit ? 1 : 3.6;
+    if (prit) sjaj(g, q.x, y - 4, 20, '255,226,120', .8);
+    g.fillStyle = 'rgb(' + mes([120, 112, 124], [70, 70, 112], m) + ')'; g.strokeStyle = P.linija; g.lineWidth = 1; zaobljen(g, q.x - 22, y - 2, 44, 5, 2); g.fill(); g.stroke();
+    g.fillStyle = prit ? '#ffd23e' : 'rgb(' + mes([196, 188, 200], [120, 122, 170], m) + ')'; zaobljen(g, q.x - 19, y - 2 - d, 38, d + 2, 2); g.fill(); g.stroke();
+    g.fillStyle = prit ? '#fff6c8' : 'rgba(255,210,62,.85)'; zvezda(g, q.x, y - 8 - d - (prit ? 0 : Math.sin(t * 3) * 1.4), prit ? 4 : 5.4, t * (prit ? 2 : .6)); g.fill();
+  }
+  function most(g, p, ima, m, t) {
+    var w = p.x1 - p.x0, n = Math.max(1, Math.round(w / 12)), i, y = p.y0;
+    if (!ima) { g.strokeStyle = 'rgba(' + mes([120, 80, 46], [190, 186, 240], m) + ',.5)'; g.lineWidth = 1.4; g.setLineDash([4, 4]); zaobljen(g, p.x0 + 1, y, w - 2, 6, 2); g.stroke(); g.setLineDash([]);
+      g.fillStyle = 'rgba(255,210,62,.5)'; zvezda(g, p.x0 + w / 2, y + 3, 3, 0); g.fill(); return; }
+    g.strokeStyle = P.linija; g.lineWidth = 1; for (i = 0; i < n; i++) { g.fillStyle = i % 2 ? P.drvo : P.drvoT; zaobljen(g, p.x0 + i * w / n, y, w / n + .5, 6.4, 1.6); g.fill(); g.stroke(); }
+    g.fillStyle = 'rgba(255,220,100,' + (.55 + .3 * Math.sin(t * 4)).toFixed(2) + ')'; for (i = 0; i < n; i += 2) { zvezda(g, p.x0 + (i + .5) * w / n, y - 4, 2.4, t); g.fill(); }
+  }
+  function vecernjaca(g, x, y, t, m) { // клупа за сусрет и прва звезда изнад ње
+    g.strokeStyle = P.linija; g.lineWidth = 1; g.fillStyle = P.drvoT; [[-17, 0], [15, 0]].forEach(function (n) { zaobljen(g, x + n[0], y - 12, 3.4, 12, 1); g.fill(); g.stroke(); zaobljen(g, x + n[0], y - 26, 3.4, 10, 1); g.fill(); g.stroke(); });
+    g.fillStyle = P.drvo; zaobljen(g, x - 22, y - 15, 44, 5, 2); g.fill(); g.stroke(); zaobljen(g, x - 21, y - 27, 42, 4.4, 2); g.fill(); g.stroke(); zaobljen(g, x - 21, y - 21, 42, 3.4, 1.6); g.fill(); g.stroke();
+    var zy = y - 86 + Math.sin(t * 1.6) * 2, s = .85 + .15 * Math.sin(t * 5); sjaj(g, x, zy, 26 * s, '255,244,200', 1); g.fillStyle = '#fffbe6'; zvezda(g, x, zy, 9 * s, 0); g.fill(); g.fillStyle = '#fff'; zvezda(g, x, zy, 4.4, PI / 4); g.fill();
+  }
+  function kivi(g, x, y, t, m) { // киви: округла смеђа птица дугог кљуна, без крила и репа
+    var b = 'rgb(' + mes([150, 110, 78], [104, 88, 124], m) + ')', bT = 'rgb(' + mes([112, 78, 54], [74, 60, 96], m) + ')', kl = Math.sin(t * 3) > .5 ? 5 : 0;
+    g.strokeStyle = '#c8a070'; g.lineWidth = 2.2; g.lineCap = 'round'; [[-5, 0], [6, 0]].forEach(function (n) { g.beginPath(); g.moveTo(x + n[0], y - 10); g.lineTo(x + n[0], y - 1); g.lineTo(x + n[0] + 5, y - 1); g.stroke(); });
+    g.strokeStyle = P.linija; g.lineWidth = 1; g.fillStyle = b; elipsa(g, x, y - 18, 16, 13); g.fill(); g.stroke();
+    g.strokeStyle = bT; g.lineWidth = 1; for (var i = 0; i < 9; i++) { var u = i * .7 + 1; g.beginPath(); g.moveTo(x - 10 + i * 2.6, y - 24 + (i % 3) * 5); g.lineTo(x - 12 + i * 2.6, y - 19 + (i % 3) * 5); g.stroke(); }
+    g.strokeStyle = P.linija; g.fillStyle = b; krug2(g, x + 13, y - 30 + kl, 7.4); g.fill(); g.stroke();
+    g.strokeStyle = '#e6d2a8'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x + 19, y - 29 + kl); g.quadraticCurveTo(x + 30, y - 26 + kl, x + 35, y - 14 + kl); g.stroke();
+    g.fillStyle = '#1a1420'; krug2(g, x + 15, y - 32 + kl, 1.3); g.fill(); g.fillStyle = '#fff'; krug2(g, x + 15.4, y - 32.4 + kl, .4); g.fill();
+  }
+  // две стране Земље: горе дан и Плавка, доле (наопачке) ноћ и Мрачко. Обе стране деле исте мере; средином иде танка кора Земље.
+  function nacrtajDvo(g, N, s, kam, ef) {
+    var t = ef.t, W = kam.w, H = kam.h, M = H / 2, zy = 6 * T, noc = s.lik === 'mracko', S = root.Svet, x0 = kam.x - 60, x1 = kam.x + W + 60, i, pola;
+    var blok = false, pg = noc ? N.poljaG : N.poljaD, c, q; // да ли би онај други стајао у зиду
+    for (c = Math.floor((s.x - S.POLA) / T); c <= Math.floor((s.x + S.POLA) / T); c++) for (q = Math.floor((s.y - S.VIS) / T); q <= Math.floor((s.y - 1) / T); q++) if (c < 0 || c >= N.w || q >= 0 && q < N.h && pg[q * N.w + c] === 1) blok = true;
+    var poza = s.kraj ? 'slavi' : s.nepov > 62 ? 'osam' : !s.tlo ? 'skok' : Math.abs(s.vx) > 12 ? 'hoda' : '';
+    for (pola = 0; pola < 2; pola++) {
+      var m = pola, lik = pola ? 'mracko' : 'plavka', moj = lik === s.lik, gr;
+      paleta(m, 0);
+      g.save(); g.beginPath(); g.rect(0, pola ? M : 0, W, M); g.clip();
+      gr = g.createLinearGradient(0, pola ? H : 0, 0, M); gr.addColorStop(0, P.nebo1); gr.addColorStop(1, P.nebo2); g.fillStyle = gr; g.fillRect(0, pola ? M : 0, W, M);
+      if (!pola) { sjaj(g, W * .2, 30, 34, '255,236,150', 1.2); g.fillStyle = 'rgb(255,214,84)'; krug2(g, W * .2, 30, 13); g.fill();
+        g.fillStyle = P.oblak; for (i = 0; i < 4; i++) { var ox = ((i * 210 + 90 - kam.x * .12 + t * 3) % (W + 200)); if (ox < 0) ox += W + 200; ox -= 100; var oy = 22 + (i * 23) % 40; g.globalAlpha = .85; elipsa(g, ox, oy, 26, 8); g.fill(); elipsa(g, ox + 17, oy - 6, 17, 8); g.fill(); g.globalAlpha = 1; } }
+      else { for (i = 0; i < 40; i++) { var zx = (slucaj(i) * (W + 80) - kam.x * .04) % (W + 80); if (zx < 0) zx += W + 80; g.fillStyle = 'rgba(255,255,240,' + ((.55 + .45 * Math.sin(t * 2 + i * 1.7)) * (.5 + .5 * slucaj(i + 99))).toFixed(3) + ')'; krug2(g, zx - 40, H - slucaj(i + 50) * M * .8, .6 + slucaj(i + 7) * .9); g.fill(); }
+        sjaj(g, W * .78, H - 30, 26, '255,250,220', 1); g.fillStyle = 'rgb(255,250,226)'; krug2(g, W * .78, H - 30, 11); g.fill(); g.fillStyle = P.nebo1; krug2(g, W * .78 + 5, H - 27, 9.4); g.fill(); }
+      if (pola) { g.translate(-kam.x, M + 12 + zy); g.scale(1, -1); } else g.translate(-kam.x, M - 12 - zy);
+      N.polja = pola ? N.poljaD : N.poljaG;
+      N.ukrasi.forEach(function (d) { if (d.str !== lik || d.x < x0 || d.x > x1) return; if (d.vrsta === 'drvo') drvo(g, d, m); });
+      N.povrsi.forEach(function (p) { if (p.x1 < x0 || p.x0 > x1) return; if (p.vrsta === 'zrak' && !pola) zrak(g, p, 0, t, false); else if (p.vrsta === 'svici' && pola) svici(g, p, 1, t, true, false); else if (p.vrsta === 'daska' && p.str === lik) daska(g, p); });
+      teren(g, N, { x: kam.x, w: W });
+      N.ukrasi.forEach(function (d) { if (d.str !== lik || d.x < x0 || d.x > x1) return; if (d.vrsta === 'zbun') zbun(g, d, m, 0); else if (d.vrsta === 'cvet') cvet(g, d, m); });
+      N.lampe.forEach(function (l, j) { if (l.str === lik && l.x > x0 && l.x < x1) lampa(g, l, j <= s.lampa, t); });
+      N.znaci.forEach(function (z) { if (z.str === lik && z.x > x0 && z.x < x1) znak(g, z, t); });
+      N.zvezde.forEach(function (z, j) { if (s.zvezde >> j & 1 || z.x < x0 || z.x > x1 || z.str !== lik) return; zvezdica(g, z, m, t, moj); });
+      if (N.cilj.str === lik && N.cilj.x > x0 && N.cilj.x < x1) prijatelj(g, N.cilj.ko, N.cilj.x + 22, N.cilj.y, t, m);
+      N.pcele.forEach(function (b) { if (b.str !== lik) return; var pq = S.pcelaGde(b, s.t, noc); if (pq.x > x0 && pq.x < x1) (b.nocna ? nocniLeptir : pcela)(g, pq.x, pq.y, t, pq.spava, 1); });
+      if (moj) { if (!(s.nepov > 0 && Math.floor(s.nepov / 5) % 2 === 0 && !s.mrtav)) { if (pola) sjaj(g, s.x, s.y - 20, 26, '200,205,255', .9); crtajLika(g, s.lik, s.x, s.y + .5, { smer: s.smer, poza: poza, hod: ef.hod, nagib: 0 }); }
+        if (ef.cestice) ef.cestice.forEach(function (cc) { var a = Math.max(0, cc.z / cc.z0); g.globalAlpha = a; if (cc.v === 'krug') { g.strokeStyle = cc.b; g.lineWidth = 2.2 * a + .4; krug2(g, cc.x, cc.y, cc.r); g.stroke(); } else if (cc.v === 'zv') { g.fillStyle = cc.b; zvezda(g, cc.x, cc.y, cc.r * (.5 + a * .5), cc.z * .2); g.fill(); } else { g.fillStyle = cc.b; krug2(g, cc.x, cc.y, cc.r * a + .3); g.fill(); } g.globalAlpha = 1; }); }
+      else if (!s.kraj) { // сенка оног другог: где би стајао после замене
+        g.globalAlpha = blok ? .22 : .42 + .1 * Math.sin(t * 4); crtajLika(g, lik, s.x, s.y + .5, { smer: s.smer, poza: s.tlo ? '' : 'skok', hod: 0, nagib: 0 }); g.globalAlpha = 1;
+        if (blok) { g.strokeStyle = 'rgba(232,60,76,.9)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(s.x - 8, s.y - 26); g.lineTo(s.x + 8, s.y - 10); g.moveTo(s.x + 8, s.y - 26); g.lineTo(s.x - 8, s.y - 10); g.stroke(); } }
+      g.restore();
+    }
+    N.polja = noc ? N.poljaD : N.poljaG; paleta(noc ? 1 : 0, 0);
+    // кора Земље: танка трака на средини, преко ивица две стране
+    g.fillStyle = 'rgba(60,36,30,.55)'; g.fillRect(0, M - .8, W, 1.6);
+  }
+  // ---------- седми свет: цветна башта ----------
+  // цвет који баца: затворен пупољак држи лика, а кад се отвори, баци га увис. Жути се отвара дању, бели ноћу.
+  function bacac(g, b, m, t, lako) {
+    var otv = b.dan ? 1 - m : m, x = b.x, y = b.y, h = b.yTla - y, nj = Math.sin(t * 1.6 + x) * 1.2;
+    g.strokeStyle = P.list; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, b.yTla); g.quadraticCurveTo(x + 5, b.yTla - h * .5, x, y + 7); g.stroke();
+    g.fillStyle = P.list; g.strokeStyle = P.linija; g.lineWidth = .8;
+    for (var k = 0, n = Math.max(1, Math.round(h / 34)); k < n; k++) { var ly = b.yTla - (k + .45) * h / n, st = k % 2 ? 1 : -1; g.save(); g.translate(x + st * 2, ly); g.rotate(st * (.5 + nj * .04)); elipsa(g, st * 9, 0, 9.5, 3.6); g.fill(); g.stroke(); g.restore(); }
+    var lat = b.dan ? ['#ffd83e', '#ffb81e', '#c8781e'] : ['#fbf6ff', '#d8c8ff', '#8a78c8'], sred = b.dan ? '#f08a1e' : '#ffe9a0';
+    g.save(); g.translate(x, y + 8);
+    if (otv > .5 && m > .2 && !b.dan) sjaj(g, 0, -10, 22, '226,214,255', m * otv);
+    g.fillStyle = P.list; g.strokeStyle = P.linija; g.lineWidth = .9; g.beginPath(); g.moveTo(-9, 0); g.quadraticCurveTo(0, 7, 9, 0); g.quadraticCurveTo(0, -4, -9, 0); g.fill(); g.stroke(); // чашица
+    g.lineWidth = 1; g.strokeStyle = lat[2];
+    for (var i = 0; i < 5; i++) { var q = (i - 2) / 2, u = q * (.16 + otv * 1.12), d = 15 + otv * 5, w = 6.6 - otv * .8; // латице: скупљене праве раван пупољак, раширене лепезу
+      g.save(); g.rotate(u); g.fillStyle = lat[i % 2 ? 1 : 0]; g.beginPath(); g.moveTo(0, 1); g.bezierCurveTo(-w, -d * .35, -w * (1 - otv * .3), -d * (.96 - otv * .1), 0, -d * (otv > .5 ? 1 : .56)); g.bezierCurveTo(w * (1 - otv * .3), -d * (.96 - otv * .1), w, -d * .35, 0, 1); g.fill(); g.stroke(); g.restore(); }
+    if (otv < .5) { g.fillStyle = lat[0]; g.strokeStyle = lat[2]; zaobljen(g, -20, -9.4, 40, 4.6, 2.3); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; zaobljen(g, -16, -8.6, 32, 1.4, .7); g.fill(); } // раван врх пупољка: место где се стоји
+    else { g.fillStyle = sred; krug2(g, 0, -4, 3.4); g.fill(); }
+    g.restore();
+    if (lako && otv < .5) { var a = .5 + .3 * Math.sin(t * 4); g.fillStyle = b.dan ? 'rgba(255,224,90,' + a.toFixed(2) + ')' : 'rgba(214,200,255,' + a.toFixed(2) + ')'; g.beginPath(); g.moveTo(x, y - 44 - Math.sin(t * 4) * 3); g.lineTo(x - 6, y - 34 - Math.sin(t * 4) * 3); g.lineTo(x + 6, y - 34 - Math.sin(t * 4) * 3); g.closePath(); g.fill(); }
+  }
+  function list7(g, x, y, u, d, boja) { g.save(); g.translate(x, y); g.rotate(u); g.fillStyle = boja || P.krosnja2; g.strokeStyle = P.linija; g.lineWidth = .7; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(d * .5, -d * .42, d, 0); g.quadraticCurveTo(d * .5, d * .42, 0, 0); g.fill(); g.stroke(); g.beginPath(); g.moveTo(1, 0); g.lineTo(d - 2, 0); g.globalAlpha = .5; g.stroke(); g.globalAlpha = 1; g.restore(); }
+  // гранчица гусенице: под лишћем је сигурно, а голи делови (тамо лети птица) су светла, огуљена кора без лишћа
+  function grancica(g, N, G, m, t) {
+    var y = G.y, x0 = G.x0 - 34, x1 = G.x1 + 30, i, x;
+    g.strokeStyle = P.linija; g.lineWidth = 8.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y + 5); g.quadraticCurveTo((x0 + x1) / 2, y - 1, x1, y + 3); g.stroke();
+    g.strokeStyle = P.stablo; g.lineWidth = 6.6; g.beginPath(); g.moveTo(x0, y + 5); g.quadraticCurveTo((x0 + x1) / 2, y - 1, x1, y + 3); g.stroke();
+    function gola(x) { for (var k = 0; k < N.ptice.length; k++) { var B = N.ptice[k]; if (Math.abs(B.y - (y - 4.5 * T)) < 3 * T && x > B.x0 - 2 && x < B.x1 + 2) return true; } return false; }
+    N.ptice.forEach(function (B) { if (Math.abs(B.y - (y - 4.5 * T)) >= 3 * T) return; g.strokeStyle = 'rgba(255,240,210,' + (.55 - m * .25).toFixed(2) + ')'; g.lineWidth = 3; g.beginPath(); g.moveTo(B.x0 + 4, y + .5); g.lineTo(B.x1 - 4, y + .5); g.stroke(); });
+    var od = null; for (x = G.x0 - 18; x < G.x1 + 31; x += 13) { var gl = x >= G.x1 + 18 || gola(x); if (!gl && od === null) od = x; if (gl && od !== null) { g.strokeStyle = P.stablo; g.lineWidth = 2.6; g.beginPath(); g.moveTo(od - 6, y - 62); g.quadraticCurveTo((od + x) / 2, y - 70, x - 4, y - 63); g.stroke(); od = null; } } // танка грана која држи кров од лишћа
+    for (x = G.x0 - 18, i = 0; x < G.x1 + 18; x += 13, i++) { if (gola(x)) continue; var nj = Math.sin(t * 1.4 + i) * .08;
+      list7(g, x, y + 4, .9 + slucaj(i) * .5 + nj, 12 + slucaj(i + 7) * 5, i % 3 ? P.krosnja : P.krosnja2); // лишће виси испод гране
+      list7(g, x + 5, y - 58 - slucaj(i + 3) * 8, .35 - slucaj(i + 9) * .9 + nj, 15 + slucaj(i + 5) * 6, i % 2 ? P.krosnja : P.krosnja2); list7(g, x - 2, y - 70 - slucaj(i + 11) * 9, -.2 + slucaj(i + 2) * .8 - nj, 14 + slucaj(i + 1) * 6, i % 2 ? P.krosnja2 : P.krosnja); } // кров од лишћа изнад главе
+  }
+  function gusenica(g, G, r, l, bezi, noc, m, t) {
+    var y = G.y - 4.5, n = 7, k, zb = Math.max(0, 1 - (l - 30) / 40), b1 = 'rgb(' + mes([142, 206, 74], [92, 156, 124], m) + ')', b2 = 'rgb(' + mes([104, 172, 52], [64, 122, 104], m) + ')';
+    g.strokeStyle = P.linija; g.lineWidth = .9;
+    for (k = 0; k < n; k++) { var f = k / (n - 1), x = r + 5 + f * (l - 10), hy = y - Math.sin(f * PI) * zb * 3.2 + (bezi ? Math.sin(t * 40 + k) * .8 : 0); g.fillStyle = k % 2 ? b2 : b1; elipsa(g, x, hy, Math.max(3.4, (l - 10) / (n - 1) * .62 + 1.6), 4.7); g.fill(); g.stroke(); }
+    g.fillStyle = '#5a4a2a'; [r + 4, r + 8, r + l - 9, r + l - 5].forEach(function (q) { g.fillRect(q - .7, y + 3.4, 1.4, 2.2); }); // ноге само на почетку и на крају
+    var hx = r + l - 3; g.fillStyle = b1; krug2(g, hx, y - .6, 5.4); g.fill(); g.stroke();
+    g.strokeStyle = P.linija; g.lineWidth = .8; g.beginPath(); g.moveTo(hx + 1, y - 5.4); g.lineTo(hx + 3, y - 9); g.moveTo(hx - 1.5, y - 5.6); g.lineTo(hx - 1, y - 9.2); g.stroke();
+    if (bezi) { g.fillStyle = '#fff'; krug2(g, hx + 1.6, y - 1.4, 2.1); g.fill(); g.fillStyle = '#2a2030'; krug2(g, hx + 1.9, y - 1.4, .9); g.fill(); }
+    else if (noc && l <= 30.5) { g.strokeStyle = '#2a2030'; g.beginPath(); g.arc(hx + 1.6, y - 1.2, 1.5, .1 * PI, .9 * PI); g.stroke(); }
+    else { g.fillStyle = '#2a2030'; krug2(g, hx + 1.8, y - 1.6, 1.2); g.fill(); g.fillStyle = '#fff'; krug2(g, hx + 2.2, y - 2, .4); g.fill(); }
+    g.strokeStyle = '#2a2030'; g.lineWidth = .7; g.beginPath(); if (bezi) g.arc(hx + 2.4, y + 2.6, 1.1, 0, 7); else g.arc(hx + 2, y + .8, 1.6, .15 * PI, .75 * PI); g.stroke();
+  }
+  // птица над голим делом гране: пре прелета сенка и узвичник, у лету птица и њен поглед
+  function pticaNad(g, N, B, q, m, t, lako) {
+    var yG = B.y + 4.5 * T, sir = B.x1 - B.x0;
+    if (q.opom) { var a = .5 + .5 * Math.sin(t * 14); g.fillStyle = 'rgba(40,30,60,' + (.1 + a * .1).toFixed(2) + ')'; g.fillRect(B.x0, B.y + 14, sir, yG - B.y - 14);
+      g.fillStyle = 'rgba(255,214,70,' + (.6 + a * .4).toFixed(2) + ')'; g.strokeStyle = '#7a4a10'; g.lineWidth = 1; zaobljen(g, B.x0 + sir / 2 - 3, B.y - 12, 6, 14, 3); g.fill(); g.stroke(); krug2(g, B.x0 + sir / 2, B.y + 7, 3); g.fill(); g.stroke(); }
+    if (!q.leti) return;
+    if (q.gleda) { g.fillStyle = 'rgba(255,236,150,' + (.2 - m * .06).toFixed(2) + ')'; g.beginPath(); g.moveTo(q.x, B.y + 6); g.lineTo(q.x - 34, yG + 2); g.lineTo(q.x + 34, yG + 2); g.closePath(); g.fill(); }
+    g.save(); g.translate(q.x, B.y + Math.sin(t * 9) * 2);
+    var tl = 'rgb(' + mes([92, 118, 168], [70, 84, 150], m) + ')', w = Math.sin(t * 16) * .7;
+    g.strokeStyle = P.linija; g.lineWidth = 1; g.fillStyle = tl;
+    g.beginPath(); g.moveTo(-9, -1); g.lineTo(-20, -5); g.lineTo(-18, 3); g.closePath(); g.fill(); g.stroke(); // реп
+    elipsa(g, 0, 0, 12, 7.4); g.fill(); g.stroke();
+    g.fillStyle = '#f2e6d2'; elipsa(g, 2, 3, 7.5, 3.6); g.fill();
+    g.fillStyle = tl; krug2(g, 10, -4.5, 5.6); g.fill(); g.stroke();
+    g.fillStyle = '#f0a020'; g.beginPath(); g.moveTo(15, -5.4); g.lineTo(22, -3.2); g.lineTo(15, -1.6); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; krug2(g, 11.6, -5.4, 2); g.fill(); g.fillStyle = '#1a1420'; krug2(g, 12, -4.8, 1.1); g.fill();
+    g.fillStyle = 'rgb(' + mes([64, 88, 140], [50, 62, 124], m) + ')'; g.save(); g.translate(-2, -3); g.rotate(-.5 + w); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-8, -16, -18, -13); g.quadraticCurveTo(-9, -4, 0, 2); g.closePath(); g.fill(); g.stroke(); g.restore();
+    g.restore();
+  }
+  // овца: дању шета и пасе, ноћу спава и мека је као душек
+  function ovca(g, O, x, smer, spava, m, t, lako) {
+    var y = O.y, k, vuna = 'rgb(' + mes([255, 252, 244], [206, 210, 246], m) + ')', sen = 'rgb(' + mes([226, 218, 204], [150, 156, 214], m) + ')', lice = 'rgb(' + mes([74, 62, 66], [52, 46, 84], m) + ')', hod = spava ? 0 : Math.sin(t * 9 + x * .2);
+    g.save(); g.translate(x, y); if (smer < 0) g.scale(-1, 1);
+    if (spava && m > .3) sjaj(g, 0, -14, 30, '214,220,255', m * .7);
+    g.fillStyle = lice; if (!spava) [[-9, hod], [-4, -hod], [5, -hod], [10, hod]].forEach(function (n) { zaobljen(g, n[0] - 1.4 + n[1] * 1.6, -7, 2.8, 7, 1.2); g.fill(); });
+    var by = spava ? -10 : -13, kr = [[-13, 0, 7.5], [-6, -5, 8.5], [3, -6, 8.5], [11, -3, 7.5], [13, 3, 6], [-14, 4, 6], [-4, 4, 8], [5, 4, 8]];
+    g.strokeStyle = P.linija; g.lineWidth = 1.8; kr.forEach(function (c) { krug2(g, c[0], by + c[1], c[2]); g.stroke(); });
+    g.fillStyle = vuna; kr.forEach(function (c) { krug2(g, c[0], by + c[1], c[2]); g.fill(); });
+    g.fillStyle = sen; [[-8, 5, 4], [2, 6, 4.5], [10, 5, 3.4]].forEach(function (c) { krug2(g, c[0], by + c[1], c[2]); g.fill(); });
+    if (spava) { g.fillStyle = 'rgba(255,255,255,.55)'; zaobljen(g, -17, -21.2, 34, 2.2, 1.1); g.fill(); } // раван врх: на њега се скаче
+    var gx = 17, gy = spava ? -8 : -16 + (Math.sin(t * 2.2 + x) > .55 ? 7 : 0); // глава; дању повремено пасе
+    g.fillStyle = lice; g.strokeStyle = P.linija; g.lineWidth = .9; elipsa(g, gx, gy, 5.4, 6.4, -.25); g.fill(); g.stroke(); elipsa(g, gx - 5, gy - 4, 3.6, 1.7, .5); g.fill();
+    g.fillStyle = vuna; krug2(g, gx - 1.6, gy - 6, 3.2); g.fill();
+    if (spava) { g.strokeStyle = '#fff'; g.lineWidth = .8; g.beginPath(); g.arc(gx + 1.2, gy - .4, 1.5, .1 * PI, .9 * PI); g.stroke(); }
+    else { g.fillStyle = '#fff'; krug2(g, gx + 1.4, gy - 1, 1.5); g.fill(); g.fillStyle = '#1a1420'; krug2(g, gx + 1.8, gy - 1, .8); g.fill(); }
+    g.restore();
+    if (spava) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 7px "Golos Text",sans-serif'; g.fillText('z', x + smer * 20 - 2, y - 22 - Math.sin(t * 2) * 1.5); g.fillText('z', x + smer * 25 - 2, y - 29 - Math.sin(t * 2 + 1) * 1.5); }
+    else if (lako) { g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.4; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(O.x0 - 19, y - 2); g.lineTo(O.x1 + 19, y - 2); g.stroke(); g.setLineDash([]); }
+  }
+  // пузавица: саксија, стабљика која памти куда је расла, листови-степенице и врх на ком се стоји
+  function loza(g, N, Lz, a, stoji, noc, m, t, lako) {
+    var x = Lz.x, y = Lz.y, k, zel = 'rgb(' + mes([84, 170, 70], [52, 118, 108], m) + ')', zelT = 'rgb(' + mes([52, 128, 52], [34, 84, 88], m) + ')';
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    function put() { var px = Lz.x, py = Lz.yTla - 10; g.beginPath(); g.moveTo(px, py); py = Lz.y + 3; g.lineTo(px, py); for (k = 0; k < a.length; k++) { if (a[k] > 0) px += a[k]; else py += a[k]; g.lineTo(px, py); } x = px; y = py - 3; }
+    g.strokeStyle = P.linija; g.lineWidth = 7; put(); g.stroke(); g.strokeStyle = zel; g.lineWidth = 5.2; put(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.2; put(); g.stroke();
+    Lz.lis.forEach(function (j) { var p = N.povrsi[j]; if (p.x0 < -900) return; var st = p.str > 0 ? 1 : -1, lx = st > 0 ? p.x0 - 3 : p.x1 + 3; g.save(); g.translate(lx, p.y0 + 2.5); if (st < 0) g.scale(-1, 1);
+      g.fillStyle = zel; g.strokeStyle = P.linija; g.lineWidth = .9; g.beginPath(); g.moveTo(0, 1.5); g.quadraticCurveTo(10, -4.5, 25, -2.5); g.quadraticCurveTo(17, 6.5, 0, 1.5); g.fill(); g.stroke(); g.strokeStyle = zelT; g.beginPath(); g.moveTo(2, 1); g.lineTo(21, -1.6); g.stroke(); g.restore(); });
+    // саксија
+    var sy = Lz.yTla, cr = 'rgb(' + mes([214, 122, 74], [116, 84, 124], m) + ')', crT = 'rgb(' + mes([176, 92, 54], [88, 62, 100], m) + ')';
+    g.fillStyle = cr; g.strokeStyle = P.linija; g.lineWidth = 1; g.beginPath(); g.moveTo(Lz.x - 11, sy - 14); g.lineTo(Lz.x + 11, sy - 14); g.lineTo(Lz.x + 8, sy); g.lineTo(Lz.x - 8, sy); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = crT; zaobljen(g, Lz.x - 13, sy - 18, 26, 5.4, 1.6); g.fill(); g.stroke();
+    // врх: два листа чине раван степеник, а пупољак показује куда ће да расте
+    var u = noc ? -PI / 2 : 0, raste = stoji ? Math.sin(t * 12) * .8 : 0;
+    g.fillStyle = zel; g.strokeStyle = P.linija; g.lineWidth = 1;
+    [-1, 1].forEach(function (st) { g.save(); g.translate(x, y + 2.5); g.scale(st, 1); g.beginPath(); g.moveTo(0, 2); g.quadraticCurveTo(9, -5, 19, -2.6); g.quadraticCurveTo(12, 7, 0, 2); g.fill(); g.stroke(); g.restore(); });
+    g.fillStyle = 'rgba(255,255,255,.4)'; zaobljen(g, x - 15, y - .4, 30, 1.5, .7); g.fill();
+    g.save(); g.translate(x + (noc ? 0 : 17), y + (noc ? -3 : 1)); g.rotate(u);
+    g.fillStyle = noc ? 'rgb(' + mes([190, 232, 120], [176, 200, 255], m) + ')' : '#c8ee7a'; g.strokeStyle = P.linija; g.beginPath(); g.moveTo(-2, -3.4); g.quadraticCurveTo(8 + raste, -4.4, 11 + raste, 0); g.quadraticCurveTo(8 + raste, 4.4, -2, 3.4); g.closePath(); g.fill(); g.stroke(); g.restore();
+    if (lako || stoji) { var aa = stoji ? .55 + .3 * Math.sin(t * 8) : .45, dx = noc ? 0 : 1, dy = noc ? -1 : 0, bx = x + dx * 34, byy = y - 6 + dy * 26; // стрелица: куда расте с ликом који је сада на реду
+      g.fillStyle = noc ? 'rgba(206,196,255,' + aa.toFixed(2) + ')' : 'rgba(255,226,90,' + aa.toFixed(2) + ')'; g.beginPath(); g.moveTo(bx + dx * 8, byy + dy * 8); g.lineTo(bx - dy * 6 - dx * 2, byy - dx * 6 - dy * 2); g.lineTo(bx + dy * 6 - dx * 2, byy + dx * 6 - dy * 2); g.closePath(); g.fill(); }
+  }
+  // пријатељи седмог света
+  function bumbar(g, x, y, t, m) {
+    cvet(g, { x: x - 14, y: y, boja: 1 }, m); cvet(g, { x: x + 15, y: y, boja: 0 }, m);
+    g.save(); g.translate(x, y - 30 + Math.sin(t * 3) * 3); var w = Math.sin(t * 50) * .45;
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.strokeStyle = 'rgba(90,90,120,.5)'; g.lineWidth = .6; elipsa(g, -3, -9, 8, 4.4, -.7 + w); g.fill(); g.stroke(); elipsa(g, 5, -9, 7, 4, .5 - w); g.fill(); g.stroke();
+    g.fillStyle = '#2a2026'; g.strokeStyle = '#1a1418'; g.lineWidth = 1; elipsa(g, 0, 0, 13, 10); g.fill(); g.stroke();
+    g.save(); elipsa(g, 0, 0, 13, 10); g.clip(); g.fillStyle = '#ffc42e'; g.fillRect(-8, -11, 6, 22); g.fillRect(3, -11, 5.5, 22); g.fillStyle = '#fff6e0'; g.fillRect(-14, -11, 4, 22); g.restore();
+    g.fillStyle = '#fff'; krug2(g, 8.6, -2.6, 2.4); g.fill(); g.fillStyle = '#1a1418'; krug2(g, 9.2, -2.4, 1.2); g.fill();
+    g.strokeStyle = '#1a1418'; g.lineWidth = .8; g.beginPath(); g.arc(8.4, 2.4, 2.2, .1 * PI, .8 * PI); g.stroke(); g.beginPath(); g.moveTo(9, -8.6); g.quadraticCurveTo(13, -14, 15, -12.5); g.moveTo(6, -9.4); g.quadraticCurveTo(8, -15.5, 11, -15); g.stroke();
+    g.restore();
+  }
+  function merac(g, x, y, t, m) { // гусеница мерач на гранчици, скупљена у лук, па испружена
+    var f = (Math.sin(t * 2.4) + 1) / 2, l = 26 + f * 26, r = x - l / 2, k, n = 8, b1 = 'rgb(' + mes([142, 206, 74], [92, 156, 124], m) + ')', b2 = 'rgb(' + mes([104, 172, 52], [64, 122, 104], m) + ')';
+    g.strokeStyle = P.linija; g.lineWidth = 7.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 34, y - 4); g.lineTo(x + 36, y - 6); g.stroke(); g.strokeStyle = P.stablo; g.lineWidth = 5.6; g.beginPath(); g.moveTo(x - 34, y - 4); g.lineTo(x + 36, y - 6); g.stroke();
+    list7(g, x - 30, y - 6, -1.1, 14, P.krosnja2); list7(g, x + 33, y - 8, -.7, 15, P.krosnja);
+    g.strokeStyle = P.linija; g.lineWidth = .9;
+    for (k = 0; k < n; k++) { var q = k / (n - 1); g.fillStyle = k % 2 ? b2 : b1; elipsa(g, r + q * l, y - 12 - Math.sin(q * PI) * (1 - f) * 15, 4.4, 5); g.fill(); g.stroke(); }
+    var hx = r + l + 2, hy = y - 14; g.fillStyle = b1; krug2(g, hx, hy, 6.4); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; krug2(g, hx + 2, hy - 1.4, 2.2); g.fill(); g.fillStyle = '#1a1420'; krug2(g, hx + 2.6, hy - 1.2, 1.1); g.fill();
+    g.strokeStyle = '#1a1420'; g.lineWidth = .8; g.beginPath(); g.arc(hx + 1.6, hy + 1.6, 2.2, .1 * PI, .8 * PI); g.stroke(); g.beginPath(); g.moveTo(hx + 1, hy - 6); g.lineTo(hx + 3, hy - 10.5); g.moveTo(hx - 2, hy - 6); g.lineTo(hx - 2, hy - 10.5); g.stroke();
+  }
+  function jagnje(g, x, y, t, m) {
+    var sk = Math.abs(Math.sin(t * 3.2)) * 5, vuna = 'rgb(' + mes([255, 252, 244], [214, 216, 248], m) + ')', lice = 'rgb(' + mes([246, 208, 196], [170, 150, 206], m) + ')';
+    g.save(); g.translate(x, y - sk);
+    g.fillStyle = lice; g.strokeStyle = P.linija; g.lineWidth = .9; [-8, -3, 4, 9].forEach(function (n, i) { zaobljen(g, n - 1.5, -9, 3, 9 + (i % 2 ? sk * .2 : 0), 1.3); g.fill(); g.stroke(); });
+    var kr = [[-10, -16, 7], [-3, -20, 8], [6, -19, 7.5], [11, -14, 6.5], [-4, -12, 8], [5, -12, 7.5]];
+    g.lineWidth = 1.8; kr.forEach(function (c) { krug2(g, c[0], c[1], c[2]); g.stroke(); }); g.fillStyle = vuna; kr.forEach(function (c) { krug2(g, c[0], c[1], c[2]); g.fill(); });
+    g.fillStyle = lice; g.lineWidth = .9; elipsa(g, 15, -24, 6, 6.6, -.2); g.fill(); g.stroke(); elipsa(g, 9.4, -27, 4, 1.9, .5); g.fill(); g.stroke(); elipsa(g, 20, -28, 4, 1.9, -.6); g.fill(); g.stroke();
+    g.fillStyle = vuna; krug2(g, 14, -30, 3.6); g.fill();
+    g.fillStyle = '#1a1420'; krug2(g, 13.6, -24.6, 1.1); g.fill(); krug2(g, 17.8, -24.8, 1.1); g.fill(); g.fillStyle = '#ff9aa8'; krug2(g, 16, -21.6, 1.2); g.fill();
+    g.strokeStyle = '#1a1420'; g.lineWidth = .7; g.beginPath(); g.arc(16, -20.6, 1.8, .15 * PI, .85 * PI); g.stroke();
+    g.restore();
+  }
+  function guster(g, x, y, t, m) { // зелени гуштер се сунча на камену
+    var b = 'rgb(' + mes([96, 186, 90], [64, 128, 120], m) + ')', bT = 'rgb(' + mes([58, 140, 66], [40, 92, 96], m) + ')', rep = Math.sin(t * 2) * 4;
+    g.fillStyle = 'rgb(' + mes([176, 170, 160], [96, 96, 136], m) + ')'; g.strokeStyle = P.linija; g.lineWidth = 1; g.beginPath(); g.moveTo(x - 26, y); g.quadraticCurveTo(x - 24, y - 15, x - 6, y - 16); g.quadraticCurveTo(x + 18, y - 19, x + 26, y); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = P.linija; g.lineWidth = 6.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 30, y - 6 + rep); g.quadraticCurveTo(x - 20, y - 24, x - 4, y - 21); g.stroke(); g.strokeStyle = b; g.lineWidth = 4.8; g.beginPath(); g.moveTo(x - 30, y - 6 + rep); g.quadraticCurveTo(x - 20, y - 24, x - 4, y - 21); g.stroke();
+    g.strokeStyle = bT; g.lineWidth = 2.6; [[-4, -19, -9, -13], [8, -20, 13, -13]].forEach(function (n) { g.beginPath(); g.moveTo(x + n[0], y + n[1]); g.lineTo(x + n[2], y + n[3]); g.stroke(); });
+    g.fillStyle = b; g.strokeStyle = P.linija; g.lineWidth = 1; elipsa(g, x + 3, y - 22, 11, 5.4, -.08); g.fill(); g.stroke();
+    g.fillStyle = bT; [[-3, -24], [2, -25], [7, -24.5]].forEach(function (q) { krug2(g, x + q[0], y + q[1], 1.2); g.fill(); });
+    g.fillStyle = b; g.beginPath(); g.moveTo(x + 11, y - 27); g.quadraticCurveTo(x + 22, y - 31, x + 25, y - 25); g.quadraticCurveTo(x + 21, y - 20, x + 11, y - 20); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; krug2(g, x + 18.6, y - 27, 2.2); g.fill(); g.fillStyle = '#1a1420'; krug2(g, x + 19.2, y - 26.8, 1.1); g.fill();
+    g.strokeStyle = '#1a1420'; g.lineWidth = .7; g.beginPath(); g.moveTo(x + 18, y - 22.6); g.quadraticCurveTo(x + 21.5, y - 21.6, x + 24.4, y - 23.6); g.stroke();
+  }
   function prijatelj(g, ko, x, y, t, m) {
+    if (ko === 'konjic') return konjic(g, x, y, t, m); if (ko === 'vidra') return vidra(g, x, y, t, m); if (ko === 'kivi') return kivi(g, x, y, t, m); if (ko === 'vecernjaca') return vecernjaca(g, x - 22, y, t, m);
+    if (ko === 'bumbar') return bumbar(g, x, y, t, m); if (ko === 'merac') return merac(g, x, y, t, m); if (ko === 'jagnje') return jagnje(g, x, y, t, m); if (ko === 'guster') return guster(g, x, y, t, m);
     if (ko === 'smesko') { suncokretSpreda(g, x, y, t); }
     else if (ko === 'medena') { cvet(g, { x: x - 12, y: y, boja: 0 }, m); cvet(g, { x: x + 12, y: y, boja: 2 }, m); g.save(); g.translate(x, y - 34 + Math.sin(t * 3) * 3); g.scale(1.7, 1.7); pcela(g, 0, 0, t, false, 1);
       g.strokeStyle = '#3a2a18'; g.lineWidth = .6; g.beginPath(); g.arc(4.4, .6, 1.3, .1 * PI, .8 * PI); g.stroke(); g.restore(); }
@@ -1090,10 +1392,13 @@
   // ef: { m, t, hod, cestice, pratilac:{x,y}, slavi }
   function nacrtaj(g, N, s, kam, ef) {
     var m = ef.m, t = ef.t, i, noc = s.lik === 'mracko', lako = N.tez === 'L', x0 = kam.x - 60, x1 = kam.x + kam.w + 60;
-    paleta(Math.round(m * 20) / 20, N.opis.svet);
-    pozadina(g, N, kam, m, t);
+    if (N.dvo) return nacrtajDvo(g, N, s, kam, ef);
+    paleta(Math.round(m * 20) / 20, N.opis.soba ? 8 : N.opis.sumrak ? 2 : N.opis.svet);
+    if (N.opis.soba) pozadinaSoba(g, N, kam, m, t); else pozadina(g, N, kam, m, t);
     if (N.zmajevi.length) root.Svet.postaviZmajeve(N, s.luk, s.luk);
     var peti = N.opis.svet === 4; if (peti) root.Svet.namesti(N, s);
+    if (N.basta) root.Svet.postaviBastu(N, s);
+    if (N.svet8) root.Svet.postaviOsmi(N, s);
     var sesti = N.opis.svet === 5, dtS = Math.min(.1, Math.max(0, t - (ef.tStaro === undefined ? t : ef.tStaro))); ef.tStaro = t;
     g.save(); g.translate(-kam.x, -kam.y);
     if (sesti) {
@@ -1109,6 +1414,8 @@
     N.tockovi.forEach(function (q) { if (q.x + q.R + 40 > x0 && q.x - q.R - 40 < x1) tocak(g, N, q, m, t); });
     if (sesti) krovovi(g, N, kam); else teren(g, N, kam);
     voda(g, N, kam, m, t);
+    N.reke.forEach(function (R, j) { if (R.x1 > x0 && R.x0 < x1) { reka(g, N, R, s.rk[j * 2 + 1], noc, m, t, lako); splav(g, N.povrsi[R.p], m, t); } });
+    N.ploce.forEach(function (q, j) { if (q.x > x0 && q.x < x1) ploca(g, q, S.pritisnuta(N, s, j), m, t); });
     if (sesti) {
       if (N.kisa && N.kisa.x1 > x0 && N.kisa.x0 < x1) kisa(g, N, m, t);
       N.jutra.forEach(function (j) { jutarnji(g, N, j, S.krajZraka(N, s.kap, j.i), m, t, ef, dtS); });
@@ -1133,8 +1440,14 @@
     N.zmajevi.forEach(function (j) { var p = N.povrsi[j]; if (p.zm.x + p.zm.d + 60 > x0 && p.zm.x - p.zm.d - 60 < x1) zmaj(g, N, p, s, m, t); });
     N.ekrani.forEach(function (e, j) { if (e.x + e.R > x0 && e.x - e.R < x1) ekran(g, e, s.ekrani >> j & 1, m, t); });
     N.povrsi.forEach(function (p) { if (p.x1 < x0 || p.x0 > x1) return; if (p.vrsta === 'daska') daska(g, p); else if (p.vrsta === 'svici') svici(g, p, m, t, noc ? root.Svet.aktivna(N, s, p) : true, lako);
+      else if (p.vrsta === 'nalepnica') nalepnica(g, p, s.nal, noc, m, t, lako); else if (p.vrsta === 'most') most(g, p, S.aktivna(N, s, p), m, t);
       else if (p.vrsta === 'roj') roj(g, p, m, t, noc ? root.Svet.aktivna(N, s, p) : true, lako);
       else if (p.vrsta === 'lokvanj') lokvanj(g, p, m); else if (p.vrsta === 'mesec') mesecina(g, p, m, t, !(ob && S.podOblakom(N, s.t, (p.x0 + p.x1) / 2, s)), lako); });
+    if (N.bacaci.length) N.bacaci.forEach(function (b) { if (b.x > x0 && b.x < x1) bacac(g, b, m, t, lako); });
+    N.gusenice.forEach(function (G, j) { if (G.x1 + 40 < x0 || G.x0 - 40 > x1) return; grancica(g, N, G, m, t); gusenica(g, G, s.gus[j * 4], s.gus[j * 4 + 1], s.gus[j * 4 + 3], noc, m, t); });
+    N.ptice.forEach(function (B) { if (B.x1 + 60 > x0 && B.x0 - 60 < x1) pticaNad(g, N, B, S.pticaGde(B, s.t), m, t, lako); });
+    N.ovce.forEach(function (O, j) { var ox = s.ov[j * 2]; if (ox > x0 && ox < x1) ovca(g, O, ox, s.ov[j * 2 + 1], noc, m, t, lako); });
+    N.loze.forEach(function (Lz, j) { var q = N.povrsi[Lz.vrh]; if (Math.min(Lz.x, q.x0) - 40 < x1 && Math.max(Lz.x, q.x1) + 40 > x0) loza(g, N, Lz, s.lz[j], s.tlo && s.pov === Lz.vrh, noc, m, t, lako); });
     N.semena.forEach(function (b, j) { if (b.x > x0 - 50 && b.x < x1 + 50) pasulj(g, N, b, s.seme >> j & 1, m, t, lako); });
     N.ukrasi.forEach(function (d) { if (d.vrsta === 'kola' && d.zv[4][0] > x0 && d.zv[0][0] < x1) kola(g, N, s, d, m, t, lako); });
     N.suncokreti.forEach(function (c) { if (c.x > x0 && c.x < x1) suncokret(g, c, m, t, false); });
@@ -1150,6 +1463,7 @@
     N.oblaci.forEach(function (o) { var cx = S.oblakGde(o, s.t, s); if (cx + o.w / 2 > x0 - 20 && cx - o.w / 2 < x1 + 20) oblak(g, o, cx, m, N.H + 60, kam.y); });
     if (N.vetrovi.length) vetar(g, N, kam, m, t, ef.vet || 0);
     if (ef.pratilac) svetlost(g, ef.pratilac.x, ef.pratilac.y, noc ? 'plavka' : 'mracko', t);
+    if (N.dvoje) { var dr = noc ? 'plavka' : 'mracko'; g.globalAlpha = .92; crtajLika(g, dr, s.ox, s.oy + .5, { smer: s.ox < N.cilj.x ? 1 : -1, poza: s.kraj ? 'slavi' : '', hod: 0, nagib: 0 }); g.globalAlpha = 1; }
     // лик
     if (!(s.nepov > 0 && Math.floor(s.nepov / 5) % 2 === 0 && !s.mrtav)) {
       if (m > .3) sjaj(g, s.x, s.y - 20, 26, '200,205,255', m * .9);

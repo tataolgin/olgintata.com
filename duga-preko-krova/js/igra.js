@@ -103,6 +103,18 @@
       else if (d === 'ekran') { Zvuk.t('ekran'); cestica('krug', s.x, s.y - 14, 0, 0, 6, '#7fc6ff', 24); }
       else if (d === 'jez') { Zvuk.t('jez'); prasak(s.jx, N.jez.y - 12, 8, ['#ff6b8a', '#ffd23e']); }
       else if (d === 'cilj') { Zvuk.t('cilj'); prasak(s.x, s.y - 26, 16, ['#e5364c', '#ff9a2e', '#ffd23e', '#62b64a', '#5b8cc9', '#9a6cff']); }
+      else if (d === 'bacaj') { Zvuk.t('bacaj'); prasak(px, py, 10, s.lik === 'plavka' ? ['#ffd83e', '#fff3b0', '#ffb81e'] : ['#fbf6ff', '#d8c8ff', '#fff3b0']); }
+      else if (d === 'odskok') { Zvuk.t('odskok'); prasak(px, py, 7, ['#fff', '#e6e8ff'], 'tacka'); }
+      else if (d === 'kljun') { Zvuk.t('kljun'); prasak(px, py - 40, 6, ['#ffd23e', '#fff']); ef.kljun = 200; }
+      else if (d === 'loza-skrece') Zvuk.t('lozaSkrece');
+      else if (d === 'loza-nova') { Zvuk.t('lozaNova'); prasak(px, py - 8, 7, ['#9be28a', '#62c456']); }
+      else if (d === 'nal-pune') { if (N.tez === 'L' || ef.nalZ !== 1) Zvuk.t('nalPune'); ef.nalZ = 1; }
+      else if (d === 'nal-gasne') { Zvuk.t('nalGasne'); ef.nalZ = 0; ef.nalT = 170; }
+      else if (d === 'ploca') { Zvuk.t('ploca'); cestica('krug', s.x, s.y - 4, 0, 0, 7, '#ffd23e', 22); }
+      else if (d === 'ploca-pusti') Zvuk.t('plocaPusti');
+      else if (d === 'splav-kamen') { Zvuk.t('udar'); ef.splav = 1; ef.splavT = 200; }
+      else if (d === 'splav-grana') { Zvuk.t('udar'); ef.splav = 2; ef.splavT = 200; }
+      else if (d === 'ne-moze') { Zvuk.t('neMoze'); ef.nemoze = 150; cestica('krug', s.x, s.y - 18, 0, 0, 5, '#e83c4c', 16); }
       else if (d === 'kraj-srca') Zvuk.t('srca');
     }
     s.dog.length = 0;
@@ -117,7 +129,9 @@
     if (s.mrtav) { ef.mrtavT++; if (ef.mrtavT === 50) tablaSrca(); }
     hud();
   }
-  var PORUKE = [ '', 'Сачекај јежа. Ноћу иде за Мрачком.', 'Семе клија у мраку. Позови Мрачка.', 'Глава је премала. Ваљај грудву дуже по снегу.', 'Снешко чека главу. Догурај му грудву.', 'Грудва је превелика за капију. На сунцу се топи.', 'Сачекај у мраку да се очи навикну.' ];
+  var PORUKE = [ '', 'Сачекај јежа. Ноћу иде за Мрачком.', 'Семе клија у мраку. Позови Мрачка.', 'Глава је премала. Ваљај грудву дуже по снегу.', 'Снешко чека главу. Догурај му грудву.', 'Грудва је превелика за капију. На сунцу се топи.', 'Сачекај у мраку да се очи навикну.', 'Птица вас је видела! Док лети, буди Плавка и не мрдај.', 'Стани на врх пузавице. Плавка је води удесно, Мрачко увис.', 'Овца спава. Скочи на њу!', 'Овца шета. Позови Мрачка да заспи.',
+    'Налепнице су се угасиле. Стани на чврсто и позови Плавку да их напуни.', 'Камен! Сплаву треба висока вода. Позови Плавку.', 'Ниска грана! Сплаву треба ниска вода. Позови Мрачка.',
+    'Ту је са друге стране зид. Помери се, па пробај поново.', 'Замена може само док стојиш на тлу.', 'Сачекај овде и позови оног другог.', 'Стани на плочу: другоме се отвара мост.' ];
   // клизни капак се помера издалека, па порука каже шта је уже урадило
   function porukaKapak(i) { var k = N.kapci[i], gore = s.kap >> i & 1; return k.par === undefined ? (k.vrata ? 'Врата су отворена.' : 'Капак је отворен, зрак пролази.') : (i ? 'Друга' : 'Прва') + ' кућа: отворен је ' + (gore ? 'доњи' : 'горњи') + ' прозор.'; }
   // пети свет: има ли леда на толико поља од лика, пуцкетање танког леда под ногама, шкрипа снега, жубор и точак (само дању)
@@ -139,13 +153,20 @@
     if (!ceka2 && N.cilj.glava) for (i = 0; i < N.kapije.length; i++) { var kp = N.kapije[i]; if (kp.vis && Math.abs(kp.x - s.x) < 120 && s.gr[8] < kp.x && s.gr[8] > kp.x - 60 && 2 * s.gr[10] > kp.vis) ceka2 = 5; }
     // на „Лако”: Мрачко стоји пред слабим звездама које још не држе
     if (!ceka2 && N.oci && N.tez === 'L' && s.lik === 'mracko' && s.tlo && s.oci < N.oci.navika) for (i = 0; i < N.povrsi.length; i++) { var pz = N.povrsi[i]; if (pz.jac === 2 && Math.abs(pz.x0 - s.x) < 70 && Math.abs(pz.y0 - s.y) < 40) { ceka2 = 6; break; } }
-    if (!ceka2 && ef.kapakT > 0) ceka2 = 10 + ef.kapak + (s.kap >> ef.kapak & 1 ? 100 : 0);
+    if (ef.kljun > 0) { ef.kljun--; if (!ceka2) ceka2 = 7; }
+    if (!ceka2 && N.tez === 'L' && s.tlo && s.pov === -1) { for (i = 0; i < N.loze.length; i++) if (!s.lz[i].length && Math.abs(N.loze[i].x - s.x) < 60 && Math.abs(N.loze[i].yTla - s.y) < 30) ceka2 = 8;
+      for (i = 0; i < N.ovce.length; i++) if (Math.abs(s.ov[i * 2] - s.x) < 90 && Math.abs(N.ovce[i].y - s.y) < 30) ceka2 = s.lik === 'mracko' ? 9 : 10; }
+    if (ef.nalT > 0) { ef.nalT--; if (!ceka2 && s.lik === 'mracko' && s.nal <= S.NAL.prag) ceka2 = 11; }
+    if (ef.splavT > 0) { ef.splavT--; if (!ceka2 && (ef.splav === 1) === (s.lik === 'mracko')) ceka2 = 11 + ef.splav; }
+    if (ef.nemoze > 0) { ef.nemoze--; if (!ceka2) ceka2 = N.dvoje ? 15 : 14; }
+    if (!ceka2 && N.dvoje && s.tlo && !s.kraj) { if (Math.abs(s.x - N.cilj.x) < 40 && Math.abs(s.y - N.cilj.y) < 30 && Math.abs(s.ox - N.cilj.x) >= 44) ceka2 = 16; else if (N.tez === 'L') for (i = 0; i < N.ploce.length; i++) if (Math.abs(N.ploce[i].x - s.x) < 20 && Math.abs(N.ploce[i].y - s.y) < 4) ceka2 = 17; }
+    if (!ceka2 && ef.kapakT > 0) ceka2 = 20 + ef.kapak + (s.kap >> ef.kapak & 1 ? 100 : 0);
     var novo = s.srca + '|' + br + '|' + s.lik + '|' + ceka2;
     if (novo === hudStaro) return; hudStaro = novo;
     $('h-srca').innerHTML = srca(s.srca); $('h-zvezde').innerHTML = zvezde(br);
     $('l-plavka').classList.toggle('aktivan', s.lik === 'plavka'); $('l-mracko').classList.toggle('aktivan', s.lik === 'mracko');
     $('l-plavka').setAttribute('aria-pressed', s.lik === 'plavka'); $('l-mracko').setAttribute('aria-pressed', s.lik === 'mracko');
-    var p = $('h-poruka'); p.hidden = !ceka2; if (ceka2) p.textContent = ceka2 >= 10 ? porukaKapak(ef.kapak) : PORUKE[ceka2];
+    var p = $('h-poruka'); p.hidden = !ceka2; if (ceka2) p.textContent = ceka2 >= 20 ? porukaKapak(ef.kapak) : PORUKE[ceka2];
   }
 
   // ---------- петља: следећа слика се тражи у finally, а ceka чува од две петље одједном ----------
@@ -187,7 +208,7 @@
     var sv = zapis.svet, h = '<a class="t-nazad" href="../telograd/igre/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Игре</span></a><h1>Дуга преко крова</h1>';
     h += '<div class="t-red"><div class="t-tez" role="group" aria-label="Тежина">' + S.TEZINE.map(function (t) { return '<button type="button" data-a="tez:' + t + '" aria-pressed="' + (zapis.tez === t) + '">' + IME_T[t] + '</button>'; }).join('') + '</div>';
     h += '<button class="dugme malo" type="button" data-a="album">Албум ' + zapis.album.length + '/' + NV.length + '</button>' + dugmeZvuk() + '</div>';
-    h += '<div class="t-svet" role="group" aria-label="Свет">' + Nivoi.svetovi.map(function (ime, i) { return '<button type="button" data-a="svet:' + i + '" aria-pressed="' + (sv === i) + '">' + (i + 1) + '. ' + esc(ime) + '</button>'; }).join('') + '</div>';
+    h += '<div class="t-svet" role="group" aria-label="Свет">' + (sv >= 4 ? '<button type="button" class="jos" data-a="svet:3" aria-label="Светови 1 до 4">‹ 1–4</button>' : '') + Nivoi.svetovi.map(function (ime, i) { return (i >> 2) !== (sv >> 2) ? '' : '<button type="button" data-a="svet:' + i + '" aria-pressed="' + (sv === i) + '">' + (i + 1) + '. ' + esc(ime) + '</button>'; }).join('') + (sv < 4 && Nivoi.svetovi.length > 4 ? '<button type="button" class="jos" data-a="svet:4" aria-label="Светови 5 до ' + Nivoi.svetovi.length + '">5–' + Nivoi.svetovi.length + ' ›</button>' : '') + '</div>';
     h += '<div class="nivoi">' + NV.map(function (n, i) { if ((n.svet || 0) !== sv) return ''; return '<button class="nivo" type="button" data-a="nivo:' + i + '"><span class="br">' + brU(i) + '</span><b>' + esc(n.ime) + '</b><span class="zv" aria-label="' + zapis.zv[zapis.tez][i] + ' од 3 звездице">' + zvezde(zapis.zv[zapis.tez][i]) + '</span></button>'; }).join('') + '</div>';
     h += '<p class="t-kako">' + (document.body.classList.contains('dodir') ? 'Лево су дугмад за кретање, десно је скок. Додирни сличицу детета да замениш лика.' : 'Стрелице или A и D за кретање, размак за скок. Тастери 1 и 2 или клик на сличицу мењају лика.') + '</p>';
     pokazi('pocetak', h);
@@ -196,7 +217,7 @@
   function brU(i) { return i + 1; }
   function otvori(i) {
     ni = i; zapis.svet = NV[i].svet || 0; N = S.napravi(NV[i], zapis.tez); s = S.pocetno(N);
-    ef.m = 0; ef.t = 0; ef.hod = 0; ef.cestice = []; ef.pratilac = null; ef.krajT = 0; ef.mrtavT = 0; ef.gled = .66; ef.mala = 0; ef.okret = 0; ef.kapakT = 0; ef.linije = {}; ef.zraci = []; ef.dugaT = undefined; ef.tStaro = undefined; hudStaro = '';
+    ef.m = 0; ef.t = 0; ef.hod = 0; ef.cestice = []; ef.pratilac = null; ef.krajT = 0; ef.mrtavT = 0; ef.gled = .66; ef.mala = 0; ef.okret = 0; ef.kapakT = 0; ef.nalT = 0; ef.splavT = 0; ef.nemoze = 0; ef.kljun = 0; ef.nalZ = 0; ef.linije = {}; ef.zraci = []; ef.dugaT = undefined; ef.tStaro = undefined; hudStaro = '';
     mere(); kamera(true); crtaj();
     var n = NV[i], h = '<h2>' + brU(i) + '. ' + esc(n.ime) + '</h2><p class="t-pod">' + esc(Nivoi.svetovi[n.svet || 0]) + ', ' + IME_T[zapis.tez].toLowerCase() + '</p>';
     h += '<div class="t-uz"><div class="t-druzina"><figure><canvas data-lik="plavka" width="148" height="148"></canvas>Плавка, дан</figure><figure><canvas data-lik="mracko" width="148" height="148"></canvas>Мрачко, ноћ</figure></div>';
@@ -222,7 +243,7 @@
     h += '<div class="t-uz"><div class="t-prij"><canvas data-prij="' + n.prijatelj + '" width="184" height="160"></canvas><p><b>' + esc(Nivoi.prijatelji[n.prijatelj]) + '</b><br>' + (novPrijatelj ? 'Нов пријатељ у албуму.' : 'Већ је у албуму.') + '</p></div>';
     h += '<div class="t-tata"><b>Прича за маму Сунчицу:</b><p>' + esc(n.prica) + '</p></div></div>';
     h += '<div class="t-red">' + (ni + 1 < NV.length ? '<button class="dugme glavno" type="button" data-a="sledeci">Следећи ниво</button>' : '') + '<button class="dugme' + (ni + 1 < NV.length ? '' : ' glavno') + '" type="button" data-a="nivoi">Нивои</button><button class="dugme" type="button" data-a="ponovo">Поново</button></div>';
-    if (ni + 1 === NV.length) h += '<p class="t-kako">Ово је крај ' + (['првог', 'другог', 'трећег', 'четвртог', 'петог', 'шестог'][n.svet || 0] || 'овог') + ' света.</p>';
+    if (ni + 1 === NV.length) h += '<p class="t-kako">Ово је крај ' + (['првог', 'другог', 'трећег', 'четвртог', 'петог', 'шестог', 'седмог', 'осмог'][n.svet || 0] || 'овог') + ' света' + (n.id === 'susret' ? ' и целе игре. Дан и ноћ су се срели.' : '.') + '</p>';
     pokazi('kraj', h);
   }
   // албум: по дванаест пријатеља на страни (три света), да слике и имена не буду ситни. Отвара се на страни изабраног света.
@@ -237,7 +258,9 @@
     zec: [1.5, 40, 74], slavuj: [1.6, 40, 80], leptir: [1.1, 34, 76], srna: [1.2, 38, 77],
     vetruska: [1.25, 46, 90], paucic: [1.05, 50, 77], lasta: [1.35, 48, 82], roda: [1.08, 42, 76],
     saran: [1.5, 44, 74], snesko: [.72, 46, 77], vodenkos: [1.7, 42, 72], visibaba: [1.35, 45, 80],
-    macka: [1.45, 48, 76], meda: [1.45, 45, 76], labud: [1.5, 45, 76], petao: [1.45, 48, 77] };
+    macka: [1.45, 48, 76], meda: [1.45, 45, 76], labud: [1.5, 45, 76], petao: [1.45, 48, 77],
+    bumbar: [1.5, 46, 82], merac: [1.25, 46, 70], jagnje: [1.7, 40, 80], guster: [1.5, 46, 76],
+    konjic: [1.45, 42, 84], vidra: [1.45, 48, 84], kivi: [1.7, 36, 80], vecernjaca: [.82, 64, 88] };
   function slicice() {
     Crtez.paleta(0);
     Array.prototype.forEach.call(document.querySelectorAll('canvas[data-lik]'), function (c) {
