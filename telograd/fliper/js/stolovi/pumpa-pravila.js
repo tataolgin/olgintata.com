@@ -42,6 +42,9 @@ export function napraviPravila(igra) {
 
   const t = () => igra.vreme();
   const P = (n) => igra.poeni(n * s.krug);
+  // тежина (заједничка за све столове, igra.tezina): на „Лако” бочни излази увек враћају лопту, па се спас
+  // после употребе не гаси; иначе се пали на почетку лопте, а потрошен се враћа стазама Д-А-Х и кисеоником
+  const stalanSpas = () => igra.tezina.spas === 'uvek';
   const bljesni = (id, traje = 0.6) => { s.bljesak[id] = t() + traje; };
   const isporuka = () => s.isporuceno.filter(Boolean).length;
   const sledeceMesto = () => s.isporuceno.indexOf(false);
@@ -156,6 +159,7 @@ export function napraviPravila(igra) {
     s.kiseonik = false;
     s.isporuceno[i] = true; if (i + 1 < MESTA.length) s.isporuceno[i + 1] = true;
     s.isporukaLopte++; s.ukupnoIsporuka++;
+    s.spasL = s.spasD = true;                 // кисеоник у местима пали и бочни спас
     const n = Math.ceil(isporuka() / 2), v = 5000 * n * x2;
     P(v);
     igra.zvuk.isporuka(isporuka() - 1);
@@ -201,8 +205,8 @@ export function napraviPravila(igra) {
         else if (d.id === 'unutra_l') { s.x2D = t() + 7; P(200); bljesni('unutra_l'); igra.zvuk.prekidac(-0.6); }
         else if (d.id === 'unutra_d') { s.x2L = t() + 7; P(200); bljesni('unutra_d'); igra.zvuk.prekidac(0.6); }
         else if (d.id === 'spolja_l' || d.id === 'spolja_d') { P(500); }
-        else if (d.id === 'vracac_l' && s.spasL) { if (igra.svet.vrati('vr_l')) { s.spasL = false; igra.zvuk.vracac(-0.8); igra.zvuk.zvono(); igra.poruka('СПАС!', { vrsta: 'mala' }); } }
-        else if (d.id === 'vracac_d' && s.spasD) { if (igra.svet.vrati('vr_d')) { s.spasD = false; igra.zvuk.vracac(0.8); igra.zvuk.zvono(); igra.poruka('СПАС!', { vrsta: 'mala' }); } }
+        else if (d.id === 'vracac_l' && s.spasL) { if (igra.svet.vrati('vr_l')) { s.spasL = stalanSpas(); igra.zvuk.vracac(-0.8); igra.zvuk.zvono(); igra.poruka('СПАС!', { vrsta: 'mala' }); } }
+        else if (d.id === 'vracac_d' && s.spasD) { if (igra.svet.vrati('vr_d')) { s.spasD = stalanSpas(); igra.zvuk.vracac(0.8); igra.zvuk.zvono(); igra.poruka('СПАС!', { vrsta: 'mala' }); } }
         else if (d.id === 'krug_l' || d.id === 'krug_d') {
           if (d.vy > 250) { P(1000); s.krugovaLopte++; bljesni(d.id, 0.8); kombo(d.id); igra.zvuk.prekidac(d.id === 'krug_l' ? -0.7 : 0.7); }
         } else if (d.id === 'klip_izlaz') { /* лопта је кренула */ }

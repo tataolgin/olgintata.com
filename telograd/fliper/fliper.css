@@ -132,6 +132,10 @@ dl#uputstvo dd{margin:0;color:rgba(255,244,220,.9)}
 .opcije{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .opcije button{padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.05);font:600 13.5px var(--tekst)}
 .opcije button.izabrano{background:#ffcf5a;border-color:#ffcf5a;color:#3a0d06}
+.tezina{margin:0 0 14px}
+.tezina .opcije{justify-content:center;gap:8px}
+.tezina .opcije button{padding:8px 16px;font-size:15px}
+.tezina .sitno{margin:7px auto 0;max-width:34em;min-height:2.9em}
 .stavke{list-style:none;margin:0 0 8px;padding:0;font:600 clamp(14px,2.1vh,17px) var(--tekst)}
 .stavke li{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border-bottom:1px dashed rgba(255,255,255,.14)}
 .stavke li span:last-child{font-variant-numeric:tabular-nums;color:#ffe9b0}
@@ -169,10 +173,16 @@ dl#uputstvo dd{margin:0;color:rgba(255,244,220,.9)}
   .izbor{margin:5px 0}
   .opcije button{padding:4px 10px}
 }
+@media (max-height:430px){
+  #tNaslov .za-tastere,#tNaslov .za-dodir{display:none}
+}
 @media (max-height:520px){
   .kartica{padding:12px 18px}
   .kartica h1{font-size:30px}
   .kartica .sitno{margin-top:6px}
+  #tNaslov .nad{display:none}
+  .tezina{margin:0 0 9px}
+  .tezina .sitno{min-height:0;margin-top:4px}
   .prelaz .mapa{width:min(100%,38vh)}
 }
 @keyframes mirno{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}

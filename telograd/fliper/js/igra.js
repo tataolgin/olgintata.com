@@ -14,9 +14,30 @@ const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 
 // ---------- памћење (само у овом прегледачу) ----------
 const KLJUC = 'telograd-fliper';
-const pam = { zvuk: true, kamera: 'auto', kvalitet: 'auto', rekord: 0 };
+const pam = { zvuk: true, kamera: 'auto', kvalitet: 'auto', tezina: 'lako', rekordi: {} };
 try { Object.assign(pam, JSON.parse(localStorage.getItem(KLJUC) || '{}')); } catch (e) { /* без памћења */ }
 function sacuvaj() { try { localStorage.setItem(KLJUC, JSON.stringify(pam)); } catch (e) { /* без памћења */ } }
+
+// ---------- тежине: заједничке за све столове ----------
+// brzina    колико брзо тече време на столу (1 = право време; распоред и ударци остају исти, све је само спорије или брже)
+// stit      колико секунди после испаљивања изгубљена лопта још бесплатно дође назад
+// povratak  колико пута по лопти се изгубљена лопта врати и кад штита више нема („друга прилика”)
+// spas      бочни излази: 'uvek' увек враћају лопту; 'lopta' упаљени су на почетку сваке лопте, по један са сваке
+//           стране, а кад се потроше, играч их поново пали на столу. Ово чита сто (правила), остало спроводи игра.
+// Бројеви су одређени мерењем (alat/proba/p15-tezine.mjs): играч који реагује као човек игра целе игре.
+const TEZINE = {
+  lako: { id: 'lako', ime: 'Лако', brzina: 0.87, stit: 30, povratak: 1, spas: 'uvek',
+    opis: 'Лопта је спорија, штит траје дуго, бочни излази увек враћају лопту, а изгубљена лопта добија другу прилику.' },
+  srednje: { id: 'srednje', ime: 'Средње', brzina: 1, stit: 20, povratak: 1, spas: 'lopta',
+    opis: 'Права брзина. Свака лопта има штит на почетку, спас са обе стране и једну другу прилику.' },
+  tesko: { id: 'tesko', ime: 'Тешко', brzina: 1.08, stit: 12, povratak: 0, spas: 'lopta',
+    opis: 'Лопта је бржа, штит је кратак и нема друге прилике.' },
+};
+if (!TEZINE[pam.tezina]) pam.tezina = 'lako';
+if (!pam.rekordi || typeof pam.rekordi !== 'object') pam.rekordi = {};
+// резултат из прве пробе (пре тежина) био је на садашњем „Средње”
+if (pam.rekord > 0) { pam.rekordi.srednje = Math.max(pam.rekordi.srednje || 0, pam.rekord); }
+delete pam.rekord;
 
 const greske = [];
 function zabelezi(e) { if (greske.length < 30) greske.push(String((e && e.stack) || e)); if (LOKALNO) console.error(e); }
@@ -25,6 +46,7 @@ const I = {
   stanje: 'ucitavanje', faza: '', pauza: false,
   stoId: 'pumpa', STO: null, IZGLED: null, pravila: null, svet: null, prikaz: null, zvuk: new Zvuk(),
   poeni: 0, lopta: 1, LOPTI: 3, dodatne: 0, uIgri: 0, red: [],
+  tez: TEZINE[pam.tezina], povratak: 0,
   stitDo: 0, stitDat: false,
   tilt: { n: 0, upoz: 0, pao: false },
   st: { svetla: {}, puls: 0 },
@@ -39,6 +61,7 @@ const I = {
 const zaPravila = {
   get svet() { return I.svet; },
   get zvuk() { return I.zvuk; },
+  get tezina() { return I.tez; },
   vreme: () => (I.svet ? I.svet.vreme : 0),
   poeni(n) { I.poeni += Math.round(n); },
   poruka,
@@ -115,6 +138,7 @@ function loptaNaKlip() {
 }
 function novaLopta() {
   I.faza = 'lansiranje'; I.tilt = { n: 0, upoz: 0, pao: false }; I.stitDo = 0; I.stitDat = false; I.red.length = 0;
+  I.povratak = I.tez.povratak;
   I.pravila.novaLopta();
   loptaNaKlip();
   lopteHud();
@@ -124,6 +148,8 @@ function novaIgra() {
   I.poeni = 0; I.lopta = 1; I.dodatne = 0; I.uIgri = 0; I.red.length = 0;
   I.svet.lopte.length = 0;
   for (const r of I.svet.rupe) r.lopte.length = 0;
+  I.tez = TEZINE[pam.tezina]; I.povratak = I.tez.povratak;     // тежина важи за целу игру
+  tezinaHud();
   I.pravila.novaIgra();
   I.stanje = 'igra'; I.pauza = false;
   $('igra').className = 'stanje-igra' + (I.dodirUredjaj ? ' na-dodir' : '');
@@ -156,10 +182,14 @@ function posleBonusa() {
 }
 function krajIgre() {
   I.stanje = 'kraj'; I.faza = '';
-  const rekord = I.poeni > (pam.rekord || 0);
-  if (rekord) { pam.rekord = I.poeni; sacuvaj(); }
+  const stari = pam.rekordi[I.tez.id] || 0, rekord = I.poeni > stari;
+  if (rekord) { pam.rekordi[I.tez.id] = I.poeni; sacuvaj(); }
   $('krajPoeni').textContent = fmt(I.poeni);
-  $('krajOpis').textContent = rekord ? 'Нови најбољи резултат!' : 'Најбољи резултат: ' + fmt(pam.rekord || 0);
+  let opis = rekord ? `Нови најбољи резултат на „${I.tez.ime}”!` : `Најбољи резултат на „${I.tez.ime}”: ${fmt(stari)}`;
+  // ко двапут прође Капију, спреман је за тежи сто
+  const teza = I.tez.id === 'lako' ? TEZINE.srednje : I.tez.id === 'srednje' ? TEZINE.tesko : null;
+  if (teza && I.pravila.s.krug >= 3) opis += ` Иде ти одлично: пробај и „${teza.ime}”.`;
+  $('krajOpis').textContent = opis;
   $('igra').className = 'stanje-kraj';
   I.zvuk.krajIgre();
   lopteHud();
@@ -170,7 +200,7 @@ function naNaslov() {
   I.svet.lopte.length = 0; for (const r of I.svet.rupe) r.lopte.length = 0;
   I.svet.pritisni('L', false); I.svet.pritisni('D', false);
   $('igra').className = 'stanje-naslov';
-  $('rekord').textContent = pam.rekord ? 'Најбољи резултат: ' + fmt(pam.rekord) : '';
+  tezinaHud();
   tabla('tNaslov');
 }
 
@@ -261,7 +291,7 @@ function obradi(dog) {
       case 'prekidac':
         if (d.id === 'klip_izlaz' && I.faza === 'lansiranje') {
           I.faza = 'tece';
-          if (!I.stitDat) { I.stitDat = true; I.stitDo = I.svet.vreme + 14; }
+          if (!I.stitDat) { I.stitDat = true; I.stitDo = I.svet.vreme + I.tez.stit; }
           if (!I.savetDat && !I.dodirUredjaj) { I.savetDat = true; savet('Палице: стрелице ← и →   ·   гуркање стола: ↑', 7); }
         }
         break;
@@ -278,7 +308,17 @@ function loptaOtisla() {
     poruka('Штит: лопта се враћа', { vrsta: 'mala' });
     return;
   }
-  if (I.uIgri + I.red.length === 0) krajLopte();
+  if (I.uIgri + I.red.length > 0) return;
+  // друга прилика (на лакшим тежинама): последња лопта се врати и кад је штит истекао
+  if (I.povratak > 0 && !I.tilt.pao) {
+    I.povratak--;
+    I.red.push({ kad: I.svet.vreme + 0.7, dodata: false, ispali: 0 });
+    I.stitDo = Math.max(I.stitDo, I.svet.vreme + 5);        // да се не изгуби одмах по повратку
+    I.zvuk.zvono();
+    poruka('Друга прилика: лопта се враћа', { vrsta: 'mala' });
+    return;
+  }
+  krajLopte();
 }
 
 // ---------- команде ----------
@@ -340,6 +380,18 @@ function postaviKvalitet(v) {
   if (k !== I.kvalitet) { I.kvalitet = k; I.prikaz.postaviKvalitet(k); }
   osveziPodesavanja();
 }
+function postaviTezinu(v) {
+  if (!TEZINE[v] || v === pam.tezina) return;
+  pam.tezina = v; sacuvaj();
+  if (I.stanje !== 'igra') I.tez = TEZINE[v];
+  osveziPodesavanja(); tezinaHud();
+}
+function tezinaHud() {
+  const t = TEZINE[pam.tezina], r = pam.rekordi[t.id] || 0;
+  $('tezinaOpis').textContent = t.opis;
+  $('rekord').textContent = r ? `Најбољи резултат на „${t.ime}”: ${fmt(r)}` : '';
+  $('pauzaTezina').textContent = 'Тежина: ' + I.tez.ime;
+}
 function osveziPodesavanja() {
   for (const g of document.querySelectorAll('.opcije')) {
     const v = g.dataset.ime === 'zvuk' ? (pam.zvuk ? 'da' : 'ne') : g.dataset.ime === 'kamera' ? kamera() : pam[g.dataset.ime];
@@ -369,6 +421,7 @@ const TASTERI = {
 };
 function tasterDole(e) {
   I.zvuk.probudi();
+  if (otvorena === 'tNaslov' && /^Digit[123]$/.test(e.code)) { postaviTezinu(['lako', 'srednje', 'tesko'][+e.code.slice(5) - 1]); return; }
   const t = TASTERI[e.code];
   if (!t) return;
   if (otvorena && otvorena !== 'tBonus') {
@@ -443,9 +496,9 @@ function jedanOkvir(dt) {
   const tece = (I.stanje === 'igra' && !I.pauza) || I.stanje === 'naslov' || I.stanje === 'kraj';
   if (tece) {
     if (I.klip.drzi) { I.klip.v = Math.min(1, I.klip.v + dt / 0.95); sv.nategni(I.klip.v); }
-    akum += dt;
+    akum += dt * (I.stanje === 'igra' ? I.tez.brzina : 1);      // тежина: време на столу тече спорије или брже
     let n = Math.floor(akum / DT); akum -= n * DT;
-    if (n > 110) n = 110;
+    if (n > 130) n = 130;
     for (let i = 0; i < n; i++) sv.korak();
     obradi(sv.uzmiDogadjaje());
     if (I.stanje === 'igra') korakIgre(dt);
@@ -460,7 +513,10 @@ function jedanOkvir(dt) {
   st.puls = I.puls;
 
   // светла
-  if (I.stanje === 'igra') { I.pravila.svetla(st.svetla, stitAktivan()); I.pravila.zaPrikaz(st); }
+  if (I.stanje === 'igra') {
+    I.pravila.svetla(st.svetla, stitAktivan()); I.pravila.zaPrikaz(st);
+    if (!stitAktivan() && I.povratak > 0 && !I.tilt.pao) st.svetla.stit = 0.6;
+  }
   else {
     const t = performance.now() / 1000;
     let i = 0;
@@ -580,7 +636,7 @@ async function pokreni() {
     veze();
     naNaslov();
     radi = true; prosli = performance.now(); trazi();
-    if (LOKALNO) window.__proba = { I, pam, greske, okvir: jedanOkvir, novaIgra, naNaslov, zaPravila, palica, klip, gurni, pauza, zavrsiPrelaz, kamera, promeniKameru, tabla, pocniPrelaz, krajLopte, krajIgre, stanjePetlje: () => ({ ceka, radi }), petlja(da) { radi = da; if (da) { prosli = performance.now(); trazi(); } } };
+    if (LOKALNO) window.__proba = { I, pam, greske, TEZINE, postaviTezinu, okvir: jedanOkvir, novaIgra, naNaslov, zaPravila, palica, klip, gurni, pauza, zavrsiPrelaz, kamera, promeniKameru, tabla, pocniPrelaz, krajLopte, krajIgre, stanjePetlje: () => ({ ceka, radi }), petlja(da) { radi = da; if (da) { prosli = performance.now(); trazi(); } } };
   } catch (e) {
     zabelezi(e);
     $('greskaTekst').textContent = 'Сто није могао да се склопи. Освежи страну, а ако се понови, пробај у другом прегледачу.';
@@ -601,6 +657,7 @@ function veze() {
   for (const el of document.querySelectorAll('button, a')) el.addEventListener('pointerdown', () => I.zvuk.probudi());
   $('dIgraj').addEventListener('click', novaIgra);
   $('dPonovo').addEventListener('click', novaIgra);
+  $('dNaslov').addEventListener('click', naNaslov);
   $('dKako').addEventListener('click', () => podTabla('tKako'));
   $('dKako2').addEventListener('click', () => podTabla('tKako'));
   $('dPodesi').addEventListener('click', () => { brzinaHud(); podTabla('tPodesi'); });
@@ -617,6 +674,7 @@ function veze() {
     if (g.dataset.ime === 'zvuk') promeniZvuk(b.dataset.v === 'da');
     else if (g.dataset.ime === 'kamera') { if (kamera() !== b.dataset.v) promeniKameru(b.dataset.v); }
     else if (g.dataset.ime === 'kvalitet') postaviKvalitet(b.dataset.v);
+    else if (g.dataset.ime === 'tezina') postaviTezinu(b.dataset.v);
   });
   window.addEventListener('resize', velicina);
   window.addEventListener('orientationchange', () => setTimeout(velicina, 250));

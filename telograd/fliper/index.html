@@ -55,6 +55,10 @@
       <p class="nad">Телоград флипер · пробни сто</p>
       <h1>Велика пумпа</h1>
       <p class="pod">срце и плућа Телограда</p>
+      <div class="tezina">
+        <div class="opcije" data-ime="tezina" role="group" aria-label="Тежина"><button type="button" data-v="lako">Лако</button><button type="button" data-v="srednje">Средње</button><button type="button" data-v="tesko">Тешко</button></div>
+        <p class="sitno" id="tezinaOpis"></p>
+      </div>
       <button type="button" class="glavno" id="dIgraj">Играј</button>
       <p class="rekord" id="rekord"></p>
       <div class="red">
@@ -94,6 +98,7 @@
 
   <div class="tabla skrivena" id="tPauza">
     <div class="kartica uska">
+      <p class="nad" id="pauzaTezina"></p>
       <h2>Пауза</h2>
       <button type="button" class="glavno" id="dNastavi">Настави</button>
       <div class="red">
@@ -118,7 +123,10 @@
       <h1 id="krajPoeni">0</h1>
       <p class="pod" id="krajOpis"></p>
       <button type="button" class="glavno" id="dPonovo">Још једном</button>
-      <a class="sporedno veza" href="../igre/">Друге игрице</a>
+      <div class="red">
+        <button type="button" class="sporedno" id="dNaslov">Промени тежину</button>
+        <a class="sporedno veza" href="../igre/">Друге игрице</a>
+      </div>
     </div>
   </div>
 
