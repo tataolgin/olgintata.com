@@ -93,6 +93,10 @@
       else if (d === 'raste') { Zvuk.t('raste'); ef.ucinio = 1; }
       else if (d === 'sara') { Zvuk.t('sara'); ef.ucinio = 1; }
       else if (d === 'duga') { Zvuk.t('duga'); ef.ucinio = 1; }
+      else if (d === 'lozi') { Zvuk.t('vatra'); ef.ucinio = 1; prasak(s.x, s.y - 10, 6, ['#ff9a2e', '#ffd84a', '#a06a3c']); } // 51: грана у ватру
+      else if (d === 'dogorela') { Zvuk.t('posadi'); ef.ucinio = 1; prasak(s.x, s.y - 6, 7, ['#8fdc6e', '#fff', '#4fae3c']); } // 51: грана се вратила на дрво
+      else if (d === 'prelaz') { ef.ucinio = 1; cestica('krug', s.dx, s.dy - 18, 0, 0, 8, '#ffffff', 18); } // 53, 54: сад се игра другим дететом
+      else if (d === 'okup') { Zvuk.t('sveboje'); ef.okupT = 40; prasak(s.dx, s.dy - 18, 12, ['#ffd84a', '#ff9a2e', '#fff']); } // 54: Златко је дошао до ватре
       else if (d === 'vatra') { Zvuk.t('vatra'); ef.ucinio = 1; prasak(s.x, s.y - 8, 7, ['#ff9a2e', '#ffd84a']); }
       else if (d === 'uvenuo') Zvuk.t('utonuo');
       else if (d === 'ne-moze') Zvuk.t('utonuo');
@@ -140,7 +144,7 @@
       else if (d === 'grom') Zvuk.t('grom');
       else if (d === 'nasla') { Zvuk.t('mace'); ef.ucinio = 1; for (var q = 0; q < s.mac.length; q++) if (s.mac[q].nad && s.mac[q].i === 0) prasak(s.mac[q].x, s.mac[q].y - 12, 7, ['#ff6b8a', '#ffd23e'], 'srce'); }
       else if (d === 'mjau' || d === 'macepada') Zvuk.t('mjau');
-      else if (d === 'fali') { Zvuk.t(N.farbe.length || N.pas ? 'nemoze' : 'mjau'); ef.fali = 1; }
+      else if (d === 'fali') { Zvuk.t(N.farbe.length || N.pas || N.dvoje ? 'nemoze' : 'mjau'); ef.fali = 1; }
       else if (d === 'faza1') Zvuk.t('cvrcak');
       else if (d === 'opeklo') { Zvuk.t('udar'); ef.opeklo = 1; prasak(s.x, s.y - 26, 8, ['#ff7a2e', '#ffd84a']); }
       else if (d === 'udar') { Zvuk.t('udar'); prasak(px, py - 22, 6, ['#fff', '#ffcb2e']); }
@@ -150,7 +154,7 @@
       else if (d === 'cilj') { Zvuk.t('cilj'); prasak(s.x, s.y - 26, 16, ['#e5364c', '#ff9a2e', '#ffd23e', '#62b64a', '#5b8cc9', '#9a6cff']); }
       else if (d === 'kraj-srca') Zvuk.t('srca');
     }
-    if (ef.vrata > 0) ef.vrata--; if (ef.vrataT > 0) ef.vrataT--; if (ef.varkaT > 0) ef.varkaT--;
+    if (ef.okupT > 0) ef.okupT--; if (ef.vrata > 0) ef.vrata--; if (ef.vrataT > 0) ef.vrataT--; if (ef.varkaT > 0) ef.varkaT--;
     if (ef.c8.preko > 0) ef.c8.preko--; if (ef.c8.lep > 0) ef.c8.lep--;
     for (i in ef.c7.jast) if (ef.c7.jast[i] > 0) ef.c7.jast[i]--; if (ef.c7.sinula > 0) ef.c7.sinula--; if (ef.c7.tvrd > 0) ef.c7.tvrd--; if (ef.c7.tvrdT > 0) ef.c7.tvrdT--;
     if (N.opis.ogledalo) { // скривена полица остане видљива кад се на њу стане, а варка се распе у иње кад дете пропадне кроз њу
@@ -180,6 +184,7 @@
     if (N.pokr.length && ef.vrataT > 0 && s.lik === 'travka' && s.gv > 0) return 'Капија је затворена док корпа иде. Позови Ружицу.';
     if (N.opis.ogledalo && ef.varkaT > 0) return 'Та полица није стварна. Погледај: нема је у огледалу.';
     if (N.duge.length && s.tlo && s.pov >= 0 && N.povrsi[s.pov].dg !== undefined && s.smer === s.ss && s.dz < S.DUGA_DRZI[N.tez] * 0.55) return 'Дуга бледи! Окрени се на трен ка киши.';
+    if (N.dvoje && s.fali > 0) return 'Овде морају обоје. Додирни сличицу другог детета и доведи га.';
     if (N.pas && s.fali > 0) return 'Пуфница још није стигла. Нека је Златко сачека овде.';
     if (N.pekmez.length && ef.c8.lep > 0) return 'Пекмез лепи! Сиђи са њега, па скочи.';
     if (N.kapci.length && ef.c7.tvrdT > 0) return 'Премало боја за тај лед. Држи скок и одбијај се.';
@@ -249,7 +254,7 @@
   function dugmeZvuk() { return '<button class="dugme malo" type="button" data-a="zvuk" aria-pressed="' + zapis.zvuk + '">Звук: ' + (zapis.zvuk ? 'укључен' : 'искључен') + '</button>'; }
   var deo = 1;
   function uDelu(n) { return (n.deo || 1) === deo; }
-  var DELOVI = [1, 2, 3, 4].map(function (d) { var br = []; NV.forEach(function (n, i) { if ((n.deo || 1) === d) br.push(i + 1); }); return { d: d, ime: ['Први успон', 'Други успон: по двоје деце', 'Трећи успон: нова правила', 'Четврти успон: још нових правила'][d - 1], raspon: br[0] + '–' + br[br.length - 1] }; });
+  var DELOVI = [1, 2, 3, 4, 5].map(function (d) { var br = []; NV.forEach(function (n, i) { if ((n.deo || 1) === d) br.push(i + 1); }); return { d: d, ime: ['Први успон', 'Други успон: по двоје деце', 'Трећи успон: нова правила', 'Четврти успон: још нових правила', 'Пети успон: без замене нема пролаза'][d - 1], raspon: br[0] + '–' + br[br.length - 1] }; });
   function dugmeDeo(a) { return (a === 'deo' ? '<span class="t-uspon">Нивои</span>' : '') + '<div class="t-tez t-delovi" role="group" aria-label="Нивои">' + DELOVI.map(function (x) { return '<button type="button" data-a="' + a + ':' + x.d + '" aria-pressed="' + (deo === x.d) + '">' + x.raspon + '</button>'; }).join('') + '</div>'; }
   function tablaPocetak() {
     N = null; s = null; radi = false;

@@ -49,6 +49,7 @@
     function papuce(g, N, s, y0, y1, t) {
       N.papuce.forEach(function (F) { if (F.y < y0 || F.y > y1) return; var dole = S.pritisnuta(N, s, F.tag), b = bojaPlo(N, F.tag), h = dole ? 2.6 : 6; if (dole) sjaj(g, (F.x0 + F.x1) / 2, F.y - 4, 26, '255,255,255', .7);
         g.fillStyle = '#6a6474'; g.strokeStyle = LIN; g.lineWidth = 1.2; zao(g, F.x0 - 1, F.y - 2.4, F.x1 - F.x0 + 2, 4, 1.6); g.fill(); g.stroke(); g.fillStyle = b; zao(g, F.x0 + 1.6, F.y - h - .6, F.x1 - F.x0 - 3.2, h, 2); g.fill(); g.stroke();
+        if (N.dvoje) return; // 53, 54: плочу држи дете, па нема шапе
         g.fillStyle = '#fff'; g.strokeStyle = LIN; var zx = (F.x0 + F.x1) / 2, zy = F.y + 13; g.lineWidth = 1.2; krug(g, zx, zy, 7.6); g.fill(); g.stroke(); g.fillStyle = b; sapa(g, zx, zy + .6, 5); });
     }
     function poklopci(g, N, s, y0, y1, t) {

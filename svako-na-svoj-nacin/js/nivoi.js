@@ -246,6 +246,12 @@
         else if (v === 'h') g.hlad(a[1], a[2], B - a[3]);
         else if (v === 'i') g.sveca(a[1], B - a[2], { tag: a[3] });
         else if (v === 'q') g.mace(a[1], B - a[2]);
+        else if (v === 'H') g.sena(a[1], B - a[2], a[3], { tag: a[4], bez: a[5], vr: a[6] }); // Пети успон
+        else if (v === 'T') g.obojena(a[1], a[2], B - a[3], a[4] === 'b' ? 'belka' : 'ruzica', { tag: a[5] });
+        else if (v === '1') g.drvo(a[1], B - a[2], a[3], { tag: a[4] });
+        else if (v === '2') g.loziste(a[1], B - a[2], a[3]);
+        else if (v === '3') g.odzak(a[1], B - a[2], a[3], { tag: a[4] });
+        else if (v === '4') g.drugi(a[1], B - a[2]);
         else if (v === 'P') g.prizma(a[1], B - a[2], a[3], { tag: a[4] });
         else if (v === 'R') g.roj(a[1], B - a[2], { tag: a[3] });
         else if (v === 'Z') g.zlampa(a[1], B - a[2], { tag: a[3] });
@@ -420,7 +426,13 @@
     ['L', 'S', 'T'].forEach(function (t) { var P = CE.PLAN[n.id][t], r = P.redovi.slice(); r.poc = P.poc; PLAN[n.id][t] = r; r.forEach(function (a) { if (a[0] === 'g') vrh = Math.max(vrh, a[2]); }); });
     n.visina = Math.ceil(vrh + 8); n.sirina = 15; n.deo = 4; lista.push(n);
   });
-  var RED = ['magla', 'put', 'zajedno', 'stabljike', 'sare', 'basta', 'ledenice', 'vatre', 'snegvatra', 'troje1', 'troje2', 'vrh', 'rz', 'lb', 'tr', 'tz', 'tk', 'tb', 'rl', 'rb', 'zl', 'kb', 'kz', 'kl'].concat(TR.NIVOI.map(function (n) { return n.id; }), CE.NIVOI.map(function (n) { return n.id; }));
+  var PE = typeof module !== 'undefined' && module.exports ? require('./peti.js') : root.Peti;
+  PE.NIVOI.forEach(function (n) {
+    PLAN[n.id] = {}; var vrh = 0;
+    ['L', 'S', 'T'].forEach(function (t) { var P = PE.PLAN[n.id][t], r = P.redovi.slice(); r.poc = P.poc; PLAN[n.id][t] = r; r.forEach(function (a) { if (a[0] === 'g') vrh = Math.max(vrh, a[2]); }); });
+    n.visina = Math.ceil(vrh + 8); n.sirina = 15; n.deo = 5; lista.push(n);
+  });
+  var RED = ['magla', 'put', 'zajedno', 'stabljike', 'sare', 'basta', 'ledenice', 'vatre', 'snegvatra', 'troje1', 'troje2', 'vrh', 'rz', 'lb', 'tr', 'tz', 'tk', 'tb', 'rl', 'rb', 'zl', 'kb', 'kz', 'kl'].concat(TR.NIVOI.map(function (n) { return n.id; }), CE.NIVOI.map(function (n) { return n.id; }), PE.NIVOI.map(function (n) { return n.id; }));
   lista.sort(function (a, b) { return RED.indexOf(a.id) - RED.indexOf(b.id); });
   lista.forEach(function (n) { n.gradi = gradi(n.id, n.visina); });
   var Nivoi = { lista: lista, PLAN: PLAN, PUT2: PUT2,
@@ -432,5 +444,6 @@
     kratko: { ruzica: 'чека', zlatko: 'кола', travka: 'расте', ljubica: 'облак', belka: 'дуга', zarko: 'ватра' } };
   Object.keys(TR.PRIJATELJI).forEach(function (k) { Nivoi.prijatelji[k] = TR.PRIJATELJI[k]; });
   Object.keys(CE.PRIJATELJI).forEach(function (k) { Nivoi.prijatelji[k] = CE.PRIJATELJI[k]; });
+  Object.keys(PE.PRIJATELJI).forEach(function (k) { Nivoi.prijatelji[k] = PE.PRIJATELJI[k]; });
   if (typeof module !== 'undefined' && module.exports) module.exports = Nivoi; else root.Nivoi = Nivoi;
 })(typeof window !== 'undefined' ? window : this);
