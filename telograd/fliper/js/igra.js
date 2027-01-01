@@ -32,7 +32,7 @@ const I = {
   klip: { drzi: false, v: 0 },
   dodiri: new Map(), slike: {},
   kvalitet: 'visok', autoKvalitet: true, mera: { zbir: 0, n: 0, spustanja: 0 },
-  tBonus: 0, bonus: null, prelaz: null, slika: 0, zastoj: 0,
+  tBonus: 0, bonus: null, prelaz: null, slika: 0, zastoj: 0, brzina: 0,
 };
 
 // ---------- оно што правила стола смеју да траже од игре ----------
@@ -345,6 +345,18 @@ function osveziPodesavanja() {
     const v = g.dataset.ime === 'zvuk' ? (pam.zvuk ? 'da' : 'ne') : g.dataset.ime === 'kamera' ? kamera() : pam[g.dataset.ime];
     for (const b of g.children) b.classList.toggle('izabrano', b.dataset.v === v);
   }
+  brzinaHud();
+}
+// шта игра сада црта и колико брзо: да играч може да јави број ако нешто сецка
+const IME_SLIKE = { visok: 'висока', srednji: 'средња', nizak: 'ниска' };
+function brzinaHud() {
+  let t = `Сада: ${IME_SLIKE[I.kvalitet] || I.kvalitet} слика`;
+  if (I.brzina > 0) {
+    const n = Math.max(1, Math.round(1 / I.brzina)), j = n % 10, d = n % 100;
+    t += `, око ${n} ${j === 1 && d !== 11 ? 'кадар' : j >= 2 && j <= 4 && (d < 12 || d > 14) ? 'кадра' : 'кадрова'} у секунди`;
+  }
+  const el = $('brzina'), nov = t + '. ';
+  if (el && el.textContent !== nov) el.textContent = nov;
 }
 function pocetniKvalitet() {
   const grub = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
@@ -419,6 +431,7 @@ function okvir(sad) {
   try {
     let dt = (sad - prosli) / 1000; prosli = sad;
     if (!(dt > 0)) dt = 1 / 60;
+    if (dt < 0.5) I.brzina = I.brzina ? I.brzina + (dt - I.brzina) * 0.05 : dt;   // прави размак између слика, за натпис у подешавањима
     if (dt > 0.05) dt = 0.05;
     jedanOkvir(dt);
   } catch (e) { zabelezi(e); } finally { trazi(); }
@@ -456,6 +469,7 @@ function jedanOkvir(dt) {
   }
   I.prikaz.crtaj(sv, st, dt);
   poeniHud(); zadatakHud();
+  if (otvorena === 'tPodesi' && I.slika % 30 === 0) brzinaHud();
   if (I.stanje === 'igra' && !I.pauza) meri(dt);
 }
 
@@ -589,8 +603,8 @@ function veze() {
   $('dPonovo').addEventListener('click', novaIgra);
   $('dKako').addEventListener('click', () => podTabla('tKako'));
   $('dKako2').addEventListener('click', () => podTabla('tKako'));
-  $('dPodesi').addEventListener('click', () => podTabla('tPodesi'));
-  $('dPodesi2').addEventListener('click', () => podTabla('tPodesi'));
+  $('dPodesi').addEventListener('click', () => { brzinaHud(); podTabla('tPodesi'); });
+  $('dPodesi2').addEventListener('click', () => { brzinaHud(); podTabla('tPodesi'); });
   for (const b of document.querySelectorAll('[data-zatvori]')) b.addEventListener('click', () => tabla(prethodna || 'tNaslov'));
   $('dNastavi').addEventListener('click', () => pauza(false));
   $('dPrekini').addEventListener('click', () => { I.pauza = false; krajIgre(); });
