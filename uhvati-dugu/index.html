@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ухвати дугу – игра за децу</title>
+<meta name="description" content="Бели зрак из лампе води огледалима до деце: стакло га обоји, а призма га подели на боје дуге. Двадесет четири нивоа логичке игре са Породицом Зракић, у прегледачу, на телефону и рачунару, без пријаве.">
+<link rel="canonical" href="https://olgintata.com/uhvati-dugu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="Ухвати дугу">
+<meta property="og:description" content="Окрећи огледала и доведи сваком Зракићу зрак његове боје.">
+<meta property="og:url" content="https://olgintata.com/uhvati-dugu/">
+<meta property="og:image" content="https://olgintata.com/assets/img/og-uhvati-dugu.jpg">
+<meta name="theme-color" content="#ffc79a">
+<link rel="icon" href="../ikonica-sunce.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/shantell-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/igra.css?v=3638e7ab">
+</head>
+<body>
+<div class="strana" id="strana">
+  <header class="vrh">
+    <div class="naslov"><a class="nazad" href="../telograd/igre/" aria-label="Све игрице" title="Све игрице"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></a><h1>Ухвати дугу</h1></div>
+    <nav class="nivoi" aria-label="Нивои">
+      <button type="button" id="preth" class="strelica" aria-label="Претходни ниво"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" id="otvori-izbor" aria-haspopup="dialog"></button>
+      <button type="button" id="sled" class="strelica" aria-label="Следећи ниво"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </nav>
+    <div class="dugmad">
+      <span class="potezi" id="potezi" aria-live="off"></span>
+      <button type="button" id="ispocetka">Испочетка</button>
+      <button type="button" id="zvuk" aria-pressed="true">Звук: да</button>
+    </div>
+  </header>
+  <p class="uputstvo" id="uputstvo"></p>
+  <div class="tabla" id="tabla"></div>
+  <div class="spisak" id="spisak" aria-live="polite"></div>
+  <p class="pomoc"><span class="p-mis"><b>Миш:</b> кликни на огледало. <b>Тастатура:</b> стрелице бирају огледало, размак га окреће.</span><span class="p-dodir">Додирни огледало да га окренеш.</span></p>
+</div>
+<div class="kraj" id="kraj" hidden role="dialog" aria-modal="true" aria-labelledby="kraj-naslov">
+  <div class="kraj-kutija">
+    <div class="kraj-deca" id="kraj-deca"></div>
+    <h2 id="kraj-naslov">Браво!</h2>
+    <p class="kraj-ko" id="kraj-ko"></p>
+    <div class="zvezde" id="kraj-zvezde" role="img"></div>
+    <p class="pouka" id="kraj-pouka"></p>
+    <p class="kraj-jos" id="kraj-jos" hidden></p>
+    <div class="kraj-dugmad">
+      <button type="button" id="jos">Још једном</button>
+      <button type="button" id="dalje" class="glavno">Следећи ниво</button>
+    </div>
+  </div>
+</div>
+<div class="kraj izbor" id="izbor" hidden role="dialog" aria-modal="true" aria-labelledby="izbor-naslov">
+  <div class="kraj-kutija izbor-kutija">
+    <h2 id="izbor-naslov">Нивои</h2>
+    <div class="izbor-lista" id="izbor-lista"></div>
+    <p class="izbor-zbir" id="izbor-zbir"></p>
+    <div class="kraj-dugmad"><button type="button" id="izbor-zatvori">Затвори</button></div>
+  </div>
+</div>
+<noscript>За игру је потребан укључен JavaScript.</noscript>
+<script src="js/nivoi.js?v=3638e7ab"></script>
+<script src="js/svet.js?v=3638e7ab"></script>
+<script src="js/crtezi.js?v=3638e7ab"></script>
+<script src="js/igra.js?v=3638e7ab"></script>
+</body>
+</html>
