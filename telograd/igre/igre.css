@@ -871,6 +871,7 @@ button.dugme:not(.dugme-glavno){background:var(--papir);color:var(--noc)}
 @media (orientation:portrait) and (max-height:480px){#kz-ploca .kz-jos{display:none}} /* на најмањем телефону завршна табла иначе не стаје */
 @media (max-width:400px){#kz-stanje h1{font-size:1.02rem}}
 .pl-kolona .pl-slika{background:#c9d6f7 url("../../assets/img/telograd/igra-kolona.webp") 50% 45%/cover;border-bottom:2px solid var(--noc)}
+.pl-tri{grid-template-rows:auto 1fr}.pl-tri .pl-slika{background:#1b1446 url("../../assets/img/telograd/igra-tri.webp") 50% 55%/cover;border-bottom:2px solid var(--noc)} /* игра из Телограда у својој фасцикли /tri-za-telograd/ */
 /* Положен телефон и таблет: по један крст са сваке стране поља, за леву или десну руку. */
 @media (min-aspect-ratio:1/1){
   .kz-teren{grid-template:"krst sto krst2" minmax(0,1fr)/auto minmax(0,1fr) auto}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три за Телоград – игра за децу</title>
+<meta name="description" content="Споји три исте сличице и пошаљи граду шта му треба, а Плавка и Мрачко то чамцем развозе по мапи Телограда. Тридесет шест вожњи у три света, у прегледачу, на телефону и рачунару, без пријаве.">
+<link rel="canonical" href="https://olgintata.com/tri-za-telograd/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sr_RS">
+<meta property="og:title" content="Три за Телоград">
+<meta property="og:description" content="Споји три исте сличице, а Плавка и Мрачко чамцем носе граду шта му треба.">
+<meta property="og:url" content="https://olgintata.com/tri-za-telograd/">
+<meta property="og:image" content="https://olgintata.com/assets/img/og-tri-za-telograd.jpg">
+<meta name="theme-color" content="#1b1446">
+<link rel="icon" href="../ikonica-sunce.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/shantell-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/igra.css?v=54b7565e">
+</head>
+<body>
+<div class="strana" id="strana">
+  <header class="vrh">
+    <h1>Три за Телоград</h1>
+    <p class="nivo" id="nivo-ime"></p>
+    <div class="dugmad">
+      <button type="button" id="na-mapu">Мапа</button>
+      <button type="button" id="savet">Савет</button>
+      <button type="button" id="zvuk" aria-pressed="true">Звук: да</button>
+      <button type="button" id="sta-igra" aria-label="Шта је шта"><span class="dugo">Шта је шта</span><span class="kratko">?</span></button>
+    </div>
+    <div class="izgled" id="izgled" role="group" aria-label="Изглед сличица" hidden><button type="button" data-v="predmeti">Предмети</button><button type="button" data-v="kugle">У кугли</button></div>
+  </header>
+  <div class="polje" id="polje"><canvas id="platno" tabindex="0" role="application" aria-label="Табла са сличицама. Стрелицама бираш поље, размаком узимаш сличицу, па стрелицом кажеш са којим суседом да се замени. Посебну сличицу први размак изабере и покаже докле стиже, а други је покрене."></canvas></div>
+  <p class="uzivo" id="uzivo" aria-live="polite"></p>
+</div>
+
+<div class="tabla mapa" id="mapa" hidden>
+  <div class="mapa-vrh">
+    <div class="naslov"><a class="nazad" href="../telograd/igre/" aria-label="Све игрице" title="Све игрице"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></a><h2>Три за Телоград</h2></div>
+    <p>Споји три исте сличице и пошаљи граду шта му треба. Изабери вожњу.</p>
+    <div class="mapa-dugmad"><button type="button" id="sta-mapa">Шта је шта</button><button type="button" id="zvuk2" aria-pressed="true">Звук: да</button></div>
+  </div>
+  <div class="svetovi" id="svetovi">
+    <button type="button" id="svet-pre" aria-label="Претходни свет">‹</button>
+    <div class="svet-ime" aria-live="polite"><b id="svet-ime"></b><span id="svet-opis"></span></div>
+    <button type="button" id="svet-sled" aria-label="Следећи свет">›</button>
+  </div>
+  <div class="mapa-klizi" id="mapa-klizi">
+    <div class="mapa-slika" id="mapa-slika">
+      <img src="slike/mapa.webp" alt="Мапа Телограда: град у пећини, са Капијом у облику ока на врху, Великом пумпом у средини и Доњим градом на дну" width="1600" height="2143" draggable="false">
+      <svg id="mapa-put" viewBox="0 0 1000 1339" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+  </div>
+</div>
+
+<div class="tabla" id="kartica" hidden role="dialog" aria-modal="true" aria-labelledby="kartica-naslov">
+  <div class="kutija">
+    <h2 id="kartica-naslov"></h2>
+    <div class="zvezde male" id="kartica-zvezde" role="img"></div>
+    <ol class="voznja" id="kartica-voznja"></ol>
+    <canvas class="recept" id="kartica-recept" width="230" height="72" aria-hidden="true" hidden></canvas>
+    <p class="pouka" id="kartica-uvod"></p>
+    <p class="sitno" id="kartica-potezi"></p>
+    <div class="tabla-dugmad">
+      <button type="button" id="kartica-nazad">Назад</button>
+      <button type="button" id="kartica-kreni" class="glavno">Крени</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabla" id="sta" hidden role="dialog" aria-modal="true" aria-labelledby="sta-naslov">
+  <div class="kutija sta-kutija">
+    <h2 id="sta-naslov">Шта је шта</h2>
+    <div class="sta-klizi" id="sta-klizi" tabindex="0">
+      <ul class="sta-lista" id="sta-lista"></ul>
+      <h3>Посебне сличице</h3>
+      <ul class="sta-lista" id="sta-moci"></ul>
+      <h3>На табли</h3>
+      <ul class="sta-lista" id="sta-tabla"></ul>
+      <p class="pouka">Додирни посебну сличицу једном да видиш докле стиже, па још једном да је покренеш. То је један потез. Превуци једну посебну на другу и биће још јаче!</p>
+    </div>
+    <div class="tabla-dugmad"><button type="button" id="sta-nazad" class="glavno">Разумем</button></div>
+  </div>
+</div>
+
+<div class="tabla" id="kraj" hidden role="dialog" aria-modal="true" aria-labelledby="kraj-naslov">
+  <div class="kutija">
+    <h2 id="kraj-naslov">Браво!</h2>
+    <div class="zvezde" id="kraj-zvezde" role="img"></div>
+    <p id="kraj-ko"></p>
+    <p class="pouka" id="kraj-pouka"></p>
+    <div class="tabla-dugmad">
+      <button type="button" id="kraj-mapa">Мапа</button>
+      <button type="button" id="kraj-jos">Још једном</button>
+      <button type="button" id="kraj-dalje" class="glavno">Следећа вожња</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabla" id="nema" hidden role="dialog" aria-modal="true" aria-labelledby="nema-naslov">
+  <div class="kutija">
+    <h2 id="nema-naslov">Понестало је потеза</h2>
+    <p id="nema-fali"></p>
+    <div class="fali" id="nema-slicice"></div>
+    <p class="sitno">Са додатним потезима вожња вреди једну звездицу.</p>
+    <div class="tabla-dugmad">
+      <button type="button" id="nema-mapa">Мапа</button>
+      <button type="button" id="nema-ispocetka">Испочетка</button>
+      <button type="button" id="nema-jos" class="glavno">Још 5 потеза</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabla" id="izlaz" hidden role="dialog" aria-modal="true" aria-labelledby="izlaz-naslov">
+  <div class="kutija uska">
+    <h2 id="izlaz-naslov">Прекидаш вожњу?</h2>
+    <p>Ова вожња ће почети испочетка кад се вратиш.</p>
+    <div class="tabla-dugmad">
+      <button type="button" id="izlaz-da">На мапу</button>
+      <button type="button" id="izlaz-ne" class="glavno">Настави вожњу</button>
+    </div>
+  </div>
+</div>
+<script src="js/svet.js?v=54b7565e"></script>
+<script src="js/nivoi.js?v=54b7565e"></script>
+<script src="js/kamen.js?v=54b7565e"></script>
+<script src="js/moci.js?v=54b7565e"></script>
+<script src="js/polje.js?v=54b7565e"></script>
+<script src="js/crtez.js?v=54b7565e"></script>
+<script src="js/igra.js?v=54b7565e"></script>
+</body>
+</html>
