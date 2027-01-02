@@ -644,6 +644,9 @@ function korakIgre(dt) {
     if (l.stanje === 'sto' && l.mirT > 7 && !sv.loptaNaKlipu() && !sv.palice.some((p) => p.pritisnuta)) {
       l.vx += (Math.random() - 0.5) * 300; l.vy += 200 + Math.random() * 200; l.mirT = 0; I.zastoj++;
     }
+    // исто и за лопту која би стала на шини или у цеви: после 3 s креће даље
+    l.mirSina = l.stanje === 'sina' && Math.abs(l.vs) < 15 ? (l.mirSina || 0) + dt : 0;
+    if (l.mirSina > 3) { l.vs = 500; l.mirSina = 0; I.zastoj++; }
   }
   // награда на крају лопте
   if (I.faza === 'bonus') {

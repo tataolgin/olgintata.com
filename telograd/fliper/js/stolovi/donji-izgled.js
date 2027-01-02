@@ -23,7 +23,7 @@ export const STANOVNICI = [
   { x: 128, y: 819, boja: 0x8fe060 }, { x: 194, y: 827, boja: 0xa493ff }, { x: 276, y: 827, boja: 0xff7a50 },
   { x: 344, y: 814, boja: 0xb4ec70 }, { x: 413, y: 796, boja: 0xff8fd8 },
 ];
-export const PERLI = 6;             // колико тачака има ниска у натпису изнад стола
+export const PERLI = 7;             // колико тачака има ниска у натпису изнад стола
 
 const BOJE = {
   crevo: 0xff8fb4, zlatna: 0xffc933, bela: 0xdff2ff, zuta: 0xffe04a, roze: 0xff5fa2, tirkiz: 0x5ef0ff,

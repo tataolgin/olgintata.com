@@ -17,10 +17,10 @@
 import { STANOVNICI, PERLI } from './donji-izgled.js';
 
 const NISKI = STANOVNICI.length;                          // пет ниски, по једна за сваког Становника
-const NISKA = { lako: 5, srednje: 6, tesko: 7 };          // колико перли иде у једну ниску
+const NISKA = { lako: 6, srednje: 8, tesko: 8 };          // колико перли иде у једну ниску
 const PERLE = { lanac: 1, ceoLanac: 2, crevo: 2, uljez: 1, klupa: 1, odbojnik: 0.25, gutac: 0.5, rupa: 1 };
 const LANCI = ['l1', 'l2', 'l3'], ULJEZI = ['u1', 'u2', 'u3', 'u4'];
-const KLUPA_STIT = { lako: 5, srednje: 3, tesko: 0 };     // штит док лопта силази са Клупе (s)
+const KLUPA_STIT = { lako: 3, srednje: 1.5, tesko: 0 };     // штит док лопта силази са Клупе (s)
 
 export function napraviPravila(igra) {
   const s = {};
@@ -31,7 +31,7 @@ export function napraviPravila(igra) {
       krug: op.krug || 1, perle: 0, niski: 0, kapija: false,
       lanci: { l1: false, l2: false, l3: false }, truba: false, viseLopti: false, dzekpota: 0,
       dodatnaSpremna: false, dodatnaData: false, mnozilac: 1,
-      izbaci: [], izlaziT: 0, klupaStrana: 0, digni: 0, gutaca: 0, redova: 0,
+      izbaci: [], izlaziT: 0, klupaStrana: 0, digni: 0, gutaca: 0, redova: 0, spasRed: 0,
     });
     podigniUljeze(true);
     novaLopta();
@@ -69,7 +69,9 @@ export function napraviPravila(igra) {
       s.niski++; s.niskiLopte++;
       const v = P(5000 + 1000 * (s.niski - 1));
       bljesni('n' + (s.niski - 1), 2); bljesni('niska', 1.8);
-      s.spasL = s.spasD = true;
+      // ниска пали бочни спас: на „Лако” оба, иначе свака друга по један, наизменично леви и десни
+      if (igra.tezina.spas === 'uvek') s.spasL = s.spasD = true;
+      else if (s.niski % 2 === 0) { if ((s.spasRed++) % 2) s.spasD = true; else s.spasL = true; }
       igra.zvuk.isporuka(s.niski * 2);
       if (s.niski >= NISKI) {
         s.kapija = true; s.perle = 0;
@@ -77,7 +79,8 @@ export function napraviPravila(igra) {
         igra.poruka('Пет ниски перли! КАПИЈА је отворена: горе десно', { vrsta: 'velika', traje: 3.6 });
       } else {
         igra.poruka(`Ниска перли ${s.niski} од ${NISKI}  +${fmt(v)}`, { vrsta: 'velika', traje: 2.2 });
-        if (s.niski === 3 && !s.dodatnaData && !s.dodatnaSpremna) { s.dodatnaSpremna = true; igra.poruka('Додатна лопта чека код уљеза', { vrsta: 'mala', kasni: 2 }); }
+        if (s.niski === 3 && !s.dodatnaData && !s.dodatnaSpremna && (igra.tezina.spas === 'uvek' || s.krug % 2)) {      // ван „Лако”: у сваком другом кругу
+           s.dodatnaSpremna = true; igra.poruka('Додатна лопта чека код уљеза', { vrsta: 'mala', kasni: 2 }); }
       }
     }
   }
@@ -117,8 +120,8 @@ export function napraviPravila(igra) {
       const v = P(Math.min(15000, 5000 + 1000 * (s.dzekpota - 1)));
       igra.zvuk.dzekpot();
       igra.poruka('Гутач је прогутао уљеза! ЏЕКПОТ +' + fmt(v), { vrsta: 'velika' });
-      perle(PERLE.uljez);
-      if (oboreno() >= ULJEZI.length) s.digni = t() + 2;      // сви су прогутани: стижу нови
+      perle(PERLE.uljez / 2);
+      if (oboreno() >= ULJEZI.length) s.digni = t() + 5;      // сви су прогутани: стижу нови
       return;
     }
     P(1500); perle(PERLE.uljez);
@@ -142,7 +145,7 @@ export function napraviPravila(igra) {
     igra.zvuk.viseLopti();
     igra.blic('levo', 1.4);
     igra.poruka('Трубач труби: стижу ГУТАЧИ! Три лопте', { vrsta: 'velika', traje: 2.8 });
-    igra.stit(12);
+    igra.stit(Math.max(5, 14 - 3 * s.gutaca));      // прва игра са три лопте има најдужи штит
     podigniUljeze();
     igra.dodajLopte(2, 1.4);      // лопте из стазе клипа: обиђу лук и стигну на леву малу палицу
   }
@@ -349,6 +352,6 @@ export const UPUTSTVO = [
   ['Црево', 'Цев право изнад десне палице. Носи лопту преко целог стола, горе до малих палица.'],
   ['Перле', 'Радници на зиду ланце из хране расклапају у шарене перле. Перле дају мете Ланци, вожња Цревом, оборени уљези и Клупа. Пуна ниска обасја једног Становника на клупи.'],
   ['Капија', 'Пет ниски отвара Капију, рупу горе десно. Погоди је малом палицом и лопта иде даље, до Скела.'],
-  ['Уљези и Труба', 'Малим палицама обори сва четири уљеза, па погоди Трубу, рупу горе лево. Трубач затруби и стижу Гутачи: три лопте, а сваки оборен уљез је џекпот.'],
+  ['Уљези и Труба', 'Малим палицама обори сва четири уљеза, па погоди Трубу, рупу горе лево. Трубач затруби и стижу Гутачи: три лопте, а сваки оборен уљез је џекпот. За следеће Гутаче треба оборити више редова уљеза.'],
   ['Клупа', 'Лопта која падне између малих палица седне на клупу међу Становнике. Кратак предах, па назад у игру.'],
 ];

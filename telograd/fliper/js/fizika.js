@@ -463,7 +463,11 @@ export class Svet {
     const zn = l.vs > 0 ? 1 : l.vs < 0 ? -1 : 0;
     a -= zn * sn.trenje * this.gn + sn.otporV * l.vs;
     if (sn.kocnica && l.s > sn.kocnica.od && l.s < sn.kocnica.do && l.vs > sn.kocnica.v) a -= (l.vs - sn.kocnica.v) * 12;
-    if (sn.pogon && l.vs < sn.pogon.v) a += (sn.pogon.v - l.vs) * (sn.pogon.k ?? 10);
+    if (sn.pogon && l.vs < sn.pogon.v) {
+      a += (sn.pogon.v - l.vs) * (sn.pogon.k ?? 10);
+      // на стрмом делу тежа може тачно да изједначи струју, па би спора лопта заувек стала у цеви
+      if (l.vs < 80 && a < 700) a = 700;
+    }
     l.vs += a * dt;
     l.s += l.vs * dt;
     const gas = Math.exp(-Math.abs(l.vs) * dt / 25);
