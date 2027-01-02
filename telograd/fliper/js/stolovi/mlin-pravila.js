@@ -3,10 +3,12 @@
 // Прича (по атласу Телограда): Млин је желудац. Меша и меље храну у кашу, а онда је мало по мало пушта
 // у црева. У Млину живи Грелин, гласник глади: пред оброк га има скоро двапут више, а после јела нестане.
 // На столу се редом мељу три оброка: доручак, ручак и вечера. За сваки:
-//   1. залогај мора у Млин (цев „Грло” или право у рупу);
-//   2. Млин меље: мехурићи киселине, Воденички точак, слова М-Л-И-Н и сам Млин пуне стуб каше
+//   1. залогај мора у Млин (цев „Грло” или кроз врата пања): вртлог га обрне једном и прогута;
+//   2. Млин меље: мехурићи киселине, Воденички точак, слова М-Л-И-Н и сам вртлог пуне кашу. Док меље,
+//      вртлог се окреће двапут брже и лопту носи неколико кругова пре него што је прогута, а сваки круг меље
 //      (на лакшим тежинама киселина меље и сама, само спорије);
 //   3. кад је каша готова, погодак у Млин је пушта у црева и оброк је самлевен.
+// Лопту коју прогута, Млин олуком (жичаном шином) враћа до десне палице.
 // После три оброка отварају се ВРАТАНЦА: следећи погодак у Млин води лопту у Доњи град.
 // Уз то: слова М-Л-И-Н дају „Пун Млин” (две лопте, сваки погодак у Млин је џекпот), а Грелиново
 // звонце даје глад (сви поени двоструко, док оброк не буде самлевен или време не истекне).
@@ -17,7 +19,8 @@ const SLOVA = ['M', 'L', 'I', 'N'];
 const CILJ = 12;                                       // колико треба самлети за један оброк
 const SAMO = { lako: 0.5, srednje: 0.25, tesko: 0.1 };  // колико киселина сама самеље у секунди
 const GLAD = { lako: 16, srednje: 13, tesko: 10 };      // колико секунди траје глад
-const PALICA = { lako: 75, srednje: 115, tesko: 160 };  // колико брзо (mm/s) лопта сме да се котрља по слузи на горњој палици
+// вртлог по стању игре: [угаона брзина (rad/s, минус је смер казаљке), колико вуче ка рупи (mm/s)]
+const VRTLOG = { zalogaj: [-7, 45], melje: [-14, 18], kasa: [-5, 60], vrata: [-9, 55], vise: [-12, 30] };
 
 export function napraviPravila(igra) {
   const s = {};
@@ -32,14 +35,13 @@ export function napraviPravila(igra) {
     });
     novaLopta();
     if (op.dolazak) s.vestinaAktivna = false;
-    for (const u of igra.svet.usporivaci) if (u.id.startsWith('pal_')) u.v = PALICA[igra.tezina.id] ?? 125;
   }
 
   function novaLopta() {
     Object.assign(s, {
       spasL: true, spasD: true, x2: 0, vestinaAktivna: true,
       bljesak: {}, blic: 0, zvono: 0,
-      mehuriciLopte: 0, krugovaLopte: 0, obrokaLopte: 0, glad: 0,
+      mehuriciLopte: 0, krugovaLopte: 0, obrokaLopte: 0, vrtloga: 0, glad: 0,
     });
   }
 
@@ -60,7 +62,6 @@ export function napraviPravila(igra) {
       s.faza = 'kasa';
       igra.zvuk.nagrada();
       igra.poruka('Каша је готова! Погоди Млин', { vrsta: 'velika', traje: 2.4 });
-      for (let i = 0; i < KASA; i++) bljesni('kasa' + i, 1.2);
     }
   }
 
@@ -92,7 +93,7 @@ export function napraviPravila(igra) {
 
   // лопта је упала у Млин
   function mlin() {
-    s.blic = 1; igra.blic('srce', 1.4);
+    s.blic = 1; igra.blic('srce', 0.55);
     igra.zvuk.rupa();
     let cekaj = 0.8, kasni = 0;
     if (s.vestinaAktivna) {
@@ -116,7 +117,7 @@ export function napraviPravila(igra) {
     }
     if (s.vrata) { /* сва три оброка су самлевена: у Пуном Млину рупа даје само џекпот */ }
     else if (s.faza === 'zalogaj') { zalogaj(kasni); cekaj = Math.max(cekaj, 1.3 + kasni); }
-    else if (s.faza === 'melje') { const v = P(1000); melji(4); if (s.faza === 'melje' && !kasni) igra.poruka('Млин меље  +' + fmt(v), { vrsta: 'mala' }); }
+    else if (s.faza === 'melje') { const v = P(1000); melji(1); if (s.faza === 'melje' && !kasni) igra.poruka('Млин меље  +' + fmt(v), { vrsta: 'mala' }); }
     else if (s.faza === 'kasa') { samleven(kasni); cekaj = Math.max(cekaj, 1.6 + kasni); }
     s.izbaci.push(t() + cekaj);
   }
@@ -142,7 +143,7 @@ export function napraviPravila(igra) {
     igra.zvuk.viseLopti();
     igra.poruka('М-Л-И-Н! ПУН МЛИН: две лопте', { vrsta: 'velika', traje: 2.6 });
     igra.stit(10);
-    igra.dodajLopte(1, 1.0);      // друга лопта из стазе клипа: сама крене и стигне на горњу леву палицу
+    igra.dodajLopte(1, 1.0);      // друга лопта из стазе клипа: сама крене и стигне на леву палицу
   }
 
   function krajViseLopti() {
@@ -189,6 +190,12 @@ export function napraviPravila(igra) {
       case 'meta': meta(d.id); s.vestinaAktivna = false; break;
       case 'vrteska': P(100); melji(0.34, true); break;
       case 'rupa': mlin(); break;
+      case 'vrtlogKrug':
+        // круг у вртлогу: док Млин меље, сваки круг меље
+        s.vrtloga++;
+        if (s.faza === 'melje' && !s.viseLopti) { P(250); melji(1.5); bljesni('mlin', 0.35); }
+        else P(100);
+        break;
       case 'sinaUlaz':
         if (d.sina === 'grlo') {
           igra.blic('levo', 1);
@@ -207,17 +214,24 @@ export function napraviPravila(igra) {
     // Млин избацује лопту (или лопте) кад заврши посао
     while (s.izbaci.length && sad >= s.izbaci[0]) {
       s.izbaci.shift();
-      if (igra.svet.izbaci('mlin')) { igra.zvuk.izbaci(); igra.blic('srce', 0.8); }
+      if (igra.svet.izRupeNaSinu('mlin', 'oluk', 350)) { igra.zvuk.izbaci(); igra.blic('desno', 0.8); }
     }
     if (s.izlaziT && sad >= s.izlaziT) {
       s.izlaziT = 0;
       if (s.vrata && !s.viseLopti && igra.svet.izRupeNaSinu('mlin', 'izlaz', 420)) igra.zvuk.izbaci();
-      else if (igra.svet.izbaci('mlin')) igra.zvuk.izbaci();
+      else if (igra.svet.izRupeNaSinu('mlin', 'oluk', 350)) igra.zvuk.izbaci();
     }
     // киселина меље и сама (спорије што је игра тежа)
     if (s.faza === 'melje') melji((SAMO[igra.tezina.id] ?? 0.25) * dt, true);
     s.blic *= Math.exp(-dt * 5);
     s.zvono *= Math.exp(-dt * 1.6);
+    // вртлог: брзина и вучење по стању игре (мења се меко, да се окретање не трза)
+    const w = igra.svet.vrtlozi[0];
+    if (w) {
+      const [om, uv] = VRTLOG[s.viseLopti ? 'vise' : s.vrata ? 'vrata' : s.faza] || VRTLOG.zalogaj;
+      const k = Math.min(1, dt * 4);
+      w.omega += (om - w.omega) * k; w.uvlaci += (uv - w.uvlaci) * k;
+    }
   }
 
   // лопта је напустила сто кроз Вратанца: поени после тога вреде више
@@ -240,6 +254,7 @@ export function napraviPravila(igra) {
       ['Самлевени оброци', s.obrokaLopte, 3000],
       ['Мехурићи киселине', s.mehuriciLopte, 50],
       ['Кругови уз ивицу', s.krugovaLopte, 500],
+      ['Кругови у вртлогу', s.vrtloga, 200],
     ].filter((r) => r[1] > 0).map(([ime, n, v]) => ({ ime, n, poeni: n * v * s.krug }));
     const zbir = stavke.reduce((a, r) => a + r.poeni, 0);
     return { stavke, mnozilac: s.mnozilac, ukupno: zbir * s.mnozilac };
@@ -257,9 +272,8 @@ export function napraviPravila(igra) {
     const meko = (hz) => 0.55 + 0.45 * Math.sin(sad * hz * 2 * Math.PI);
     const blj = (id) => (s.bljesak[id] > sad ? tr(9) : null);
     OBROCI.forEach((o, i) => { out['o_' + o.id] = blj('o_' + o.id) ?? (i < s.obrok ? 1 : i === s.obrok && !s.vrata ? meko(1.4) * 0.7 : 0.05); });
-    const pun = s.faza === 'kasa' ? KASA : s.faza === 'melje' ? s.mleveno / CILJ * KASA : 0;
-    for (let i = 0; i < KASA; i++) out['kasa' + i] = blj('kasa' + i) ?? (s.faza === 'kasa' ? meko(2.4) : pun >= i + 1 ? 1 : pun > i ? 0.45 : 0.05);
-    out.mlin = s.viseLopti ? tr(6) : s.vrata ? tr(3.5) : s.faza === 'kasa' ? tr(4) : s.faza === 'zalogaj' ? meko(1.6) : 0.25;
+    out.mlin_l = blj('mlin') ?? (s.viseLopti ? tr(6) : s.vrata ? tr(3.5) : s.faza === 'kasa' ? tr(4) : s.faza === 'zalogaj' ? meko(1.6) : meko(1) * 0.6);
+    out.mlin_d = blj('mlin') ?? (s.viseLopti ? tr(6, 0.5) : s.vrata ? tr(3.5, 0.5) : s.faza === 'kasa' ? tr(4, 0.5) : s.faza === 'zalogaj' ? meko(1.6) : meko(1) * 0.6);
     out.vrata = s.vrata && !s.viseLopti ? tr(3.5) : 0.04;
     for (const k of SLOVA) out['me_' + k] = blj('me_' + k) ?? (s.viseLopti ? meko(2) : s.slova[k] ? 1 : 0.06);
     out.grlo = s.viseLopti ? 0.15 : s.vrata ? tr(3.5, 0.5) : s.faza === 'zalogaj' ? meko(1.6) : s.faza === 'kasa' ? meko(2.2) : 0.15;
@@ -274,11 +288,15 @@ export function napraviPravila(igra) {
     return out;
   }
 
-  // шта приказ треба да зна (сјај лопте, Вратанца, цеви, камење, звонце)
+  // шта приказ треба да зна (сјај лопте, Вратанца, цеви, вртлог, лампице каше, звонце)
   function zaPrikaz(st) {
     st.kiseonik = gladan() ? true : null;
     st.portal = { izlaz: s.vrata && !s.viseLopti ? 1 : 0, dolazak: 0 };
-    st.cevi = { grlo: !s.viseLopti && (s.faza === 'zalogaj' || s.faza === 'kasa' || s.vrata) ? 0.5 : 0, izlaz: s.vrata ? 1 : 0 };
+    st.cevi = { grlo: !s.viseLopti && (s.faza === 'zalogaj' || s.faza === 'kasa' || s.vrata) ? 0.5 : 0, izlaz: s.vrata ? 1 : 0, oluk_usta: 0.25 + 0.75 * s.blic };
+    const w = igra.svet.vrtlozi[0];
+    st.vrtlog = w ? { ugao: w.ugao, omega: w.omega } : null;
+    st.kasa = s.vrata || s.viseLopti ? 0 : s.faza === 'kasa' ? 1 : s.faza === 'melje' ? s.mleveno / CILJ : 0;
+    st.trci = s.viseLopti ? 2.2 : s.vrata ? 1.2 : 0;
     st.blicSrca = s.blic;
     st.melje = s.faza === 'melje' ? 0.35 + 0.65 * s.mleveno / CILJ : s.faza === 'kasa' ? 1 : 0;
     st.zvono = s.zvono;
@@ -291,8 +309,8 @@ export function napraviPravila(igra) {
     let tekst;
     if (s.viseLopti) tekst = 'Пун Млин: сваки погодак у Млин је џекпот';
     else if (s.vrata) tekst = 'Вратанца су отворена: погоди Млин, лопта иде у Доњи град';
-    else if (s.faza === 'zalogaj') tekst = `${o.ime}: пошаљи залогај у Млин (цев Грло или право у рупу)`;
-    else if (s.faza === 'melje') tekst = `Млин меље ${mali(o.ime)}: гађај мехуриће, точак и слова М-Л-И-Н`;
+    else if (s.faza === 'zalogaj') tekst = `${o.ime}: пошаљи залогај у Млин (цев Грло или врата пања)`;
+    else if (s.faza === 'melje') tekst = `Млин меље ${mali(o.ime)}: гађај вртлог, мехуриће, точак и слова М-Л-И-Н`;
     else tekst = 'Каша је готова: погоди Млин';
     const pun = s.faza === 'kasa' ? KASA : s.faza === 'melje' ? Math.floor(s.mleveno / CILJ * KASA) : 0;
     return {
@@ -314,11 +332,11 @@ export function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\
 
 // упутство за таблу „Како се игра”
 export const UPUTSTVO = [
-  ['Залогај', 'Пошаљи лопту у Млин: кроз цев Грло, лево од средине, или право у рупу. Тако оброк стиже у Млин.'],
-  ['Мељи', 'Док Млин меље, стуб каше пуне мехурићи киселине, Воденички точак, слова М-Л-И-Н и сам Млин. На лакшим тежинама киселина меље и сама.'],
-  ['Каша', 'Кад је стуб пун, погоди Млин. Каша одлази у црева и оброк је готов. Редом иду доручак, ручак и вечера.'],
+  ['Залогај', 'Пошаљи лопту у Млин: кроз цев Грло, лево, или кроз врата пања. Вртлог је обрне и прогута. Тако оброк стиже у Млин.'],
+  ['Мељи', 'Док Млин меље, вртлог се окреће двапут брже: лопта у њему направи неколико кругова и сваки круг меље. Мељу и мехурићи киселине, Воденички точак и слова М-Л-И-Н. На лакшим тежинама киселина меље и сама.'],
+  ['Каша', 'Кад се упале све лампице на пању, каша је готова: погоди Млин. Каша одлази у црева и оброк је готов. Редом иду доручак, ручак и вечера.'],
+  ['Олук', 'Лопту коју прогута, Млин враћа жичаном шином право на десну палицу.'],
   ['Вратанца', 'После три оброка Вратанца су отворена: следећи погодак у Млин води лопту даље, у Доњи град.'],
-  ['Горње палице', 'Раде на исте тастере као доње. Лопту им доносе бочне стазе: што оде уз једну ивицу, обиђе врх и сиђе на палицу са друге стране.'],
-  ['Пун Млин', 'Погоди сва четири слова М-Л-И-Н: стиже друга лопта, а сваки погодак у Млин је џекпот.'],
+  ['Пун Млин', 'Погоди сва четири слова М-Л-И-Н: стиже друга лопта, а сваки пут кад вртлог прогута лопту стиже џекпот.'],
   ['Грелиново звонце', 'Грелин је гласник глади. Кад зазвони, сви поени вреде двоструко, док оброк не буде самлевен.'],
 ];

@@ -445,6 +445,7 @@ function pauza(da) {
 // Камера: док играч сам не изабере, положен екран прати лопту изблиза, а усправан показује цео сто.
 function kamera() {
   if (pam.kamera === 'ceo' || pam.kamera === 'prati') return pam.kamera;
+  if (I.STO && I.STO.kamera && I.STO.kamera.zone) return 'prati';      // дугачак сто се игра по деловима
   return window.innerWidth > window.innerHeight * 1.05 ? 'prati' : 'ceo';
 }
 function promeniKameru(v) {

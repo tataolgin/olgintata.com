@@ -191,5 +191,12 @@ dl#uputstvo dd{margin:0;color:rgba(255,244,220,.9)}
   .tezina .sitno{min-height:0;margin-top:4px}
   .prelaz .mapa{width:min(100%,38vh)}
 }
+/* најмањи телефони усправно (320×568): ред са избором стола и дужи текст пролаза морају да стану без скрола */
+@media (max-width:350px) and (max-height:600px){
+  .kartica{padding:12px 14px}
+  .stolovi{margin:0 0 4px}
+  .stolovi .opcije button{padding:5px 12px;font-size:14px}
+  .prelaz .mapa{width:min(100%,34vh)}
+}
 @keyframes mirno{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.poruka.vidi{animation-name:mirno}.vest.vidi{animation-name:mirno}.napredak b.sad{animation:none}}

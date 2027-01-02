@@ -50,9 +50,10 @@ export function nacrtajPodlogu(sto, izgled, slike, sirinaPx) {
     const x0 = X(474), x1 = X(506);
     const gr = x.createLinearGradient(x0, 0, x1, 0);
     gr.addColorStop(0, 'rgba(34,18,12,0.86)'); gr.addColorStop(0.5, 'rgba(70,40,24,0.80)'); gr.addColorStop(1, 'rgba(34,18,12,0.86)');
-    x.fillStyle = gr; x.fillRect(x0, Y(800), x1 - x0, Y(-40) - Y(800));
+    const yl = g && g.LUK_C ? g.LUK_C[1] : 800;
+    x.fillStyle = gr; x.fillRect(x0, Y(yl), x1 - x0, Y(-40) - Y(yl));
     x.strokeStyle = 'rgba(255,220,150,0.55)'; x.lineWidth = X(2.2); x.lineCap = 'round'; x.lineJoin = 'round';
-    for (let y = 170; y < 780; y += 64) {
+    for (let y = 170; y < yl - 20; y += 64) {
       x.beginPath(); x.moveTo(X(481), Y(y)); x.lineTo(X(490), Y(y + 11)); x.lineTo(X(499), Y(y)); x.stroke();
     }
   }

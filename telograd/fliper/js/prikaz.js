@@ -394,6 +394,7 @@ export class Prikaz {
     this.cevi = {};
     for (const c of this.izgled.cevi || []) {
       const kriva = napraviKrivu(c.tacke, 3, c.isecak || null);
+      if (c.vrsta === 'zica') { this._dodaj([G.zicanaSina(kriva, c)], this.mat.hrom, true); continue; }   // жичана шина уместо стаклене цеви
       const od = c.otvorDo || 0;
       const geo = G.cevDuzKrive(kriva, {
         r: 16.6, seg: 18, korak: 2,
@@ -518,21 +519,22 @@ export class Prikaz {
   _svetla() {
     const sc = this.scena, K = this.K;
     const glavno = this.glavno = new T.DirectionalLight(0xfff1df, 1.45);
-    glavno.position.copy(P(120, 80, 1300));
-    glavno.target.position.copy(P(257, 540, 0));
+    const kd = this.sto.duzina / 1067;             // дужи сто: светла и сенке се развуку по њему
+    glavno.position.copy(P(120, 80 + 540 * (kd - 1), 1300));
+    glavno.target.position.copy(P(257, 540 * kd, 0));
     sc.add(glavno, glavno.target);
     if (K.senke) {
       glavno.castShadow = true;
       glavno.shadow.mapSize.set(K.senke, K.senke);
       const c = glavno.shadow.camera;
-      c.left = -360; c.right = 360; c.top = 660; c.bottom = -660; c.near = 300; c.far = 2400;
+      c.left = -360; c.right = 360; c.top = 660 * kd; c.bottom = -660 * kd; c.near = 300; c.far = 2400;
       glavno.shadow.bias = -0.0004; glavno.shadow.normalBias = 0.9; glavno.shadow.radius = 2.5;
     }
     // „сијалице” испод пластике: светле топло и појачају се на откуцај
     const E = 1e4;      // јачина која на 100 mm даје осветљење 1
     const mesta = K.svetla >= 3 ? [[70, 300, 150], [410, 300, 150], [240, 600, 190], [240, 920, 170]]
       : K.svetla === 2 ? [[240, 330, 190], [240, 860, 190]] : [[240, 560, 300]];
-    this.sijalice = mesta.map((p) => { const l = new T.PointLight(0xffd2a0, 0, 0, 2); l.position.copy(P(p[0], p[1], p[2])); l.userData.E = (K.svetla === 1 ? 5 : K.svetla === 2 ? 2.2 : 1.5) * E; sc.add(l); return l; });
+    this.sijalice = mesta.map((p) => { const l = new T.PointLight(0xffd2a0, 0, 0, 2); l.position.copy(P(p[0], p[1] * kd, p[2])); l.userData.E = (K.svetla === 1 ? 5 : K.svetla === 2 ? 2.2 : 1.5) * E; sc.add(l); return l; });
     // блицеви
     // (сто може да их премести и обоји: izgled.blicevi, прва два остају и на средњој слици)
     const svi = this.izgled.blicevi || { baloni: [240, 860, 70, 0xff7ab0], srce: [240, 720, 90, 0xff4030], levo: [96, 690, 90, 0x5ac8ff], desno: [384, 690, 90, 0xff5a40] };
@@ -696,13 +698,30 @@ export class Prikaz {
     if (this.nacinKamere === 'prati' && svet && this.pratiF) {
       // највиша лопта одређује колико се камера подигне; гледа се и мало унапред кад лопта јури уз сто
       const F = this.pratiF;
-      let by = 0;
-      for (const l of svet.lopte) { if (l.stanje === 'van' || l.stanje === 'rupa') continue; const y = l.y + Math.max(0, l.vy || 0) * 0.16; if (y > by) by = y; }
-      const cilj = klamp((by + 60 - F.yb0) / F.raspon, F.h0, F.hVrh);
-      const pr = this.prati, w = cilj > pr.h ? 7.5 : 3.4, ddt = Math.min(dt, 0.05);
+      let by = 0, ymin = 1e9;
+      for (const l of svet.lopte) { if (l.stanje === 'van' || l.stanje === 'rupa') continue; const y = l.y + Math.max(0, l.vy || 0) * 0.16; if (y > by) by = y; if (l.y < ymin) ymin = l.y; }
+      // Дугачак сто (sto.kamera.zone): доња ивица слике клизи уз сто за најнижом лоптом, па се горњи део
+      // стола игра изблиза, са својим палицама при дну слике. Кад су лопте далеко једна од друге, камера се подигне.
+      const zone = this.sto.kamera && this.sto.kamera.zone;
+      let dnoCilj = F.yb0;
+      if (zone && ymin < 1e8) {
+        const dno = (i) => zone[i][1] ?? F.yb0;               // null: доња ивица као на обичном столу
+        dnoCilj = dno(zone.length - 1);
+        for (let i = 0; i < zone.length; i++) {
+          if (ymin <= zone[i][0]) { dnoCilj = i ? dno(i - 1) + (dno(i) - dno(i - 1)) * (ymin - zone[i - 1][0]) / (zone[i][0] - zone[i - 1][0]) : dno(0); break; }
+        }
+      }
+      const pr = this.prati, ddt = Math.min(dt, 0.05);
+      if (pr.dno == null) pr.dno = F.yb0;
+      const wd = 5.5;
+      pr.vd = (pr.vd || 0) + (wd * wd * (dnoCilj - pr.dno) - 2 * wd * (pr.vd || 0)) * ddt;
+      pr.dno += pr.vd * ddt;
+      if (!zone) { pr.dno = F.yb0; pr.vd = 0; }
+      const cilj = klamp((by + 60 - pr.dno) / F.raspon, F.h0, F.hVrh);
+      const w = cilj > pr.h ? 7.5 : 3.4;
       pr.v = (pr.v || 0) + (w * w * (cilj - pr.h) - 2 * w * (pr.v || 0)) * ddt;
       pr.h = klamp(pr.h + pr.v * ddt, F.h0, F.hVrh * 1.02);
-      const ey = F.yb0 - pr.h * F.c0;
+      const ey = pr.dno - pr.h * F.c0;
       cam.position.copy(P(257, ey, pr.h)); cam.fov = F.fov;
       cam.lookAt(P(257, ey + pr.h / Math.tan(F.nag), 0));
     } else if (this.nacinKamere === 'slobodna' && this.slobodna) {

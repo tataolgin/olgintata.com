@@ -165,6 +165,37 @@ export function zicanaVodjica(tacke, z1 = 8.5, z2 = 20, r = 1.7) {
   return T.mergeGeometries(delovi.map(bezIndeksa));
 }
 
+// жичана шина дуж криве из физике: две доње и две бочне жице, полуобручи испод и ножице до табле
+export function zicanaSina(kriva, op = {}) {
+  const r = op.r ?? 1.5, korak = op.korak ?? 14, obruc = op.obruc ?? 58, nozica = op.nozica ?? 116;
+  const delovi = [];
+  const tacka = (s) => {
+    const i = Math.max(0, Math.min(kriva.n - 1, Math.round(s / kriva.ds)));
+    const c = [kriva.P[3 * i], kriva.P[3 * i + 1], kriva.P[3 * i + 2]], t = [kriva.T[3 * i], kriva.T[3 * i + 1], kriva.T[3 * i + 2]];
+    let sx = t[1], sy = -t[0]; const sl = Math.hypot(sx, sy) || 1; sx /= sl; sy /= sl;
+    return { c, sx, sy };
+  };
+  // положај жице: бочно b и увис u од средишта лопте (лопта полупречника 13,5 лежи на доњим жицама)
+  const ZICE = [[-8.5, -11.5], [8.5, -11.5], [-15.5, 1.5], [15.5, 1.5]];
+  const na = (q, [b, u]) => [q.c[0] + q.sx * b, q.c[1] + q.sy * b, Math.max(r, q.c[2] + u)];
+  let pre = null;
+  for (let s = 0; s <= kriva.duzina + 0.01; s += korak) {
+    const q = tacka(Math.min(s, kriva.duzina));
+    if (pre) for (const z of ZICE) delovi.push(sipka(na(pre, z), na(q, z), r, 6));
+    pre = q;
+  }
+  for (let s = op.od ?? 8; s <= kriva.duzina - 4; s += obruc) {
+    const q = tacka(s);
+    const red = [[-15.5, 1.5], [-13.5, -6], [-8.5, -11.5], [0, -13.4], [8.5, -11.5], [13.5, -6], [15.5, 1.5]].map((z) => na(q, z));
+    for (let i = 0; i < red.length - 1; i++) delovi.push(sipka(red[i], red[i + 1], r * 0.9, 6));
+  }
+  if (nozica > 0) for (let s = op.nozicaOd ?? 30; s <= kriva.duzina - 40; s += nozica) {
+    const q = tacka(s), dno = na(q, [0, -13.4]);
+    if (dno[2] > 14) delovi.push(sipka([dno[0], dno[1], 0], dno, r * 1.1, 6));
+  }
+  return T.mergeGeometries(delovi.map(bezIndeksa));
+}
+
 export function bezIndeksa(g) { return g.index ? g.toNonIndexed() : g; }
 
 // спајање више облика у један (мање позива за цртање)

@@ -58,17 +58,19 @@ export function levaStrana(op = {}) {
 
 // Доњи део стола, цео: зидови обе стране, бокови, горњи лук, преграда стазе клипа, праћке, палице,
 // прекидачи у стазама, одводи, враћачи и клип.
+// op.duzina: дужина стола (подразумевано 1067). Дужи сто има исти доњи део, а лук и стаза клипа су даље.
 export function donjiDeo(op = {}) {
   const leva = levaStrana(op);
   const zidovi = [];
+  const dy = (op.duzina ?? DUZINA) - DUZINA, lukC = [LUK_C[0], LUK_C[1] + dy];
   for (const z of leva.z) { zidovi.push(z); zidovi.push(ogledaloZida(z, XC)); }
-  zidovi.push(duz([8, -40], [8, 800], 'drvo', 'bok'));
-  zidovi.push(duz([506, -40], [506, 800], 'drvo', 'bok'));
-  zidovi.push(luk(LUK_C, LUK_R, 0, 180, 'metal', 'luk', { id: 'luk' }));
-  zidovi.push(duz([471, -40], [471, 832], 'drvo', 'pregrada', { deb: 3 }));
-  zidovi.push(krug([471, 832], 3.2, 'metal', 'nevid'));
+  zidovi.push(duz([8, -40], [8, lukC[1]], 'drvo', 'bok'));
+  zidovi.push(duz([506, -40], [506, lukC[1]], 'drvo', 'bok'));
+  zidovi.push(luk(lukC, LUK_R, 0, 180, 'metal', 'luk', { id: 'luk' }));
+  zidovi.push(duz([471, -40], [471, 832 + dy], 'drvo', 'pregrada', { deb: 3 }));
+  zidovi.push(krug([471, 832 + dy], 3.2, 'metal', 'nevid'));
   return {
-    leva, zidovi,
+    leva, zidovi, lukC,
     pracke: [
       { id: 'pracka_l', a: leva.pracka.a, b: leva.pracka.b, udar: 1550 },
       { id: 'pracka_d', a: og(leva.pracka.b), b: og(leva.pracka.a), udar: 1550 },
@@ -81,9 +83,9 @@ export function donjiDeo(op = {}) {
       { id: 'unutra_l', x: 65.5, y: 262, r: 10 }, { id: 'unutra_d', x: 414.5, y: 262, r: 10 },
       { id: 'spolja_l', x: 25, y: 250, r: 10 }, { id: 'spolja_d', x: 455, y: 250, r: 10 },
       { id: 'vracac_l', x: 25, y: 158, w: 34, h: 26 }, { id: 'vracac_d', x: 455, y: 158, w: 34, h: 26 },
-      { id: 'klip_izlaz', x: 484, y: 810, w: 30, h: 14 },
+      { id: 'klip_izlaz', x: 484, y: 810 + dy, w: 30, h: 14 },
     ],
-    kapije: [{ id: 'kap_klip', a: [471, 834], b: [496, 872] }],       // клапна на излазу из стазе клипа
+    kapije: [{ id: 'kap_klip', a: [471, 834 + dy], b: [496, 872 + dy] }],       // клапна на излазу из стазе клипа
     odvodi: [
       { id: 'sredina', x0: 135, y0: -80, x1: 345, y1: 42 },
       { id: 'levo', x0: -20, y0: -80, x1: 135, y1: 104 },

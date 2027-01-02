@@ -160,7 +160,14 @@ export class Svet {
     this.prekidaci = (def.prekidaci || []).map((p) => ({ id: p.id, x: p.x, y: p.y, r: p.r ?? 10, w: p.w, h: p.h }));
     this.rupe = (def.rupe || []).map((r) => ({
       id: r.id, x: r.x, y: r.y, r: r.r ?? 15, smer: r.smer ?? null, ugao: r.ugao ?? 180,
-      izlaz: r.izlaz, lopte: [], aktivna: r.aktivna !== false,
+      izlaz: r.izlaz, lopte: [], aktivna: r.aktivna !== false, vmax: r.vmax ?? null,
+    }));
+    // вртлози: округла, равна плоча у табли која се окреће и носи лопту у круг, као вир
+    // (omega у rad/s, + је супротно од казаљке). Лопта прима брзину вира: кружи са плочом и полако клизи ка
+    // средини брзином uvlaci (mm/s; негативно: ка ободу). kt и kr: колико брзо прима кружну и попречну брзину.
+    // Пребрза лопта само скрене и прође. Правила мењају omega и uvlaci у току игре; ugao је за приказ.
+    this.vrtlozi = (def.vrtlozi || []).map((v) => ({
+      id: v.id, x: v.x, y: v.y, r: v.r, omega: v.omega ?? 0, kt: v.kt ?? 5, kr: v.kr ?? 6, uvlaci: v.uvlaci ?? 40, ugao: 0, aktivan: v.aktivan !== false,
     }));
     this.vrteske = (def.vrteske || []).map((v) => {
       const dx = v.b[0] - v.a[0], dy = v.b[1] - v.a[1], len = Math.hypot(dx, dy);
@@ -711,12 +718,14 @@ export class Svet {
       if (!r.aktivna) continue;
       const dx = l.x - r.x, dy = l.y - r.y;
       if (dx * dx + dy * dy < r.r * r.r && l.z < R + 4) {
+        if (this.vreme - (l.tIzRupe ?? -9) < 0.3) continue;            // тек избачена лопта не упада назад
         if (r.smer != null && !(this.vreme - (l.tSaSine ?? -9) < 0.4)) {
           // у рупу се улази само из задатог смера (на пример одоздо, из правца палица)
           const a = rad(r.smer), v = Math.hypot(l.vx, l.vy) || 1;
           const cosu = (l.vx * Math.cos(a) + l.vy * Math.sin(a)) / v;
           if (cosu < Math.cos(rad(r.ugao))) continue;
         }
+        if (r.vmax != null && l.vx * l.vx + l.vy * l.vy > r.vmax * r.vmax) continue;   // пребрза лопта прелети рупу
         l.stanje = 'rupa'; l.rupa = r; l.tRupa = this.vreme;
         l.ulazV = Math.hypot(l.vx, l.vy);
         l.vx = l.vy = l.vz = 0; l.wx = l.wy = l.wz = 0; l.x = r.x; l.y = r.y;
@@ -724,6 +733,26 @@ export class Svet {
         this.dogadjaji.push({ t: 'rupa', id: r.id, lopta: l.id, v: l.ulazV });
         return;
       }
+    }
+    // вртлози
+    for (const w of this.vrtlozi) {
+      const dx = l.x - w.x, dy = l.y - w.y, d2 = dx * dx + dy * dy;
+      if (!w.aktivan || d2 > w.r * w.r || l.z > R + 2) { if (l.uVrtlogu === w.id) { l.uVrtlogu = null; } continue; }
+      if (l.uVrtlogu !== w.id) { l.uVrtlogu = w.id; l.vrtUgao = 0; l.vrtA = Math.atan2(dy, dx); }
+      if (this.vreme - (l.tIzRupe ?? -9) < 0.45) continue;            // тек избачена лопта излази право
+      const d = Math.sqrt(d2) || 1e-6, rx = dx / d, ry = dy / d, tx = -ry, ty = rx;
+      const vr = l.vx * rx + l.vy * ry, vt = l.vx * tx + l.vy * ty;
+      // плоча је равна (нагиб стола на њој не вуче лопту), а њено удубљење држи лопту у кругу
+      // до брзине мало веће од брзине обода; бржа лопта излети
+      const drzi = Math.min(vt * vt / Math.max(d, 6), 1.6 * w.omega * w.omega * w.r + 1500);
+      const at = w.kt * (w.omega * d - vt), ar = w.kr * (-w.uvlaci - vr) - drzi;
+      l.vx += (at * tx + ar * rx) * DT; l.vy += (at * ty + ar * ry + (5 / 7) * this.gt) * DT;
+      l.wx = -l.vy / R; l.wy = l.vx / R;
+      // пун круг око средине јавља се правилима
+      const a = Math.atan2(dy, dx); let da = a - l.vrtA;
+      if (da > Math.PI) da -= 2 * Math.PI; else if (da < -Math.PI) da += 2 * Math.PI;
+      l.vrtA = a; l.vrtUgao += da;
+      if (Math.abs(l.vrtUgao) >= 2 * Math.PI) { l.vrtUgao -= Math.sign(l.vrtUgao) * 2 * Math.PI; this.dogadjaji.push({ t: 'vrtlogKrug', id: w.id, lopta: l.id, x: l.x, y: l.y }); }
     }
     // успоривачи
     for (const u of this.usporivaci) {
@@ -757,7 +786,7 @@ export class Svet {
     const l = r.lopte.shift();
     const iz = r.izlaz || { x: r.x, y: r.y - 30, ugao: -90, v: 900 };
     const a = rad(ugaoStep ?? iz.ugao), v = brzina ?? iz.v;
-    l.stanje = 'sto'; l.rupa = null; l.x = iz.x; l.y = iz.y; l.px = l.x; l.py = l.y; l.z = R; l.vz = 0;
+    l.stanje = 'sto'; l.rupa = null; l.x = iz.x; l.y = iz.y; l.px = l.x; l.py = l.y; l.z = R; l.vz = 0; l.tIzRupe = this.vreme;
     l.vx = Math.cos(a) * v; l.vy = Math.sin(a) * v; l.wx = -l.vy / R; l.wy = l.vx / R; l.wz = 0;
     l.tIzRupe = this.vreme;
     this.dogadjaji.push({ t: 'izbacena', id: r.id, lopta: l.id, x: l.x, y: l.y });
@@ -876,6 +905,7 @@ export class Svet {
         if (polu !== v.polu) { v.polu = polu; this.dogadjaji.push({ t: 'vrteska', id: v.id, brzina: Math.abs(v.brzina) }); }
       }
     }
+    for (const w of this.vrtlozi) w.ugao += w.omega * dt;
     for (let i = 0; i < this.lopte.length; i++) {
       const l = this.lopte[i];
       if (l.stanje === 'sina') { this._korakSina(l, dt); this._okreni(l, dt); continue; }
