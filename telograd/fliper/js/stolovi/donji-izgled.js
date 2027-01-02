@@ -30,8 +30,15 @@ const BOJE = {
   ljubicasta: 0xb06cff, narandzasta: 0xff8a1e, crvena: 0xff5a3a, cilibar: 0xffb020, kamen: 0xfff1cf,
 };
 
+// ниска на средини стола: перле висе о концу од Ланаца ка Цреву и пале се једна по једна
+const BOJE_PERLI = [0xffd23a, 0xff5a8c, 0x5ec8ff, 0xa6e84a, 0xff8a3a, 0xc07cff, 0x4af0d0];
+export const NISKA_STO = BOJE_PERLI.map((boja, i) => {
+  const t = i / (BOJE_PERLI.length - 1) * 2 - 1;      // од -1 до 1
+  return { x: 236 + t * 106, y: 338 + 78 * t * t, boja };
+});
+
 const a1 = ispred(48);
-const UX = ST.uljezi.map((m) => (m.a[0] + m.b[0]) / 2);
+const US = ST.uljezi.map((m) => [(m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2]);
 
 function umeci() {
   const u = [];
@@ -41,10 +48,12 @@ function umeci() {
   // Црево
   u.push({ id: 'crevo', x: a1[0], y: a1[1], r: 14, oblik: 'strelica', ugao: g.USTA.ugao, boja: BOJE.crevo });
   u.push({ id: 'x2', x: a1[0] + 27, y: a1[1] - 4, r: 8, boja: BOJE.bela, natpis: '×2' });
+  // ниска перли
+  NISKA_STO.forEach((q, i) => u.push({ id: 'b' + i, x: q.x, y: q.y, r: i % 2 ? 12 : 14, boja: q.boja }));
   // Ланци: по један уметак пред сваком метом
   LN.M.forEach((m, i) => u.push({ id: 'l' + (i + 1), x: m[0] + LN.n[0] * 20, y: m[1] + LN.n[1] * 20, r: 8.5, boja: BOJE.cilibar }));
   // Стража: уљези, Труба, Капија
-  UX.forEach((x, i) => u.push({ id: 'u' + (i + 1), x, y: ST.YU - 21, r: 7.5, boja: BOJE.ljubicasta }));
+  US.forEach(([x, y], i) => u.push({ id: 'u' + (i + 1), x, y: y - 22, r: 7.5, boja: BOJE.ljubicasta }));
   u.push({ id: 'truba', x: TR.x + 25, y: TR.y - 34, r: 12, oblik: 'strelica', ugao: 125, boja: BOJE.zlatna });
   u.push({ id: 'kapija', x: KA.x - 25, y: KA.y - 34, r: 12, oblik: 'strelica', ugao: 55, boja: BOJE.kamen });
   u.push({ id: 'skele', x: KA.x + 22, y: KA.y - 62, r: 15, boja: BOJE.kamen, slika: 'skele' });
@@ -69,6 +78,30 @@ function kapi(x, X, Y, k, tacke) {
   }
 }
 
+// уљез: љубичаста бодљикава лопта са два намрштена ока, стоји на мети
+function uljez(T) {
+  const gr = new T.Group();
+  const m = new T.MeshPhysicalMaterial({ color: 0xa04cf0, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.3, emissive: 0x7a1cff, emissiveIntensity: 0.12 });
+  const telo = new T.Mesh(new T.SphereGeometry(9.5, 20, 14), m);
+  telo.castShadow = true;
+  gr.add(telo);
+  const bodlja = new T.ConeGeometry(2.3, 7, 8).translate(0, 11.5, 0), gore = new T.Vector3(0, 1, 0);
+  for (const [x, y, z] of [[0, 1, 0], [1, 0.5, 0], [-1, 0.5, 0], [0.55, 0.9, -0.7], [-0.55, 0.9, -0.7], [0.75, 0.75, 0.55], [-0.75, 0.75, 0.55], [1, -0.25, 0.25], [-1, -0.25, 0.25], [0, 0.35, -1]]) {
+    const b = new T.Mesh(bodlja, m);
+    b.quaternion.setFromUnitVectors(gore, new T.Vector3(x, y, z).normalize());
+    gr.add(b);
+  }
+  const belo = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 }), crno = new T.MeshStandardMaterial({ color: 0x160a22, roughness: 0.4 });
+  for (const s of [-1, 1]) {
+    const oko = new T.Mesh(new T.SphereGeometry(2.9, 12, 10), belo); oko.position.set(s * 3.5, 3.6, 7.6);
+    const zen = new T.Mesh(new T.SphereGeometry(1.5, 10, 8), crno); zen.position.set(s * 3.1, 3.8, 9.9);
+    const obrva = new T.Mesh(new T.BoxGeometry(6, 1.5, 1.5), crno); obrva.position.set(s * 3.7, 7, 8); obrva.rotation.z = s * 0.45;
+    gr.add(oko, zen, obrva);
+  }
+  gr.position.set(0, 31, 3);
+  return gr;
+}
+
 export const IZGLED = {
   id: 'donji',
   podloga: { velika: 'slike/donji-podloga.webp', mala: 'slike/donji-podloga-m.webp' },
@@ -90,6 +123,9 @@ export const IZGLED = {
   ],
   // слуз на вођицама малих палица и уз леви зид горе (тамо лопта успори)
   podlogaCrtez(x, { X, Y, k, sto }) {
+    // конац на коме висе перле
+    const konac = (d, boja) => { x.beginPath(); for (let i = 0; i <= 40; i++) { const t = (i / 40 * 2 - 1) * 1.16; x[i ? 'lineTo' : 'moveTo'](X(236 + t * 106), Y(338 + 78 * t * t)); } x.lineWidth = d * k; x.strokeStyle = boja; x.lineCap = 'round'; x.stroke(); };
+    konac(4.6, 'rgba(30,12,8,0.75)'); konac(2.2, '#fff0d2');
     for (const u of sto.usporivaci || []) {
       const t = [];
       if (u.a) {
@@ -108,7 +144,8 @@ export const IZGLED = {
   balon: { boja: 0x7fd8ff, sij: [0.5, 0.86, 1], po: { gutac: { boja: 0xffffff, providnost: 0.94, hrapavost: 0.42, sij: [1, 1, 1] }, p1: { boja: 0xffd23a, sij: [1, 0.86, 0.4] }, p2: { boja: 0xff6aa8, sij: [1, 0.5, 0.75] } } },
   mete: {
     sve: { boja: 0xffb020, sjaj: 0xff9a00 },
-    u1: { boja: 0xb06cff, sjaj: 0x9a4cff }, u2: { boja: 0xb06cff, sjaj: 0x9a4cff }, u3: { boja: 0xb06cff, sjaj: 0x9a4cff }, u4: { boja: 0xb06cff, sjaj: 0x9a4cff },
+    // уљези: бодљикаве лопте на метама; кад их лопта обори, потону заједно са метом
+    ...Object.fromEntries(['u1', 'u2', 'u3', 'u4'].map((id) => [id, { boja: 0x7a3fc8, sjaj: 0x9a4cff, dodatak: uljez, dubina: 52 }])),
   },
   blicevi: { baloni: [240, 660, 70, 0x8fe0ff], srce: [KL.x, KL.y + 10, 90, 0xffe070], levo: [TR.x + 30, TR.y, 90, 0xffd23a], desno: [KA.x - 30, KA.y, 90, 0xc9a2ff] },
   aura: { boja: 0xffc21a, lopta: [0.14, 0.09, 0.004] },
@@ -140,7 +177,7 @@ export const IZGLED = {
     }
   },
 
-  // Труба над рупом „Труба”, камени лук над Капијом, кровови на табли „Ланци” и иза реда уљеза.
+  // Труба над рупом „Труба”, камени лук над Капијом, кров на табли „Ланци”.
   ukrasi(c) {
     const { T, G, sto, mat } = c;
     const P = G.P;
@@ -179,11 +216,10 @@ export const IZGLED = {
     const fenjer = new T.Mesh(new T.SphereGeometry(5, 16, 12), fenjerM);
     fenjer.position.copy(P(KA.x, KA.y + 20, 50));
     sto.add(luk, fenjer);
-    // ----- кровови -----
+    // ----- кров -----
     const krov = new T.Mesh(G.ploca([LN.DOLE, LN.VRH, LN.IZA], 24.6), new T.MeshStandardMaterial({ color: 0xb87434, roughness: 0.7, side: T.DoubleSide }));
     krov.castShadow = true;
-    const kuc = new T.Mesh(G.ploca([ST.KL, ST.TEME, ST.KD], 24.6), new T.MeshStandardMaterial({ color: 0x7a4fb8, roughness: 0.6, side: T.DoubleSide }));
-    sto.add(krov, kuc);
+    sto.add(krov);
 
     let truT = 0, gut = null;
     const iG = STO.odbojnici.findIndex((o) => o.id === 'gutac');

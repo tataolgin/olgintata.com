@@ -18,9 +18,9 @@ import { STANOVNICI, PERLI } from './donji-izgled.js';
 
 const NISKI = STANOVNICI.length;                          // пет ниски, по једна за сваког Становника
 const NISKA = { lako: 5, srednje: 6, tesko: 7 };          // колико перли иде у једну ниску
-const PERLE = { lanac: 1, ceoLanac: 2, crevo: 2, uljez: 1, klupa: 1, odbojnik: 0.25 };
+const PERLE = { lanac: 1, ceoLanac: 2, crevo: 2, uljez: 1, klupa: 1, odbojnik: 0.25, gutac: 0.5, rupa: 1 };
 const LANCI = ['l1', 'l2', 'l3'], ULJEZI = ['u1', 'u2', 'u3', 'u4'];
-const KLUPA_STIT = { lako: 6, srednje: 4, tesko: 0 };     // штит док лопта силази са Клупе (s)
+const KLUPA_STIT = { lako: 5, srednje: 3, tesko: 0 };     // штит док лопта силази са Клупе (s)
 
 export function napraviPravila(igra) {
   const s = {};
@@ -31,9 +31,9 @@ export function napraviPravila(igra) {
       krug: op.krug || 1, perle: 0, niski: 0, kapija: false,
       lanci: { l1: false, l2: false, l3: false }, truba: false, viseLopti: false, dzekpota: 0,
       dodatnaSpremna: false, dodatnaData: false, mnozilac: 1,
-      izbaci: [], izlaziT: 0, klupaStrana: 0,
+      izbaci: [], izlaziT: 0, klupaStrana: 0, digni: 0, gutaca: 0, redova: 0,
     });
-    podigniUljeze();
+    podigniUljeze(true);
     novaLopta();
     if (op.dolazak) s.vestinaAktivna = false;
   }
@@ -53,17 +53,22 @@ export function napraviPravila(igra) {
   const uNisci = () => NISKA[igra.tezina.id] || 6;
   const meta = (id) => igra.svet.mete.find((m) => m.id === id);
   const oboreno = () => ULJEZI.filter((id) => { const m = meta(id); return m && m.dole; }).length;
-  function podigniUljeze() { for (const id of ULJEZI) { const m = meta(id); if (m) m.dole = false; } }
+  // уљези се подигну тек кад ниједна лопта није код реда (да мета не искочи испод лопте)
+  function podigniUljeze(odmah = false) {
+    if (!odmah && igra.svet.lopte.some((l) => l.stanje === 'sto' && l.x > 145 && l.x < 335 && l.y > 1255 && l.y < 1345)) { s.digni = t() + 0.1; return; }
+    for (const id of ULJEZI) { const m = meta(id); if (m) m.dole = false; }
+    s.digni = 0;
+  }
 
   // нове перле; пуна ниска обасја следећег Становника, пета отвара Капију
   function perle(n) {
-    if (s.kapija || s.viseLopti) return;
+    if (s.kapija) return;
     s.perle += n;
     while (s.perle >= uNisci() && !s.kapija) {
       s.perle -= uNisci();
       s.niski++; s.niskiLopte++;
       const v = P(5000 + 1000 * (s.niski - 1));
-      bljesni('n' + (s.niski - 1), 2);
+      bljesni('n' + (s.niski - 1), 2); bljesni('niska', 1.8);
       s.spasL = s.spasD = true;
       igra.zvuk.isporuka(s.niski * 2);
       if (s.niski >= NISKI) {
@@ -109,22 +114,30 @@ export function napraviPravila(igra) {
     }
     if (s.viseLopti) {
       s.dzekpota++;
-      const v = P(5000 + 1000 * (s.dzekpota - 1));
+      const v = P(Math.min(15000, 5000 + 1000 * (s.dzekpota - 1)));
       igra.zvuk.dzekpot();
       igra.poruka('Гутач је прогутао уљеза! ЏЕКПОТ +' + fmt(v), { vrsta: 'velika' });
-      if (oboreno() >= ULJEZI.length) s.digni = t() + 1.2;      // сви су прогутани: стижу нови
+      perle(PERLE.uljez);
+      if (oboreno() >= ULJEZI.length) s.digni = t() + 2;      // сви су прогутани: стижу нови
       return;
     }
     P(1500); perle(PERLE.uljez);
     if (oboreno() >= ULJEZI.length && !s.truba) {
-      s.truba = true;
+      // за прве Гутаче доста је један ред уљеза, за друге два, за сваке следеће три
+      s.redova++;
       igra.zvuk.nagrada();
-      igra.poruka('Сви уљези су оборени! ТРУБА је спремна: горе лево', { vrsta: 'velika', traje: 3 });
+      if (s.redova > Math.min(2, s.gutaca)) {
+        s.truba = true; s.redova = 0;
+        igra.poruka('Сви уљези су оборени! ТРУБА је спремна: горе лево', { vrsta: 'velika', traje: 3 });
+      } else {
+        igra.poruka('Сви уљези су оборени, али стижу нови', { vrsta: 'mala' });
+        s.digni = t() + 6;                     // док су доле, пут до Гутача је отворен
+      }
     }
   }
 
   function pocniGutace() {
-    s.truba = false; s.viseLopti = true; s.dzekpota = 0; s.trubi = 1;
+    s.truba = false; s.viseLopti = true; s.dzekpota = 0; s.trubi = 1; s.gutaca++;
     P(5000);
     igra.zvuk.viseLopti();
     igra.blic('levo', 1.4);
@@ -135,7 +148,7 @@ export function napraviPravila(igra) {
   }
 
   function krajGutaca() {
-    s.viseLopti = false;
+    s.viseLopti = false; s.digni = 0;
     podigniUljeze();
     igra.poruka('Гутачи су завршили. Џекпота: ' + s.dzekpota, { vrsta: 'mala' });
   }
@@ -154,7 +167,7 @@ export function napraviPravila(igra) {
     }
     if (id === 'truba') {
       if (s.truba && !s.viseLopti) { pocniGutace(); s.izbaci.push({ id, kad: t() + 1.6 }); return; }
-      P(500); s.trubi = Math.max(s.trubi, 0.4);
+      P(500); perle(PERLE.rupa); s.trubi = Math.max(s.trubi, 0.4);
       s.izbaci.push({ id, kad: t() + 0.6 });
       return;
     }
@@ -165,7 +178,7 @@ export function napraviPravila(igra) {
         s.izlaziT = t() + 0.9;
         return;
       }
-      P(500);
+      P(500); perle(PERLE.rupa);
       s.izbaci.push({ id, kad: t() + 0.6 });
     }
   }
@@ -183,7 +196,7 @@ export function napraviPravila(igra) {
         break;
       case 'odbojnik':
         s.odbojnikaLopte++;
-        if (d.id === 'gutac') P(s.viseLopti ? 1000 : 250);
+        if (d.id === 'gutac') { P(s.viseLopti ? 1000 : 500); perle(PERLE.gutac); }      // до Гутача се стиже кад уљези падну
         else { P(100); perle(PERLE.odbojnik); }
         s.vestinaAktivna = false;
         break;
@@ -221,7 +234,7 @@ export function napraviPravila(igra) {
       if (s.kapija && !s.viseLopti && igra.svet.izRupeNaSinu('kapija', 'izlaz', 420)) igra.zvuk.izbaci();
       else if (igra.svet.izbaci('kapija')) igra.zvuk.izbaci();
     }
-    if (s.digni && sad >= s.digni) { s.digni = 0; if (s.viseLopti) { podigniUljeze(); P(10000); igra.poruka('Сви уљези су прогутани! +' + fmt(10000 * s.krug), { vrsta: 'mala' }); } }
+    if (s.digni && sad >= s.digni) podigniUljeze();
     s.blic *= Math.exp(-dt * 5);
     s.trubi *= Math.exp(-dt * 1.4);
     s.klupa *= Math.exp(-dt * 1.6);
@@ -232,7 +245,7 @@ export function napraviPravila(igra) {
     const v = 25000;
     igra.poeni(v * s.krug);
     s.krug++;
-    s.kapija = false; s.perle = 0; s.niski = 0; s.truba = false;
+    s.kapija = false; s.perle = 0; s.niski = 0; s.truba = false; s.gutaca = 0; s.redova = 0;
     for (const k of LANCI) s.lanci[k] = false;
     podigniUljeze();
     s.dodatnaData = false;
@@ -271,6 +284,9 @@ export function napraviPravila(igra) {
       out['n' + i] = blj('n' + i) ?? (s.kapija ? meko(1.6, i / NISKI) : s.klupa > 0.05 ? Math.max(i < s.niski ? 0.9 : 0, s.klupa * tr(7, i / NISKI))
         : i < s.niski ? 0.9 : i === s.niski ? 0.12 + 0.5 * deo * meko(1.2) : 0);
     }
+    // ниска на средини стола пали се перлу по перлу; пуна ниска сева, а кад је Капија отворена светло тече ка њој
+    const upaljeno = deo * 7;
+    for (let i = 0; i < 7; i++) out['b' + i] = s.bljesak.niska > sad ? tr(5, i / 7) : s.kapija ? meko(1.4, -i / 7) : upaljeno >= i + 1 ? 0.95 : upaljeno > i ? 0.1 + 0.6 * (upaljeno - i) : 0.08;
     out.klupa = s.klupa > 0.05 ? s.klupa : 0;
     out.crevo = s.viseLopti ? 0.15 : meko(1.6);
     out.x2 = s.x2 > sad ? (s.x2 - sad < 2 ? tr(7) : 1) : 0.05;

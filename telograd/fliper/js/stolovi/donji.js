@@ -29,17 +29,17 @@ function straza() {
   for (const q of linija(vod, 'zica', 'zica', { deb: 2.5, id: 'vodjica_ml' })) { z.push(q); z.push(ogledaloZida(q, XC)); }
   // стубић на крају вођице уз зид и његово огледало уз преграду стазе клипа
   z.push(krug(v.tacke[1], 4.5, 'stubic', 'stubic'), krug(og(v.tacke[1]), 4.5, 'stubic', 'stubic'));
-  // ред уљеза: четири мете које падају, једна уз другу, са стубићем на оба краја
-  const YU = 1292, SIR = 15, X0 = 189, KORAK = 34;
-  const uljezi = [0, 1, 2, 3].map((i) => ({ id: 'u' + (i + 1), a: [X0 + i * KORAK + SIR, YU], b: [X0 + i * KORAK - SIR, YU], spusta: true }));
-  const KL = [X0 - SIR - 5, YU + 2], KD = [X0 + 3 * KORAK + SIR + 5, YU + 2], TEME = [XC, YU + 26];
+  // ред уљеза: четири мете које падају, на две воде (као кров), са стубићем на оба краја. Док уљези стоје, ред
+  // је зид; кад падну, пут до Гутача иза њих је отворен. Лопта која падне одозго на ред скотрља се у страну.
+  const YU = 1288, SIR = 15, X0 = 189, KORAK = 34, NAGIB = Math.tan(rad(14));
+  const naRedu = (x) => YU + (x <= XC ? x - (X0 - SIR) : X0 + 3 * KORAK + SIR - x) * NAGIB;
+  const uljezi = [0, 1, 2, 3].map((i) => { const x = X0 + i * KORAK; return { id: 'u' + (i + 1), a: [x + SIR, naRedu(x + SIR)], b: [x - SIR, naRedu(x - SIR)], spusta: true }; });
+  const KL = [X0 - SIR - 4, YU - 8], KD = [X0 + 3 * KORAK + SIR + 4, YU - 8];      // ниже од краја реда, да лопта не стане између
   z.push(krug(KL, 4.5, 'stubic', 'stubic'), krug(KD, 4.5, 'stubic', 'stubic'));
-  // зид иза реда, на две воде: лопта која падне иза уљеза скотрља се лево или десно, никад не остане на реду
-  z.push(duz(KL, TEME, 'metal', 'lim', { deb: 1.5 }), duz(TEME, KD, 'metal', 'lim', { deb: 1.5 }), krug(TEME, 2, 'metal', 'nevid'));
   // левак испод пролаза између малих палица: лопту која падне одозго доведе на Клупу
   const LEV = [[196, 904], [219, 858]];
   for (const q of linija(LEV, 'zica', 'zica', { deb: 2.5, id: 'levak_k' })) { z.push(q); z.push(ogledaloZida(q, XC)); }
-  return { z, vodjica: vod, uljezi, YU, KL, KD, TEME, LEV };
+  return { z, vodjica: vod, uljezi, YU, KL, KD, LEV };
 }
 
 // ---------- табла „Ланци”: острво уз леви зид, лице гледа ка десној палици ----------
@@ -145,10 +145,18 @@ function napravi() {
     usporivaci, klip: { ...d.klip, vmin: 1900, vmax: 2550 }, skretnice: {},
     // камера: док је најнижа лопта у доњем делу стола (до 930), слика стоји на доњим палицама и диже се за лоптом
     // као на обичном столу; кад лопта оде горе (изнад 1020), доња ивица слике пређе под мале палице
-    kamera: { zone: [[930, null], [1020, 880]] },
+    // (лопта која одоздо одскочи у џеп испод вођице мале палице још је доле: рачуна се као да је испод 930)
+    kamera: {
+      zone: [[930, null], [1020, 880]],
+      y(x, y) {
+        const [p, k] = st.vodjica, lx = x > XC ? 2 * XC - x : x;             // стаза клипа (x > 472) није џеп
+        if (lx >= p[0] || y < 930 || x > 472) return y;
+        return y < p[1] + (k[1] - p[1]) * (p[0] - lx) / (p[0] - k[0]) ? 930 : y;
+      },
+    },
     geo: {
       XC, PAL, MPAL, leva: d.leva, LUK_C: LUK, LUK_R, USTA, straza: st, lanci: ln, levak: lv, CREVO, VRATA, DOL,
-      zatvoreno: [[lv.L0, lv.D0, lv.D1, lv.L1], [ln.DOLE, ln.VRH, ln.IZA], [st.KL, st.TEME, st.KD]],
+      zatvoreno: [[lv.L0, lv.D0, lv.D1, lv.L1], [ln.DOLE, ln.VRH, ln.IZA]],
     },
   };
 }

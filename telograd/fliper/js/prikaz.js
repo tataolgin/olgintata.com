@@ -312,8 +312,9 @@ export class Prikaz {
       g.add(lice, nosac);
       g.position.copy(P(cx, cy, 0));
       g.rotation.y = Math.atan2(dy, dx);      // локално +Z гледа на страну супротну од лица
+      if (bm.dodatak) { const d = bm.dodatak(T); d.rotation.y += Math.PI; g.add(d); }      // шта стоји на мети (окренуто ка играчу)
       gr.add(g);
-      return { g, lm, lice, nx, ny, cx, cy };
+      return { g, lm, lice, nx, ny, cx, cy, dubina: bm.dubina || 24 };
     });
 
     // једносмерне клапне
@@ -700,10 +701,15 @@ export class Prikaz {
       // највиша лопта одређује колико се камера подигне; гледа се и мало унапред кад лопта јури уз сто
       const F = this.pratiF;
       let by = 0, ymin = 1e9;
-      for (const l of svet.lopte) { if (l.stanje === 'van' || l.stanje === 'rupa') continue; const y = l.y + Math.max(0, l.vy || 0) * 0.16; if (y > by) by = y; if (l.y < ymin) ymin = l.y; }
+      const kz = this.sto.kamera && this.sto.kamera.zone ? this.sto.kamera : null;
+      for (const l of svet.lopte) {
+        if (l.stanje === 'van' || (l.stanje === 'rupa' && !kz)) continue;      // дугачак сто: камера остаје уз лопту и док је у рупи
+        const y = l.y + (l.stanje === 'rupa' ? 0 : Math.max(0, l.vy || 0) * 0.16); if (y > by) by = y;
+        const yz = kz && kz.y && l.stanje !== 'sina' ? kz.y(l.x, l.y) : l.y; if (yz < ymin) ymin = yz;
+      }
       // Дугачак сто (sto.kamera.zone): доња ивица слике клизи уз сто за најнижом лоптом, па се горњи део
       // стола игра изблиза, са својим палицама при дну слике. Кад су лопте далеко једна од друге, камера се подигне.
-      const zone = this.sto.kamera && this.sto.kamera.zone;
+      const zone = kz && kz.zone;
       let dnoCilj = F.yb0;
       if (zone && ymin < 1e8) {
         const dno = (i) => zone[i][1] ?? F.yb0;               // null: доња ивица као на обичном столу
@@ -760,6 +766,7 @@ export class Prikaz {
         const q = this.mete[i]; if (!q) return;
         q.lice.position.z = 1.6 + 3.2 * m.puls;
         q.lm.emissiveIntensity = 0.08 + 2.0 * m.puls;
+        if (m.spusta) { const c = m.dole ? -q.dubina : 0; q.g.position.y += (c - q.g.position.y) * Math.min(1, dt * (m.dole ? 16 : 9)); q.g.visible = q.g.position.y > 1 - q.dubina; }      // мета која пада потоне у таблу
       });
       svet.kapije.forEach((k, i) => { const q = this.kapije[i]; if (q) q.krilo.rotation.x = -0.95 * Math.min(1, k.mah); });
       svet.vrteske.forEach((v, i) => { const q = this.vrteske[i]; if (q) q.ploca.rotation.x = v.ugao; });
