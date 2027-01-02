@@ -80,7 +80,7 @@ export function nacrtajPodlogu(sto, izgled, slike, sirinaPx) {
   }
 
   // 5) уметци
-  for (const u of izgled.umeci || []) umetak(x, u, X, Y, k, slike);
+  for (const u of izgled.umeci || []) if (!u.samoSjaj) umetak(x, u, X, Y, k, slike);      // samoSjaj: светло без уметка у табли
 
   // 6) натписи
   for (const n of izgled.natpisi || []) natpis(x, n, X, Y, k);

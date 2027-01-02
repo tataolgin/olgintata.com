@@ -277,7 +277,8 @@ export class Prikaz {
       const osnova = new T.Mesh(G.spoji([G.valjak(c, o.r - 7, 23, 0, 24), G.valjak(c, o.r - 0.5, 2.4, 2.2, 32)]), mat.bela);
       const prsten = new T.Mesh(new T.TorusGeometry(o.r - 2.2, 1.7, 8, 40).rotateX(Math.PI / 2), mat.hrom);
       prsten.position.y = 22;
-      const kapaM = new T.MeshPhysicalMaterial({ color: bal.boja, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.66, clearcoat: 1, clearcoatRoughness: 0.04, emissive: bal.boja, emissiveIntensity: 0.06, envMapIntensity: 1.2 });
+      const bb = Object.assign({}, bal, bal.po && bal.po[o.id]);      // сто може да обоји један одбојник другачије (izgled.balon.po[id])
+      const kapaM = new T.MeshPhysicalMaterial({ color: bb.boja, roughness: bb.hrapavost ?? 0.06, metalness: 0, transparent: true, opacity: bb.providnost ?? 0.66, clearcoat: 1, clearcoatRoughness: 0.04, emissive: bb.boja, emissiveIntensity: 0.06, envMapIntensity: 1.2 });
       const kapa = new T.Mesh(new T.SphereGeometry(o.r - 1, 36, 18, 0, Math.PI * 2, 0, Math.PI / 2), kapaM);
       kapa.scale.y = 0.78; kapa.position.y = 24;
       const sijM = new T.MeshBasicMaterial({ color: 0x553038 });
@@ -292,7 +293,7 @@ export class Prikaz {
       }
       g.position.copy(P(o.x, o.y, 0));
       gr.add(g);
-      return { g, prsten, kapaM, sijM, sijB };
+      return { g, prsten, kapaM, sijM, sijB: bb.sij || sijB };
     });
 
     // мете
@@ -401,7 +402,7 @@ export class Prikaz {
         otvor: (s) => { if (!od || s >= od) return Math.PI; const u = s / od, v = u * u * (3 - 2 * u); return rad(96) + (Math.PI - rad(96)) * v; },
       });
       const m = new T.MeshPhysicalMaterial({
-        color: c.boja, metalness: 0, roughness: 0.08, transparent: true, opacity: 0.17, side: T.DoubleSide, depthWrite: false,
+        color: c.boja, metalness: 0, roughness: 0.08, transparent: true, opacity: c.providnost ?? 0.17, side: T.DoubleSide, depthWrite: false,
         clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1, emissive: c.boja, emissiveIntensity: 0.03,
       });
       const mesh = new T.Mesh(geo, m);
